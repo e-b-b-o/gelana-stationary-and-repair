@@ -45,15 +45,7 @@ export default function Checkout() {
   const [payment, setPayment] = useState(INIT_PAYMENT);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Redirect to products if cart is empty
-  if (!cartItems || cartItems.length === 0) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
-        <Button to="/products">Browse Products</Button>
-      </div>
-    );
-  }
+
 
   const contactSummary = contact.firstName
     ? `${contact.firstName} ${contact.lastName} • ${contact.phoneCode} ${contact.phone} • ${contact.email}`
@@ -66,43 +58,54 @@ export default function Checkout() {
       }`
     : null;
 
-  const handlePlace = useCallback(() => {
+  const handlePlace = useCallback(async () => {
     setIsProcessing(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      const num = "ORD-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-
-      const orderDetails = {
-        orderNum: num,
-        contact,
-        delivery,
-        payment: {
-          ...payment,
-          cardNumber: "**** **** **** " + payment.cardNumber.slice(-4),
-        },
-        items: cartItems,
-        subtotal: totalPrice,
-        shipping: DELIVERY_OPTIONS.find((d) => d.id === delivery.deliveryMethod)?.priceNum || 0,
-        totalPrice:
-          totalPrice +
-          (DELIVERY_OPTIONS.find((d) => d.id === delivery.deliveryMethod)
-            ?.priceNum || 0),
+    try {
+      // PREPARE FOR BACKEND
+      // We only send the addressId that the backend requires.
+      // The backend will figure out the user, cart, price, etc.
+      const payload = {
+        addressId: delivery.addressId,
       };
 
-      const newOrder = createOrder(orderDetails);
+      const newOrder = await createOrder(payload);
+      
       console.log("ORDER PLACED:", newOrder);
       clear(); // Clear cart
+      
+      // We pass both the real backend order and our local state
+      // just so the confirmation page can look realistic for demonstration.
+      // We did NOT send contact or payment to the backend.
+      navigate("/order/confirmation", { 
+        state: { 
+          order: newOrder,
+          frontendContext: { contact, delivery }
+        }, 
+        replace: true 
+      });
+    } catch (err) {
+      console.error("Order creation failed", err);
+    } finally {
       setIsProcessing(false);
-      navigate("/order/confirmation", { state: { orderDetails: newOrder }, replace: true });
-    }, 1500);
-  }, [contact, delivery, payment, cartItems, totalPrice, clear, navigate, createOrder]);
+    }
+  }, [delivery, contact, clear, navigate, createOrder]);
 
   const handleCancel = () => {
     if (window.confirm("Are you sure you want to cancel and return to cart?")) {
       navigate("/cart");
     }
   };
+
+  // Redirect to products if cart is empty
+  // We place this early return AFTER all hooks to satisfy React's Rules of Hooks
+  if (!cartItems || cartItems.length === 0) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
+        <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
+        <Button to="/products">Browse Products</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8 md:py-12 animate-fade-in-up">

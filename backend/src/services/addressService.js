@@ -139,6 +139,6 @@ export async function setUserDefaultAddress(user_id, address_id) {
     await client.query("ROLLBACK");
     throw err;
   } finally {
-    await client.release();
+    client.release();
   }
 }

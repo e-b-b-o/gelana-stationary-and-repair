@@ -4,9 +4,10 @@ import Button from "../../ui/Button";
 
 export default function OrderConfirmation() {
   const location = useLocation();
-  const orderDetails = location.state?.orderDetails;
+  const order = location.state?.order;
+  const frontendContext = location.state?.frontendContext;
 
-  if (!orderDetails) {
+  if (!order || !frontendContext) {
     return <Navigate to="/" />;
   }
 
@@ -20,7 +21,7 @@ export default function OrderConfirmation() {
         <p className="text-gray-500 text-xs sm:text-sm leading-relaxed">
           Thank you for your order. Confirmation sent to{" "}
           <span className="font-semibold text-gray-800">
-            {orderDetails.contact.email}
+            {frontendContext.contact.email}
           </span>
         </p>
 
@@ -31,7 +32,7 @@ export default function OrderConfirmation() {
                 Order Number
               </p>
               <p className="text-sm font-extrabold text-primary">
-                {orderDetails.orderNum}
+                ORD-{order.id}
               </p>
             </div>
             <div className="text-right">
@@ -39,7 +40,7 @@ export default function OrderConfirmation() {
                 Total Paid
               </p>
               <p className="text-sm font-extrabold text-primary">
-                ETB {orderDetails.totalPrice.toFixed(2)}
+                ETB {Number(order.total_amount).toFixed(2)}
               </p>
             </div>
           </div>
@@ -50,13 +51,11 @@ export default function OrderConfirmation() {
                 Delivery Address
               </h3>
               <p className="text-primary font-semibold text-sm">
-                {orderDetails.contact.firstName} {orderDetails.contact.lastName}
+                {frontendContext.contact.firstName} {frontendContext.contact.lastName}
               </p>
+              {/* Note: In a real app we'd fetch the address details by ID, but we only have ID here right now */}
               <p className="text-gray-500 text-xs">
-                {orderDetails.delivery.address}
-              </p>
-              <p className="text-gray-500 text-xs">
-                {orderDetails.delivery.city}, {orderDetails.delivery.country}
+                Address ID: {frontendContext.delivery.addressId}
               </p>
             </div>
             <div>
@@ -64,7 +63,7 @@ export default function OrderConfirmation() {
                 Delivery Method
               </h3>
               <p className="text-primary font-semibold text-sm capitalize">
-                {orderDetails.delivery.deliveryMethod}
+                {frontendContext.delivery.deliveryMethod}
               </p>
             </div>
           </div>

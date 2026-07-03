@@ -1,53 +1,61 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
-import orderReducer, { initialState } from "./orderReducer";
+import { createContext, useContext, useState, useEffect } from "react";
+import { orderService } from "./orderService";
 import { useAuth } from "../auth/AuthContext";
 
 const OrderContext = createContext();
 
 export function OrderProvider({ children }) {
   const { user } = useAuth();
-  const orderKey = user ? `orders_${user.id}` : "orders";
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [{ orders }, dispatch] = useReducer(orderReducer, initialState);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(orderKey);
-    try {
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          dispatch({ type: "order/init", payload: parsed });
-        }
-      } else {
-        dispatch({ type: "order/init", payload: [] });
-      }
-    } catch (e) {
-      localStorage.removeItem(orderKey);
+  const fetchOrders = async () => {
+    if (!user) {
+      setOrders([]);
+      return;
     }
-  }, [orderKey]);
-
-  useEffect(() => {
-    localStorage.setItem(orderKey, JSON.stringify(orders));
-  }, [orders, orderKey]);
-
-  // Actions
-  const createOrder = (orderDetails) => {
-    const newOrder = {
-      ...orderDetails,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      status: "pending",
-    };
-    dispatch({ type: "order/addOrder", payload: newOrder });
-    return newOrder;
+    setIsLoading(true);
+    try {
+      const response = await orderService.getOrders();
+      if (response.status === "success") {
+        setOrders(response.data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch orders", err);
+      setError("Failed to fetch orders");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const updateOrderStatus = (id, status) => {
-    dispatch({ type: "order/updateStatus", payload: { id, status } });
+  useEffect(() => {
+    fetchOrders();
+  }, [user]);
+
+  // Actions
+  const createOrder = async (orderData) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await orderService.createOrder(orderData);
+      
+      if (response.status === "success") {
+        // Refetch to get full order details including JOINed items from DB
+        await fetchOrders();
+        return response.data;
+      }
+      throw new Error("Failed to create order");
+    } catch (err) {
+      setError(err.message || "Something went wrong during checkout");
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const clearOrders = () => {
-    dispatch({ type: "order/clear" });
+    setOrders([]);
   };
 
   return (
@@ -55,8 +63,10 @@ export function OrderProvider({ children }) {
       value={{
         orders,
         createOrder,
-        updateOrderStatus,
         clearOrders,
+        fetchOrders,
+        isLoading,
+        error
       }}
     >
       {children}

@@ -43,17 +43,17 @@ export default function Orders() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
                     <span className="font-extrabold text-base sm:text-lg">
-                      {order.orderNum}
+                      ORD-{order.id}
                     </span>
                     <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                       {order.status}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500">
-                    Placed on {new Date(order.createdAt).toLocaleDateString()}
+                    Placed on {new Date(order.created_at).toLocaleDateString()}
                   </p>
                   <div className="text-sm font-bold text-gray-700">
-                    {order.items.length} item{order.items.length !== 1 ? "s" : ""} • ETB {order.totalPrice.toFixed(2)}
+                    {order.items?.length || 0} item{(order.items?.length || 0) !== 1 ? "s" : ""} • ETB {Number(order.total_amount).toFixed(2)}
                   </div>
                 </div>
                 <div>
