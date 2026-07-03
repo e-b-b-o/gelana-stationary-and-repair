@@ -39,8 +39,10 @@ function Profile() {
     ? new Date(user.createdAt).getFullYear()
     : "—";
 
-  const initials = user?.fullname
-    ? user.fullname.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+  const fullname = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : null;
+
+  const initials = fullname
+    ? fullname.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
     : user?.email?.charAt(0).toUpperCase() || "U";
 
   if (isLoading) {
@@ -77,7 +79,7 @@ function Profile() {
               {initials}
             </div>
             <div className="text-center sm:text-left">
-              <h2 className="text-xl font-bold text-primary">{user?.fullname || "No Name Set"}</h2>
+              <h2 className="text-xl font-bold text-primary">{fullname || "No Name Set"}</h2>
               <p className="text-muted text-sm mt-0.5">{user?.email}</p>
               <p className="text-xs text-muted mt-1">Member since {joinYear}</p>
             </div>
@@ -120,7 +122,7 @@ function Profile() {
           <Button variant="outline" size="sm" to="/editprofile">Edit</Button>
         </div>
         <div className="grid sm:grid-cols-2 gap-6">
-          <InfoRow label="Full Name" value={user?.fullname} />
+          <InfoRow label="Full Name" value={fullname} />
           <InfoRow label="Email" value={user?.email} />
           <InfoRow label="Phone" value={user?.phone} />
           <InfoRow label="Member Since" value={user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : null} />

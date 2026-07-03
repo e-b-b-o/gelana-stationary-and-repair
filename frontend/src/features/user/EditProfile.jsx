@@ -16,7 +16,8 @@ function EditProfile() {
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    fullname: user?.fullname || "",
+    first_name: user?.first_name || "",
+    last_name: user?.last_name || "",
     phone: user?.phone || "",
   });
 
@@ -44,7 +45,8 @@ function EditProfile() {
     setProfileError("");
     setProfileSuccess(false);
 
-    if (!formData.fullname.trim()) return setProfileError("Full Name is required");
+    if (!formData.first_name.trim() || !formData.last_name.trim())
+      return setProfileError("First and Last Name are required");
 
     try {
       setIsProfileLoading(true);
@@ -63,9 +65,12 @@ function EditProfile() {
     setPwError("");
     setPwSuccess(false);
 
-    if (!pwData.currentPassword) return setPwError("Current password is required");
-    if (pwData.newPassword.length < 6) return setPwError("New password must be at least 6 characters");
-    if (pwData.newPassword !== pwData.confirmPassword) return setPwError("Passwords do not match");
+    if (!pwData.currentPassword)
+      return setPwError("Current password is required");
+    if (pwData.newPassword.length < 6)
+      return setPwError("New password must be at least 6 characters");
+    if (pwData.newPassword !== pwData.confirmPassword)
+      return setPwError("Passwords do not match");
 
     try {
       setIsPwLoading(true);
@@ -93,12 +98,19 @@ function EditProfile() {
     <section className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-6 animate-fade-in-up">
       {/* PAGE HEADER */}
       <div className="space-y-1">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">Edit Profile</h1>
-        <p className="text-muted text-sm">Update your personal information and security settings.</p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
+          Edit Profile
+        </h1>
+        <p className="text-muted text-sm">
+          Update your personal information and security settings.
+        </p>
       </div>
 
       {/* PERSONAL INFO CARD */}
-      <Card title="Personal Information" subtitle="Changes will be reflected across your account.">
+      <Card
+        title="Personal Information"
+        subtitle="Changes will be reflected across your account."
+      >
         <form className="space-y-4" onSubmit={handleProfileSubmit}>
           {profileError && (
             <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
@@ -113,16 +125,54 @@ function EditProfile() {
           )}
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Input label="Full Name" name="fullname" value={formData.fullname} onChange={handleChange} placeholder="Gelana Techan" variant="form" size="md" />
-            <Input label="Phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+251 9XXXXXXXX" variant="form" size="md" />
+            <div className="space-y-4">
+              <Input
+                label="First Name"
+                name="first_name"
+                value={formData.first_name}
+                onChange={handleChange}
+                placeholder="Gelana"
+                variant="form"
+                size="md"
+              />
+              <Input
+                label="Last Name"
+                name="last_name"
+                value={formData.last_name}
+                onChange={handleChange}
+                placeholder="Techan"
+                variant="form"
+                size="md"
+              />
+            </div>
+            <Input
+              label="Phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="+251 9XXXXXXXX"
+              variant="form"
+              size="md"
+            />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Button variant="primary" size="md" type="submit" disabled={isProfileLoading} className="flex items-center justify-center gap-2">
+            <Button
+              variant="primary"
+              size="md"
+              type="submit"
+              disabled={isProfileLoading}
+              className="flex items-center justify-center gap-2"
+            >
               {isProfileLoading && <Spinner size="sm" />}
               {isProfileLoading ? "Saving…" : "Save Changes"}
             </Button>
-            <Button variant="outline" size="md" type="button" onClick={() => navigate("/profile")}>
+            <Button
+              variant="outline"
+              size="md"
+              type="button"
+              onClick={() => navigate("/profile")}
+            >
               Cancel
             </Button>
           </div>
@@ -130,7 +180,10 @@ function EditProfile() {
       </Card>
 
       {/* CHANGE PASSWORD CARD */}
-      <Card title="Change Password" subtitle="Choose a strong password you haven't used before.">
+      <Card
+        title="Change Password"
+        subtitle="Choose a strong password you haven't used before."
+      >
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
           {pwError && (
             <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
@@ -144,11 +197,44 @@ function EditProfile() {
             </div>
           )}
 
-          <Input label="Current Password" name="currentPassword" type="password" value={pwData.currentPassword} onChange={handlePwChange} placeholder="Your current password" variant="form" size="md" />
-          <Input label="New Password" name="newPassword" type="password" value={pwData.newPassword} onChange={handlePwChange} placeholder="At least 6 characters" variant="form" size="md" />
-          <Input label="Confirm New Password" name="confirmPassword" type="password" value={pwData.confirmPassword} onChange={handlePwChange} placeholder="Repeat new password" variant="form" size="md" />
+          <Input
+            label="Current Password"
+            name="currentPassword"
+            type="password"
+            value={pwData.currentPassword}
+            onChange={handlePwChange}
+            placeholder="Your current password"
+            variant="form"
+            size="md"
+          />
+          <Input
+            label="New Password"
+            name="newPassword"
+            type="password"
+            value={pwData.newPassword}
+            onChange={handlePwChange}
+            placeholder="At least 6 characters"
+            variant="form"
+            size="md"
+          />
+          <Input
+            label="Confirm New Password"
+            name="confirmPassword"
+            type="password"
+            value={pwData.confirmPassword}
+            onChange={handlePwChange}
+            placeholder="Repeat new password"
+            variant="form"
+            size="md"
+          />
 
-          <Button variant="primary" size="md" type="submit" disabled={isPwLoading} className="flex items-center justify-center gap-2">
+          <Button
+            variant="primary"
+            size="md"
+            type="submit"
+            disabled={isPwLoading}
+            className="flex items-center justify-center gap-2"
+          >
             {isPwLoading && <Spinner size="sm" />}
             {isPwLoading ? "Updating…" : "Update Password"}
           </Button>
