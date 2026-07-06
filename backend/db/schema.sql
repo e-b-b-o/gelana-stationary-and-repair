@@ -210,6 +210,43 @@ CREATE TABLE product_images (
     display_order INTEGER DEFAULT 0
 );
 
+CREATE TABLE bookings (
+    id SERIAL PRIMARY KEY,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    device_type VARCHAR(50) NOT NULL,
+    device_brand VARCHAR(100) NOT NULL,
+    device_model VARCHAR(100),
+
+    service_type VARCHAR(100) NOT NULL,
+
+    problem_description TEXT NOT NULL,
+
+    preferred_date DATE NOT NULL,
+
+    status VARCHAR(20)
+        NOT NULL
+        DEFAULT 'pending'
+        CHECK (
+            status IN (
+                'pending',
+                'reviewed',
+                'in_progress',
+                'completed',
+                'cancelled'
+            )
+        ),
+
+    admin_notes TEXT,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 -- PERFORMANCE INDEXES
 
 CREATE INDEX idx_products_category ON products(category_id);
@@ -217,3 +254,7 @@ CREATE INDEX idx_cart_items_cart ON cart_items(cart_id);
 CREATE INDEX idx_orders_user ON orders(user_id);
 CREATE INDEX idx_product_images_product ON product_images(product_id);
 CREATE INDEX idx_addresses_user ON addresses(user_id);
+CREATE INDEX idx_bookings_user ON bookings(user_id);
+CREATE INDEX idx_bookings_status ON bookings(status);
+CREATE INDEX idx_bookings_user
+ON bookings(user_id);
