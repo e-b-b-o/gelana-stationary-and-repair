@@ -28,6 +28,8 @@ import CategoriesManagement from "../features/admin/categories/CategoriesManagem
 import OrdersManagement from "../features/admin/orders/OrdersManagement";
 import UsersManagement from "../features/admin/users/UsersManagement";
 import AdminSettings from "../features/admin/settings/AdminSettings";
+import BookingsManagement from "../features/admin/bookings/BookingsManagement";
+import MyBookings from "../features/booking/MyBookings";
 
 export const router = createBrowserRouter([
   {
@@ -40,7 +42,14 @@ export const router = createBrowserRouter([
           { index: true, element: <Home /> },
           { path: "products", element: <Products /> },
           { path: "products/:id", element: <ProductDetails /> },
-          { path: "booking", element: <Booking /> },
+          {
+            path: "booking",
+            element: (
+              <ProtectedRoute>
+                <Booking />
+              </ProtectedRoute>
+            ),
+          },
           { path: "cart", element: <Cart /> },
           { path: "wishlist", element: <Wishlist /> },
           { path: "checkout", element: <Checkout /> },
@@ -79,6 +88,14 @@ export const router = createBrowserRouter([
               </ProtectedRoute>
             ),
           },
+          {
+            path: "my-bookings",
+            element: (
+              <ProtectedRoute>
+                <MyBookings />
+              </ProtectedRoute>
+            ),
+          },
         ],
       },
       {
@@ -93,6 +110,7 @@ export const router = createBrowserRouter([
           { path: "products", element: <ProductsManagement /> },
           { path: "categories", element: <CategoriesManagement /> },
           { path: "orders", element: <OrdersManagement /> },
+          { path: "bookings", element: <BookingsManagement /> },
           { path: "users", element: <UsersManagement /> },
           { path: "settings", element: <AdminSettings /> },
         ],
