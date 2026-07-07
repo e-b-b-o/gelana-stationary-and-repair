@@ -4,6 +4,7 @@ import { CartProvider } from "../features/cart/CartContext";
 import { WishlistProvider } from "../features/wishlist/WishlistContext";
 import { OrderProvider } from "../features/order/OrderContext";
 import { AddressProvider } from "../features/user/addresses/AddressContext";
+import { BookingProvider } from "../features/booking/BookingContext";
 
 export default function AppProviders() {
   return (
@@ -12,7 +13,9 @@ export default function AppProviders() {
         <CartProvider>
           <WishlistProvider>
             <OrderProvider>
-              <Outlet />
+              <BookingProvider>
+                <Outlet />
+              </BookingProvider>
             </OrderProvider>
           </WishlistProvider>
         </CartProvider>
