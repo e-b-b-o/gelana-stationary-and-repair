@@ -7,6 +7,7 @@ import {
   Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
   CubeIcon,
+  WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import { useAuth } from "../auth/AuthContext";
 import Button from "../../ui/Button";
@@ -16,6 +17,7 @@ const navigation = [
   { name: "Products", to: "/admin/products", icon: CubeIcon },
   { name: "Categories", to: "/admin/categories", icon: TagIcon },
   { name: "Orders", to: "/admin/orders", icon: ShoppingBagIcon },
+  { name: "Bookings", to: "/admin/bookings", icon: WrenchScrewdriverIcon },
   { name: "Customers", to: "/admin/users", icon: UsersIcon },
   { name: "Settings", to: "/admin/settings", icon: Cog6ToothIcon },
 ];
