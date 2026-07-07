@@ -104,12 +104,12 @@ function UserDropdown() {
               </NavLink>
 
               <NavLink
-                to="/booking"
+                to="/my-bookings"
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-3 px-5 py-3 hover:bg-primary/5 transition text-primary text-sm"
               >
                 <WrenchScrewdriverIcon className="w-5 h-5" />
-                Bookings
+                My Bookings
               </NavLink>
               {user?.role === "ADMIN" && (
                 <NavLink

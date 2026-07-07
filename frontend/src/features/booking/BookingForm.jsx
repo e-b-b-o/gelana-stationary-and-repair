@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { useBooking } from "./BookingContext";
 import Button from "../../ui/Button";
-import Input from "../../ui/Input";
-import { useAuth } from "../auth/AuthContext";
+import Spinner from "../../ui/Spinner";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
-import Spinner from "../../ui/Spinner";
 
+const DEVICE_TYPES = ["Laptop", "Desktop", "Tablet", "Phone", "Printer", "Other"];
 const LAPTOP_BRANDS = ["Dell", "HP", "Lenovo", "ASUS", "Acer", "Apple", "Samsung", "MSI", "Other"];
 const SERVICE_TYPES = [
   "Hardware Repair",
@@ -17,21 +17,23 @@ const SERVICE_TYPES = [
   "Keyboard Replacement",
 ];
 
-function BookingForm() {
-  const { user } = useAuth();
+const INITIAL_FORM = {
+  deviceType: "",
+  deviceBrand: "",
+  deviceModel: "",
+  serviceType: "",
+  preferredDate: "",
+  problemDescription: "",
+};
 
-  const [form, setForm] = useState({
-    fullname: user?.fullname || "",
-    phone: user?.phone || "",
-    laptopBrand: "",
-    serviceType: "",
-    preferredDate: "",
-    description: "",
-  });
+function BookingForm() {
+  const { createBooking } = useBooking();
+
+  const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [booking, setBooking] = useState(null);
+  const [serverError, setServerError] = useState(null);
+  const [createdBooking, setCreatedBooking] = useState(null);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -41,12 +43,12 @@ function BookingForm() {
 
   function validate() {
     const e = {};
-    if (!form.fullname.trim()) e.fullname = "Full name is required";
-    if (!form.phone.trim()) e.phone = "Phone number is required";
-    if (!form.laptopBrand) e.laptopBrand = "Please select a laptop brand";
+    if (!form.deviceType) e.deviceType = "Please select a device type";
+    if (!form.deviceBrand) e.deviceBrand = "Please select a device brand";
     if (!form.serviceType) e.serviceType = "Please select a service type";
     if (!form.preferredDate) e.preferredDate = "Please choose a preferred date";
-    if (!form.description.trim()) e.description = "Please describe the issue";
+    if (!form.problemDescription.trim() || form.problemDescription.trim().length < 10)
+      e.problemDescription = "Please describe the issue (at least 10 characters)";
     return e;
   }
 
@@ -59,30 +61,29 @@ function BookingForm() {
     }
 
     setIsLoading(true);
-    // Simulate brief API delay
-    await new Promise((res) => setTimeout(res, 800));
+    setServerError(null);
 
-    const newBooking = {
-      id: crypto.randomUUID(),
-      ...form,
-      userId: user?.id || "guest",
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-
-    // Persist to localStorage, scoped by user ID
-    const bookingKey = user ? `bookings_${user.id}` : "bookings";
-    const existing = JSON.parse(localStorage.getItem(bookingKey) || "[]");
-    existing.push(newBooking);
-    localStorage.setItem(bookingKey, JSON.stringify(existing));
-
-    setBooking(newBooking);
-    setIsSuccess(true);
-    setIsLoading(false);
+    try {
+      const booking = await createBooking({
+        deviceType: form.deviceType,
+        deviceBrand: form.deviceBrand,
+        deviceModel: form.deviceModel || undefined,
+        serviceType: form.serviceType,
+        preferredDate: form.preferredDate,
+        problemDescription: form.problemDescription,
+      });
+      setCreatedBooking(booking);
+    } catch (err) {
+      setServerError(
+        err?.response?.data?.message || "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   // SUCCESS STATE
-  if (isSuccess && booking) {
+  if (createdBooking) {
     return (
       <div className="max-w-xl mx-auto text-center py-16 px-4 space-y-6">
         <CheckCircleIcon className="w-20 h-20 text-green-500 mx-auto" />
@@ -95,42 +96,37 @@ function BookingForm() {
         <div className="bg-white border border-gray-200 rounded-xl p-6 text-left space-y-3">
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <p className="text-xs font-bold text-muted uppercase tracking-wide">Name</p>
-              <p className="font-semibold text-primary mt-0.5">{booking.fullname}</p>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-muted uppercase tracking-wide">Phone</p>
-              <p className="font-semibold text-primary mt-0.5">{booking.phone}</p>
-            </div>
-            <div>
               <p className="text-xs font-bold text-muted uppercase tracking-wide">Device</p>
-              <p className="font-semibold text-primary mt-0.5">{booking.laptopBrand}</p>
+              <p className="font-semibold text-primary mt-0.5">
+                {createdBooking.deviceBrand} {createdBooking.deviceModel || ""}
+              </p>
             </div>
             <div>
               <p className="text-xs font-bold text-muted uppercase tracking-wide">Service</p>
-              <p className="font-semibold text-primary mt-0.5">{booking.serviceType}</p>
+              <p className="font-semibold text-primary mt-0.5">{createdBooking.serviceType}</p>
             </div>
             <div>
               <p className="text-xs font-bold text-muted uppercase tracking-wide">Preferred Date</p>
-              <p className="font-semibold text-primary mt-0.5">{booking.preferredDate}</p>
+              <p className="font-semibold text-primary mt-0.5">
+                {new Date(createdBooking.preferredDate).toLocaleDateString()}
+              </p>
             </div>
             <div>
               <p className="text-xs font-bold text-muted uppercase tracking-wide">Status</p>
               <span className="inline-block text-xs font-bold uppercase tracking-wide bg-yellow-100 text-yellow-700 rounded-full px-2.5 py-1 mt-0.5">
-                {booking.status}
+                {createdBooking.status}
               </span>
             </div>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          <Button to="/profile" variant="outline" size="md">
-            View in Profile
+          <Button to="/my-bookings" variant="outline" size="md">
+            View My Bookings
           </Button>
           <Button
             onClick={() => {
-              setIsSuccess(false);
-              setForm({ fullname: user?.fullname || "", phone: user?.phone || "", laptopBrand: "", serviceType: "", preferredDate: "", description: "" });
-              setBooking(null);
+              setCreatedBooking(null);
+              setForm(INITIAL_FORM);
             }}
             variant="primary"
             size="md"
@@ -151,70 +147,112 @@ function BookingForm() {
     <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8 items-start">
       {/* LEFT: FORM */}
       <div className="bg-white shadow-sm border border-gray-200 rounded-xl p-6 sm:p-8 space-y-7">
+        {serverError && (
+          <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700 font-medium">
+            {serverError}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-7" noValidate>
-          {/* PERSONAL INFO */}
-          <section className="space-y-4">
-            <div>
-              <h2 className="text-lg font-bold text-primary">Personal Information</h2>
-              <p className="text-sm text-muted mt-0.5">Enter your contact details</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-gray-700">Full Name</label>
-                <input name="fullname" value={form.fullname} onChange={handleChange} placeholder="Gelana Techan" className={fieldClass("fullname")} />
-                {errors.fullname && <p className="text-xs text-red-500 font-medium">{errors.fullname}</p>}
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-gray-700">Phone Number</label>
-                <input name="phone" value={form.phone} onChange={handleChange} placeholder="+251 9XXXXXXXX" className={fieldClass("phone")} />
-                {errors.phone && <p className="text-xs text-red-500 font-medium">{errors.phone}</p>}
-              </div>
-            </div>
-          </section>
-
           {/* DEVICE INFO */}
           <section className="space-y-4">
             <div>
               <h2 className="text-lg font-bold text-primary">Device Information</h2>
-              <p className="text-sm text-muted mt-0.5">Help us understand your device</p>
+              <p className="text-sm text-muted mt-0.5">Tell us about your device</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-gray-700">Laptop Brand</label>
-                <select name="laptopBrand" value={form.laptopBrand} onChange={handleChange} className={fieldClass("laptopBrand")}>
-                  <option value="">Select brand</option>
-                  {LAPTOP_BRANDS.map((b) => <option key={b} value={b}>{b}</option>)}
+                <label className="text-sm font-bold text-gray-700">Device Type</label>
+                <select
+                  name="deviceType"
+                  value={form.deviceType}
+                  onChange={handleChange}
+                  className={fieldClass("deviceType")}
+                >
+                  <option value="">Select type</option>
+                  {DEVICE_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
                 </select>
-                {errors.laptopBrand && <p className="text-xs text-red-500 font-medium">{errors.laptopBrand}</p>}
+                {errors.deviceType && (
+                  <p className="text-xs text-red-500 font-medium">{errors.deviceType}</p>
+                )}
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-gray-700">Service Type</label>
-                <select name="serviceType" value={form.serviceType} onChange={handleChange} className={fieldClass("serviceType")}>
-                  <option value="">Select service</option>
-                  {SERVICE_TYPES.map((s) => <option key={s} value={s}>{s}</option>)}
+                <label className="text-sm font-bold text-gray-700">Device Brand</label>
+                <select
+                  name="deviceBrand"
+                  value={form.deviceBrand}
+                  onChange={handleChange}
+                  className={fieldClass("deviceBrand")}
+                >
+                  <option value="">Select brand</option>
+                  {LAPTOP_BRANDS.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
                 </select>
-                {errors.serviceType && <p className="text-xs text-red-500 font-medium">{errors.serviceType}</p>}
+                {errors.deviceBrand && (
+                  <p className="text-xs text-red-500 font-medium">{errors.deviceBrand}</p>
+                )}
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-sm font-bold text-gray-700">
+                  Device Model <span className="text-muted font-normal">(optional)</span>
+                </label>
+                <input
+                  name="deviceModel"
+                  value={form.deviceModel}
+                  onChange={handleChange}
+                  placeholder="e.g. Dell Inspiron 15"
+                  className={fieldClass("deviceModel")}
+                />
               </div>
             </div>
           </section>
 
-          {/* BOOKING DETAILS */}
+          {/* SERVICE & DATE */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-primary">Booking Details</h2>
-              <p className="text-sm text-muted mt-0.5">Choose your preferred appointment date</p>
+              <h2 className="text-lg font-bold text-primary">Service Details</h2>
+              <p className="text-sm text-muted mt-0.5">Choose your service and preferred date</p>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-bold text-gray-700">Preferred Date</label>
-              <input
-                type="date"
-                name="preferredDate"
-                value={form.preferredDate}
-                onChange={handleChange}
-                min={new Date().toISOString().split("T")[0]}
-                className={fieldClass("preferredDate")}
-              />
-              {errors.preferredDate && <p className="text-xs text-red-500 font-medium">{errors.preferredDate}</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-gray-700">Service Type</label>
+                <select
+                  name="serviceType"
+                  value={form.serviceType}
+                  onChange={handleChange}
+                  className={fieldClass("serviceType")}
+                >
+                  <option value="">Select service</option>
+                  {SERVICE_TYPES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                {errors.serviceType && (
+                  <p className="text-xs text-red-500 font-medium">{errors.serviceType}</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold text-gray-700">Preferred Date</label>
+                <input
+                  type="date"
+                  name="preferredDate"
+                  value={form.preferredDate}
+                  onChange={handleChange}
+                  min={new Date().toISOString().split("T")[0]}
+                  className={fieldClass("preferredDate")}
+                />
+                {errors.preferredDate && (
+                  <p className="text-xs text-red-500 font-medium">{errors.preferredDate}</p>
+                )}
+              </div>
             </div>
           </section>
 
@@ -226,20 +264,28 @@ function BookingForm() {
             </div>
             <div className="space-y-1.5">
               <textarea
-                name="description"
-                value={form.description}
+                name="problemDescription"
+                value={form.problemDescription}
                 onChange={handleChange}
                 rows={4}
                 placeholder="My laptop is overheating and shutting down after a few minutes..."
                 className={`w-full border px-4 py-3 outline-none resize-none rounded-md text-sm bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all ${
-                  errors.description ? "border-red-500" : "border-gray-300"
+                  errors.problemDescription ? "border-red-500" : "border-gray-300"
                 }`}
               />
-              {errors.description && <p className="text-xs text-red-500 font-medium">{errors.description}</p>}
+              {errors.problemDescription && (
+                <p className="text-xs text-red-500 font-medium">{errors.problemDescription}</p>
+              )}
             </div>
           </section>
 
-          <Button variant="primary" size="lg" className="w-full justify-center flex items-center gap-2" type="submit" disabled={isLoading}>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full justify-center flex items-center gap-2"
+            type="submit"
+            disabled={isLoading}
+          >
             {isLoading && <Spinner size="sm" />}
             {isLoading ? "Submitting…" : "Book Repair Service"}
           </Button>
@@ -260,11 +306,15 @@ function BookingForm() {
               <h2 className="text-lg font-bold text-primary">Professional Repair</h2>
             </div>
             <p className="text-sm text-muted leading-relaxed">
-              Reliable repair service for hardware and software problems. Fast turnaround, experienced technicians, and affordable pricing.
+              Reliable repair service for hardware and software problems. Fast turnaround,
+              experienced technicians, and affordable pricing.
             </p>
             <div className="space-y-2 text-sm">
               {SERVICE_TYPES.slice(0, 4).map((s) => (
-                <div key={s} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                <div
+                  key={s}
+                  className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
+                >
                   <span className="text-muted">{s}</span>
                   <span className="font-semibold text-green-600 text-xs">Available</span>
                 </div>
