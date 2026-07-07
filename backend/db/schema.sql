@@ -256,4 +256,3 @@ CREATE INDEX idx_product_images_product ON product_images(product_id);
 CREATE INDEX idx_addresses_user ON addresses(user_id);
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 CREATE INDEX idx_bookings_status ON bookings(status);
-CREATE INDEX idx_bookings_userON bookings(user_id);
