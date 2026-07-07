@@ -1,5 +1,5 @@
 -- CLEAR EXISTING DATA
-TRUNCATE TABLE reviews, order_items, orders, wishlist_items, wishlists, cart_items, carts, product_images, products, categories, addresses, users RESTART IDENTITY CASCADE;
+TRUNCATE TABLE bookings, reviews, order_items, orders, wishlist_items, wishlists, cart_items, carts, product_images, products, categories, addresses, users RESTART IDENTITY CASCADE;
 
 -- 1. USERS (Password for all is 'password123')
 INSERT INTO users (first_name, last_name, email, password_hash, role, email_verified) VALUES 
@@ -69,7 +69,27 @@ INSERT INTO order_items (order_id, product_id, quantity, price_at_purchase) VALU
 (2, 3, 1, 1499.99);
 
 -- 8. REVIEWS
-INSERT INTO reviews (user_id, product_id, rating, comment) VALUES 
+INSERT INTO reviews (user_id, product_id, rating, comment) VALUES
 (2, 6, 5, 'Best mouse I have ever used!'),
 (3, 1, 4, 'Great laptop, but very expensive.'),
 (2, 11, 5, 'Love the quality of this notebook.');
+
+-- 9. BOOKINGS
+INSERT INTO bookings
+  (user_id, device_type, device_brand, device_model, service_type, problem_description, preferred_date, status, admin_notes)
+VALUES
+  (2, 'Laptop', 'Dell', 'Inspiron 15', 'Hardware Repair',
+   'Laptop overheats and shuts down after about ten minutes of use.',
+   CURRENT_DATE + INTERVAL '2 day', 'pending', NULL),
+  (2, 'Phone', 'Samsung', 'Galaxy S21', 'Screen Replacement',
+   'Screen is cracked in the top corner and touch is unresponsive there.',
+   CURRENT_DATE + INTERVAL '4 day', 'reviewed',
+   'We have the compatible screen in stock. Please bring the device in on your preferred date.'),
+  (3, 'Desktop', 'HP', NULL, 'Diagnosis',
+   'Computer randomly restarts while running heavier applications.',
+   CURRENT_DATE + INTERVAL '1 day', 'in_progress',
+   'Running hardware diagnostics; likely a failing power supply. Will confirm shortly.'),
+  (3, 'Printer', 'Canon', 'PIXMA G3010', 'Cleaning & Maintenance',
+   'Printouts are streaky and the paper feed jams frequently.',
+   CURRENT_DATE - INTERVAL '3 day', 'completed',
+   'Cleaned print heads and rollers. Device tested and working normally.');
