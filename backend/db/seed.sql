@@ -8,9 +8,9 @@ INSERT INTO users (first_name, last_name, email, password_hash, role, email_veri
 ('Jane', 'Smith', 'jane@example.com', '$2b$10$VG7jQtZw9KRnhOZ2G7KQz.BivzkrvDFVZJZfYBWCXePd3Hck0I.8S', 'CUSTOMER', FALSE);
 
 -- 2. ADDRESSES
-INSERT INTO addresses (user_id, country, city, street, postal_code, is_default) VALUES 
-(2, 'USA', 'New York', '123 Tech Lane', '10001', TRUE),
-(3, 'Canada', 'Toronto', '456 Maple Drive', 'M5V 2T6', TRUE);
+INSERT INTO addresses (user_id, title, country, city, address, postal_code, is_default) VALUES
+(2, 'Home', 'USA', 'New York', '123 Tech Lane', '10001', TRUE),
+(3, 'Home', 'Canada', 'Toronto', '456 Maple Drive', 'M5V 2T6', TRUE);
 
 -- 3. CATEGORIES
 INSERT INTO categories (name) VALUES 
