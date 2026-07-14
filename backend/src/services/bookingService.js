@@ -73,7 +73,15 @@ export async function createUserBooking(user_id, bookingData) {
       status,
       admin_notes     AS "adminNotes",
       created_at      AS "createdAt"`,
-    [user_id, deviceType, deviceBrand, deviceModel || null, serviceType, problemDescription, preferredDate],
+    [
+      user_id,
+      deviceType,
+      deviceBrand,
+      deviceModel || null,
+      serviceType,
+      problemDescription,
+      preferredDate,
+    ],
   );
 
   return result.rows[0];
@@ -91,10 +99,10 @@ export async function deleteUserBooking(user_id, booking_id) {
     throw new AppError("Only pending bookings can be cancelled", 400);
   }
 
-  await pool.query(
-    `DELETE FROM bookings WHERE id = $1 AND user_id = $2`,
-    [booking_id, user_id],
-  );
+  await pool.query(`DELETE FROM bookings WHERE id = $1 AND user_id = $2`, [
+    booking_id,
+    user_id,
+  ]);
 }
 
 // ADMIN: get all bookings with user info, optionally filtered by status
@@ -107,7 +115,8 @@ export async function getAllBookings(status) {
     values.push(status);
   }
 
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const where =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
   const result = await pool.query(
     `SELECT

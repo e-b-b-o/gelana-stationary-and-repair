@@ -1,7 +1,17 @@
 import { pool } from "../../db/connection.js";
 
 export async function getAllCategories() {
-  const result = await pool.query(`SELECT * FROM categories`);
+  const result = await pool.query(`
+    SELECT
+      c.id,
+      c.name,
+      c.created_at,
+      COUNT(p.id)::int AS item_count
+    FROM categories c
+    LEFT JOIN products p ON p.category_id = c.id
+    GROUP BY c.id
+    ORDER BY c.name
+  `);
   return result.rows;
 }
 
