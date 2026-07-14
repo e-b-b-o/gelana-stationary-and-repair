@@ -85,10 +85,10 @@ export async function userCheckout(user_id, address_id) {
 
 export async function getUserOrders(user_id) {
   const query = `
-    SELECT 
-      o.id, 
-      o.created_at, 
-      o.order_status as status, 
+    SELECT
+      o.id,
+      o.created_at,
+      o.order_status as status,
       o.total_amount,
       a.address, a.city, a.postal_code, a.country,
       COALESCE(
@@ -112,4 +112,53 @@ export async function getUserOrders(user_id) {
   `;
   const result = await pool.query(query, [user_id]);
   return result.rows;
+}
+
+// ADMIN: all orders with customer info, optionally filtered by status
+export async function getAllOrders(status) {
+  const conditions = [];
+  const values = [];
+
+  if (status) {
+    conditions.push(`o.order_status = $${values.length + 1}`);
+    values.push(status);
+  }
+
+  const where =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  const result = await pool.query(
+    `SELECT
+      o.id,
+      o.created_at   AS "createdAt",
+      o.order_status AS status,
+      o.total_amount AS "totalAmount",
+      u.first_name   AS "firstName",
+      u.last_name    AS "lastName",
+      u.email,
+      COALESCE(SUM(oi.quantity), 0)::int AS "itemCount"
+    FROM orders o
+    JOIN users u ON o.user_id = u.id
+    LEFT JOIN order_items oi ON o.id = oi.order_id
+    ${where}
+    GROUP BY o.id, u.id
+    ORDER BY o.created_at DESC`,
+    values,
+  );
+
+  return result.rows;
+}
+
+// ADMIN: update an order's status
+export async function updateOrderStatus(order_id, status) {
+  const result = await pool.query(
+    `UPDATE orders
+    SET order_status = $1
+    WHERE id = $2
+    RETURNING id, order_status AS status`,
+    [status, order_id],
+  );
+
+  if (result.rows.length === 0) throw new AppError("Order not found", 404);
+  return result.rows[0];
 }
