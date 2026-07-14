@@ -1,10 +1,15 @@
-import { adminMockData } from "../../../data/adminMockData";
+import { useState, useEffect } from "react";
+import adminService from "../adminService";
+import { getLowStockProducts } from "../../products/productService";
+import Spinner from "../../../ui/Spinner";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import { getImageUrl } from "../../../utils/getImageUrl";
 import {
   CurrencyDollarIcon,
   ShoppingBagIcon,
   UsersIcon,
   CubeIcon,
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 import {
   AreaChart,
@@ -17,7 +22,50 @@ import {
 } from "recharts";
 
 export default function Dashboard() {
-  const { stats, revenueData } = adminMockData;
+  const [stats, setStats] = useState(null);
+  const [revenueData, setRevenueData] = useState([]);
+  const [lowStock, setLowStock] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchDashboard() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [statsRes, revenueRes, lowStockRes] = await Promise.all([
+          adminService.getStats(),
+          adminService.getRevenue(),
+          getLowStockProducts(),
+        ]);
+        if (statsRes.status === "success") setStats(statsRes.data);
+        if (revenueRes.status === "success") setRevenueData(revenueRes.data);
+        if (lowStockRes.status === "success") setLowStock(lowStockRes.data);
+      } catch (err) {
+        setError("Failed to load dashboard data");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchDashboard();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-red-700 font-medium">
+        {error}
+      </div>
+    );
+  }
 
   const statCards = [
     {
@@ -79,47 +127,94 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {/* LOW STOCK ALERTS */}
+      {lowStock.length > 0 && (
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-2 px-6 py-4 border-b border-gray-100">
+            <ExclamationTriangleIcon className="w-5 h-5 text-yellow-500" />
+            <h2 className="text-lg font-bold text-primary">Low Stock Alerts</h2>
+            <span className="ml-auto text-xs font-bold bg-yellow-100 text-yellow-700 rounded-full px-2.5 py-1">
+              {lowStock.length} product{lowStock.length > 1 ? "s" : ""}
+            </span>
+          </div>
+          <ul className="divide-y divide-gray-100">
+            {lowStock.map((product) => (
+              <li key={product.id} className="flex items-center gap-3 px-6 py-3">
+                <img
+                  src={getImageUrl(product.image)}
+                  alt={product.name}
+                  className="w-9 h-9 rounded-md object-cover border border-gray-200"
+                />
+                <div className="min-w-0">
+                  <p className="font-semibold text-primary text-sm truncate">
+                    {product.name}
+                  </p>
+                  <p className="text-xs text-muted">{product.category}</p>
+                </div>
+                <span
+                  className={`ml-auto text-xs font-bold rounded-full px-2.5 py-1 ${
+                    product.stock === 0
+                      ? "bg-red-100 text-red-700"
+                      : "bg-yellow-100 text-yellow-700"
+                  }`}
+                >
+                  {product.stock === 0
+                    ? "Out of stock"
+                    : `${product.stock} left`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* CHARTS SECTION */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <h2 className="text-lg font-bold text-primary mb-6">Revenue Over Time</h2>
         <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={revenueData}
-              margin={{
-                top: 10,
-                right: 30,
-                left: 0,
-                bottom: 0,
-              }}
-            >
-              <defs>
-                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
-                  <stop offset="95%" stopColor="#222222" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} dy={10} />
-              <YAxis 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fontSize: 12, fill: '#666' }}
-                tickFormatter={(value) => `$${value}`}
-              />
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-              />
-              <Area
-                type="monotone"
-                dataKey="revenue"
-                stroke="#222222"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorRevenue)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          {revenueData.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-muted text-sm">
+              No revenue data yet.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={revenueData}
+                margin={{
+                  top: 10,
+                  right: 30,
+                  left: 0,
+                  bottom: 0,
+                }}
+              >
+                <defs>
+                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#222222" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} dy={10} />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: '#666' }}
+                  tickFormatter={(value) => `$${value}`}
+                />
+                <Tooltip
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#222222"
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#colorRevenue)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
     </div>
