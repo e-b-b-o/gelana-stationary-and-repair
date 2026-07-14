@@ -1,5 +1,4 @@
 import ProductCard from "./ProductCard";
-import products from "../../data/products";
 import { useEffect, useState } from "react";
 import { getProducts } from "./productService";
 
@@ -8,14 +7,20 @@ function FeaturedProducts() {
 
   useEffect(() => {
     async function loadProducts() {
-      const data = await getProducts();
-
-      const featured = data.slice(0, 4);
-      setFeaturedProducts(featured);
+      try {
+        const data = await getProducts({ limit: 4, sort: "rating" });
+        setFeaturedProducts(data.products);
+      } catch (err) {
+        // The home page still renders without the featured section
+        setFeaturedProducts([]);
+      }
     }
 
     loadProducts();
   }, []);
+
+  if (featuredProducts.length === 0) return null;
+
   return (
     <section className="space-y-6 md:space-y-8 max-w-6xl mx-auto py-16">
       <div className="text-center">

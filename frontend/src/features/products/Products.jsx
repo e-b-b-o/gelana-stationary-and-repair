@@ -2,37 +2,64 @@ import { useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import ProductCard from "./ProductCard";
 import ProductFilters from "./ProductFilters";
+import Pagination from "../../ui/Pagination";
 import { SkeletonProductCard } from "../../ui/Skeleton";
 import { getProducts } from "./productService";
 
 function Products() {
   const [products, setProducts] = useState([]);
-  const [searchParams] = useSearchParams();
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
-  const q = searchParams.get("q")?.toLowerCase() || "";
+  const [error, setError] = useState(null);
+
+  const q = searchParams.get("q") || "";
   const category = searchParams.get("category") || "all";
+  const sort = searchParams.get("sort") || "newest";
+  const page = Math.max(parseInt(searchParams.get("page")) || 1, 1);
 
   useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 400);
-    return () => clearTimeout(timer);
-  }, []);
+    let cancelled = false;
 
-  useEffect(() => {
     async function loadProducts() {
-      const data = await getProducts();
-
-      setProducts(data);
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await getProducts({
+          page,
+          search: q || undefined,
+          category,
+          sort,
+          order: sort === "price" || sort === "name" ? "ASC" : "DESC",
+        });
+        if (!cancelled) {
+          setProducts(data.products);
+          setTotalPages(data.totalPages);
+          setTotal(data.total);
+        }
+      } catch (err) {
+        if (!cancelled) setError("Failed to load products");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     }
 
-    loadProducts();
-  }, []);
+    // Debounce so typing in the search box doesn't fire a request per keystroke
+    const timer = setTimeout(loadProducts, q ? 400 : 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [q, category, sort, page]);
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(q);
-    const matchesCategory = category === "all" || product.category === category;
-    return matchesSearch && matchesCategory;
-  });
+  function handlePageChange(newPage) {
+    setSearchParams((prev) => {
+      prev.set("page", newPage);
+      return prev;
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 md:space-y-8 animate-fade-in-up">
@@ -51,7 +78,12 @@ function Products() {
             <SkeletonProductCard key={i} />
           ))}
         </div>
-      ) : filteredProducts.length === 0 ? (
+      ) : error ? (
+        <div className="text-center py-16 space-y-2">
+          <p className="text-red-600 text-lg font-medium">{error}</p>
+          <p className="text-gray-400 text-sm">Please try again later.</p>
+        </div>
+      ) : products.length === 0 ? (
         <div className="text-center py-16 space-y-2">
           <p className="text-gray-500 text-lg font-medium">No products found</p>
           <p className="text-gray-400 text-sm">
@@ -59,11 +91,21 @@ function Products() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <p className="text-sm text-muted">
+            Showing {products.length} of {total} product{total !== 1 ? "s" : ""}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </>
       )}
     </section>
   );
