@@ -4,6 +4,7 @@ import { ShoppingCartIcon, HeartIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon, StarIcon } from "@heroicons/react/24/solid";
 import Button from "../../ui/Button";
 import { getProduct, getProducts } from "./productService";
+import ProductReviews from "./ProductReviews";
 import { useCart } from "../cart/CartContext";
 import { useWishlist } from "../wishlist/WishlistContext";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -27,14 +28,13 @@ export default function ProductDetails() {
         const fetchedProduct = await getProduct(id);
         setProduct(fetchedProduct);
         if (fetchedProduct) {
-          const allProducts = await getProducts();
+          const related = await getProducts({
+            category: fetchedProduct.category,
+            limit: 5,
+          });
           setRelatedProducts(
-            allProducts
-              .filter(
-                (p) =>
-                  p.category === fetchedProduct.category &&
-                  p.id !== fetchedProduct.id,
-              )
+            related.products
+              .filter((p) => p.id !== fetchedProduct.id)
               .slice(0, 4),
           );
         }
@@ -94,6 +94,16 @@ export default function ProductDetails() {
     for (let i = 0; i < quantity; i++) addItem(product);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
+  };
+
+  // Reviews changed — refresh the product so the average rating stays in sync
+  const handleRatingChange = async () => {
+    try {
+      const refreshed = await getProduct(id);
+      setProduct(refreshed);
+    } catch (error) {
+      // Keep showing the stale rating rather than breaking the page
+    }
   };
 
   return (
@@ -240,6 +250,9 @@ export default function ProductDetails() {
           </div>
         </div>
       </div>
+
+      {/* REVIEWS */}
+      <ProductReviews productId={product.id} onRatingChange={handleRatingChange} />
 
       {/* RELATED PRODUCTS */}
       {relatedProducts.length > 0 && (
