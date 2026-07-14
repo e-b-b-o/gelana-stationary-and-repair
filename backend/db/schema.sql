@@ -257,3 +257,13 @@ CREATE INDEX idx_product_images_product ON product_images(product_id);
 CREATE INDEX idx_addresses_user ON addresses(user_id);
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 CREATE INDEX idx_bookings_status ON bookings(status);
+
+-- Product name search (ILIKE '%term%' uses the trigram index)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX idx_products_name ON products(name);
+CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
+
+-- Reviews: one review per user per product
+ALTER TABLE reviews ADD CONSTRAINT unique_user_product_review UNIQUE (user_id, product_id);
+CREATE INDEX idx_reviews_product ON reviews(product_id);
+CREATE INDEX idx_reviews_user ON reviews(user_id);
