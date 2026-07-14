@@ -187,22 +187,22 @@ export default function BookingsManagement() {
   const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState(null);
 
-  async function fetchBookings() {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await bookingService.adminGetBookings(statusFilter || null);
-      if (response.status === "success") {
-        setBookings(response.data);
-      }
-    } catch (err) {
-      setError("Failed to load bookings");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
+    async function fetchBookings() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await bookingService.adminGetBookings(statusFilter || null);
+        if (response.status === "success") {
+          setBookings(response.data);
+        }
+      } catch (err) {
+        setError("Failed to load bookings");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
     fetchBookings();
   }, [statusFilter]);
 
