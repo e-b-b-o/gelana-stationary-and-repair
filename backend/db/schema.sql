@@ -267,3 +267,23 @@ CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
 ALTER TABLE reviews ADD CONSTRAINT unique_user_product_review UNIQUE (user_id, product_id);
 CREATE INDEX idx_reviews_product ON reviews(product_id);
 CREATE INDEX idx_reviews_user ON reviews(user_id);
+
+-- AUTO-UPDATING updated_at TIMESTAMPS
+-- Keeps updated_at correct even if a query forgets to set it manually
+
+CREATE OR REPLACE FUNCTION update_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER set_updated_at BEFORE UPDATE ON products
+FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+
+CREATE TRIGGER set_updated_at BEFORE UPDATE ON users
+FOR EACH ROW EXECUTE FUNCTION update_timestamp();
+
+CREATE TRIGGER set_updated_at BEFORE UPDATE ON bookings
+FOR EACH ROW EXECUTE FUNCTION update_timestamp();
