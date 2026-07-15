@@ -1,4 +1,5 @@
 import { pool } from "../../db/connection.js";
+import AppError from "../utils/AppError.js";
 
 export async function getAllCategories() {
   const result = await pool.query(`
@@ -39,6 +40,19 @@ export async function updateExistingCategory(id, categoryData) {
 }
 
 export async function deleteCategory(id) {
+  // Block deletion while products still reference the category —
+  // otherwise the FK constraint throws an unhelpful 500.
+  const products = await pool.query(
+    `SELECT COUNT(*)::int AS count FROM products WHERE category_id = $1`,
+    [id]
+  );
+  if (products.rows[0].count > 0) {
+    throw new AppError(
+      "Cannot delete a category that still has products. Move or delete its products first.",
+      400
+    );
+  }
+
   const result = await pool.query(
     `DELETE FROM categories WHERE id = $1 RETURNING *`,
     [id]
