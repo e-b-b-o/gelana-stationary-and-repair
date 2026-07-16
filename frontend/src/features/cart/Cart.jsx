@@ -1,15 +1,20 @@
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 import { useCart } from "./CartContext";
 import { EmptyCart } from "./EmptyCart";
 import CartItem from "./CartItem";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
+import { formatCurrency } from "../../utils/formatCurrency";
+import { Check } from "lucide-react";
 
 function Cart() {
   const { cartItems, totalPrice, removeMultipleItems } = useCart();
   const { isAuthenticated } = useAuth();
   const [selectedIds, setSelectedIds] = useState(new Set());
+
+  const allSelected =
+    selectedIds.size === cartItems.length && cartItems.length > 0;
 
   function handleToggleSelect(id) {
     setSelectedIds((prev) => {
@@ -22,7 +27,7 @@ function Cart() {
   }
 
   function handleSelectAll() {
-    if (selectedIds.size === cartItems.length) setSelectedIds(new Set());
+    if (allSelected) setSelectedIds(new Set());
     else setSelectedIds(new Set(cartItems.map((item) => item.id)));
   }
 
@@ -33,6 +38,8 @@ function Cart() {
   }
 
   if (cartItems?.length === 0) return <EmptyCart />;
+
+  const deliveryFee = totalPrice > 500 ? 0 : 50;
 
   return (
     <section className="py-10 sm:py-16 md:py-20 animate-fade-in-up">
@@ -52,18 +59,18 @@ function Cart() {
             </div>
 
             {/* Cart Container */}
-            <div className="overflow-hidden rounded-md border border-gray-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
               {/* Toolbar */}
               <div className="flex flex-col gap-3 border-b border-gray-200 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 {/* Left */}
                 <div
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 cursor-pointer"
                   onClick={handleSelectAll}
                 >
                   <div className="pt-1 shrink-0">
-                    {selectedIds.size === cartItems.length ? (
+                    {allSelected ? (
                       <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white">
-                        ✓
+                        <Check className="h-3 w-3" />
                       </div>
                     ) : (
                       <div className="h-5 w-5 rounded border border-gray-300 bg-white" />
@@ -123,20 +130,15 @@ function Cart() {
                   <div className="flex items-center justify-between">
                     <span>Subtotal</span>
                     <span className="font-medium">
-                      ETB {totalPrice.toFixed(2)}
+                      {formatCurrency(totalPrice)}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span>Delivery</span>
                     <span className="font-medium">
-                      ETB {totalPrice > 500 ? "0.00" : "50.00"}
+                      {deliveryFee === 0 ? "Free" : formatCurrency(deliveryFee)}
                     </span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <span>Discount</span>
-                    <span className="font-medium">-</span>
                   </div>
                 </div>
 
@@ -148,26 +150,21 @@ function Cart() {
                     </span>
 
                     <span className="text-lg sm:text-xl font-bold text-gray-900">
-                      ETB{" "}
-                      {(totalPrice + (totalPrice > 500 ? 0 : 50)).toFixed(2)}
+                      {formatCurrency(totalPrice + deliveryFee)}
                     </span>
                   </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Free delivery on orders over {formatCurrency(500)}.
+                  </p>
                 </div>
 
                 {/* Checkout */}
                 <Button
-                  variant="primary"
-                  size="md"
-                  className="w-full justify-center rounded-sm"
+                  className="w-full justify-center"
                   to={isAuthenticated ? "/checkout" : "/login"}
                 >
                   Checkout
                 </Button>
-
-                {/* Promo */}
-                <button className="text-sm text-gray-500 underline underline-offset-4 hover:text-black transition-colors">
-                  Use a promo code
-                </button>
               </div>
             </div>
           </div>

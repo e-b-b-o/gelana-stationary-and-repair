@@ -1,11 +1,7 @@
-import {
-  CheckBadgeIcon,
-  CheckIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { BadgeCheck, Check, X } from "lucide-react";
 
 import { formatCurrency } from "../../utils/formatCurrency";
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 import { useWishlist } from "./WishlistContext";
 import { useCart } from "../cart/CartContext";
 import { useState } from "react";
@@ -16,6 +12,8 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
   const { toggleWishlist } = useWishlist();
   const { addItem } = useCart();
   const [isAdded, setIsAdded] = useState(false);
+
+  const inStock = Number(product.stock) > 0;
 
   const handleAdd = () => {
     addItem(product);
@@ -36,7 +34,7 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
       <div className="pt-1 shrink-0 cursor-pointer" onClick={handleCheckboxClick}>
         {isSelected ? (
           <div className="flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded border border-black bg-black text-white">
-            <CheckIcon className="h-3 w-3" />
+            <Check className="h-3 w-3" />
           </div>
         ) : (
           <div className="h-4 w-4 sm:h-5 sm:w-5 rounded border border-gray-300 bg-white hover:border-gray-400 transition-colors" />
@@ -63,8 +61,16 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
 
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-gray-500">
               <span>{product.category}</span>
-              <span>•</span>
-              <span>In Stock</span>
+              {product.stock !== undefined && (
+                <>
+                  <span>•</span>
+                  <span
+                    className={inStock ? "text-green-700" : "text-red-600"}
+                  >
+                    {inStock ? "In Stock" : "Out of Stock"}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -72,8 +78,9 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
           <button
             className="shrink-0 text-gray-400 hover:text-red-500 transition-colors"
             onClick={() => toggleWishlist(product)}
+            aria-label="Remove from wishlist"
           >
-            <XMarkIcon className="h-4 w-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -87,16 +94,15 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
           {/* Add to cart */}
           <div className="flex items-center gap-3">
             <Button
-              variant="primary"
               size="sm"
               onClick={handleAdd}
-              disabled={isAdded}
+              disabled={isAdded || !inStock}
             >
               Add to cart
             </Button>
             {isAdded && (
               <div className="flex items-center gap-1 bg-green-500 px-2 py-1 rounded-md">
-                <CheckBadgeIcon className="w-3.5 h-3.5 text-white" />
+                <BadgeCheck className="w-3.5 h-3.5 text-white" />
                 <span className="text-xs text-white font-medium">added</span>
               </div>
             )}

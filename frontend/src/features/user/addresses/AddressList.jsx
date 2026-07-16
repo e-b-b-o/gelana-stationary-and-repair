@@ -1,6 +1,8 @@
 import { useState } from "react";
-import Button from "../../../ui/Button";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Plus } from "lucide-react";
 import { useAddress } from "./AddressContext";
 import AddressCard from "./AddressCard";
 import AddressForm from "./AddressForm";
@@ -19,7 +21,10 @@ function AddressList() {
 
   const [isAdding, setIsAdding] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
+  const [deletingAddress, setDeletingAddress] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAddSubmit = async (data) => {
@@ -48,19 +53,27 @@ function AddressList() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingAddress) return;
+    setActionError("");
+    setIsDeleting(true);
     try {
-      await deleteAddress(id);
+      await deleteAddress(deletingAddress.id);
+      setDeletingAddress(null);
     } catch (err) {
-      alert("Failed to delete address: " + err.message);
+      setDeletingAddress(null);
+      setActionError(err.message || "Failed to delete address.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   const handleSetDefault = async (id) => {
+    setActionError("");
     try {
       await setDefaultAddress(id);
     } catch (err) {
-      alert("Failed to set default address: " + err.message);
+      setActionError(err.message || "Failed to set default address.");
     }
   };
 
@@ -74,17 +87,9 @@ function AddressList() {
 
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm border border-red-100">
-          {error}
-        </div>
-      )}
-
-      {submitError && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm border border-red-100">
-          {submitError}
-        </div>
-      )}
+      {error && <Alert variant="destructive">{error}</Alert>}
+      {submitError && <Alert variant="destructive">{submitError}</Alert>}
+      {actionError && <Alert variant="destructive">{actionError}</Alert>}
 
       {isAdding ? (
         <AddressForm
@@ -118,13 +123,8 @@ function AddressList() {
                   Add an address for faster checkout.
                 </p>
               </div>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setIsAdding(true)}
-                className="mt-2"
-              >
-                <PlusIcon className="w-4 h-4 inline mr-1" />
+              <Button onClick={() => setIsAdding(true)} className="mt-2">
+                <Plus className="w-4 h-4" />
                 Add your first address
               </Button>
             </div>
@@ -135,7 +135,7 @@ function AddressList() {
                   key={addr.id}
                   address={addr}
                   onEdit={(a) => setEditingAddress(a)}
-                  onDelete={handleDelete}
+                  onDelete={(a) => setDeletingAddress(a)}
                   onSetDefault={handleSetDefault}
                 />
               ))}
@@ -144,13 +144,28 @@ function AddressList() {
                 onClick={() => setIsAdding(true)}
                 className="flex flex-col items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 border-2 border-dashed border-gray-300 hover:border-primary text-gray-500 hover:text-primary rounded-xl p-6 transition-all duration-200 min-h-[160px]"
               >
-                <PlusIcon className="w-8 h-8" />
+                <Plus className="w-8 h-8" />
                 <span className="font-semibold">Add New Address</span>
               </button>
             </div>
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={!!deletingAddress}
+        onOpenChange={(open) => !open && setDeletingAddress(null)}
+        title="Delete this address?"
+        description={
+          deletingAddress
+            ? `"${deletingAddress.title || deletingAddress.address}" will be permanently removed.`
+            : undefined
+        }
+        confirmLabel="Delete"
+        destructive
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

@@ -1,7 +1,15 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { Search } from "lucide-react";
 import { api } from "../../lib/axios";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -46,52 +54,50 @@ export default function ProductFilters() {
     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
       {/* Search input */}
       <div className="relative flex-1 min-w-0">
-        <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
+        <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Input
           type="text"
           placeholder="Search products..."
           value={currentSearch}
           onChange={(e) => updateParam("q", e.target.value, "")}
-          className="w-full h-11 pl-11 pr-4 border border-gray-300 rounded-md bg-white text-sm text-primary placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"
+          className="h-11 pl-11"
         />
       </div>
 
       {/* Category select */}
-      <div className="relative sm:w-48 min-w-0">
-        <select
-          value={currentCategory}
-          onChange={(e) => updateParam("category", e.target.value, "all")}
-          className="w-full h-11 px-4 pr-10 border border-gray-300 rounded-md bg-white text-sm text-primary outline-none appearance-none cursor-pointer transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-gray-400"
-        >
-          <option value="all">All Categories</option>
+      <Select
+        value={currentCategory}
+        onValueChange={(value) => updateParam("category", value, "all")}
+      >
+        <SelectTrigger className="h-11 sm:w-48">
+          <SelectValue placeholder="All Categories" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Categories</SelectItem>
           {categories.map((cat) => (
-            <option key={cat.id} value={cat.name}>
+            <SelectItem key={cat.id} value={cat.name}>
               {cat.name}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
-          <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-        </div>
-      </div>
+        </SelectContent>
+      </Select>
 
       {/* Sort select */}
-      <div className="relative sm:w-48 min-w-0">
-        <select
-          value={currentSort}
-          onChange={(e) => updateParam("sort", e.target.value, "newest")}
-          className="w-full h-11 px-4 pr-10 border border-gray-300 rounded-md bg-white text-sm text-primary outline-none appearance-none cursor-pointer transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-gray-400"
-        >
+      <Select
+        value={currentSort}
+        onValueChange={(value) => updateParam("sort", value, "newest")}
+      >
+        <SelectTrigger className="h-11 sm:w-48">
+          <SelectValue placeholder="Sort by" />
+        </SelectTrigger>
+        <SelectContent>
           {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
+            <SelectItem key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
-          <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-        </div>
-      </div>
+        </SelectContent>
+      </Select>
     </div>
   );
 }

@@ -1,23 +1,26 @@
-import { useState, useEffect } from "react";
 import { useOrder } from "./OrderContext";
-import Button from "../../ui/Button";
-import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ShoppingBag } from "lucide-react";
 import EmptyState from "../../ui/EmptyState";
 import { SkeletonOrderCard } from "../../ui/Skeleton";
+import { formatCurrency } from "../../utils/formatCurrency";
+
+export const ORDER_STATUS_VARIANTS = {
+  pending: "warning",
+  processing: "info",
+  shipped: "info",
+  delivered: "success",
+  cancelled: "destructive",
+};
 
 export default function Orders() {
-  const { orders } = useOrder();
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 400);
-    return () => clearTimeout(timer);
-  }, []);
+  const { orders, isLoading } = useOrder();
 
   if (!isLoading && (!orders || orders.length === 0)) {
     return (
       <EmptyState
-        icon={ShoppingBagIcon}
+        icon={ShoppingBag}
         title="No orders yet"
         description="You haven't placed any orders yet. Browse our products and find something you like!"
         actionText="Browse Products"
@@ -45,15 +48,18 @@ export default function Orders() {
                     <span className="font-extrabold text-base sm:text-lg">
                       ORD-{order.id}
                     </span>
-                    <span className="bg-gray-100 text-gray-700 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    <Badge
+                      variant={ORDER_STATUS_VARIANTS[order.status] || "secondary"}
+                      className="uppercase tracking-wider"
+                    >
                       {order.status}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="text-sm text-gray-500">
                     Placed on {new Date(order.created_at).toLocaleDateString()}
                   </p>
                   <div className="text-sm font-bold text-gray-700">
-                    {order.items?.length || 0} item{(order.items?.length || 0) !== 1 ? "s" : ""} • ETB {Number(order.total_amount).toFixed(2)}
+                    {order.items?.length || 0} item{(order.items?.length || 0) !== 1 ? "s" : ""} • {formatCurrency(Number(order.total_amount))}
                   </div>
                 </div>
                 <div>

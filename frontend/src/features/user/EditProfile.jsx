@@ -1,10 +1,22 @@
 import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
-import Input from "../../ui/Input";
-import Button from "../../ui/Button";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { CheckCircle } from "lucide-react";
 import Spinner from "../../ui/Spinner";
+
+const Card = ({ children, title, subtitle }) => (
+  <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 className="text-xl font-bold text-primary">{title}</h2>
+      {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+    </div>
+    {children}
+  </div>
+);
 
 function EditProfile() {
   const { user, updateUser, changePassword } = useAuth();
@@ -74,25 +86,21 @@ function EditProfile() {
 
     try {
       setIsPwLoading(true);
-      await changePassword(pwData.currentPassword, pwData.newPassword);
+      // Backend expects { currentPassword, newPassword }
+      await changePassword({
+        currentPassword: pwData.currentPassword,
+        newPassword: pwData.newPassword,
+      });
       setPwSuccess(true);
       setPwData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
-      setPwError(err.message || "Failed to change password");
+      setPwError(
+        err.response?.data?.message || err.message || "Failed to change password"
+      );
     } finally {
       setIsPwLoading(false);
     }
   }
-
-  const Card = ({ children, title, subtitle }) => (
-    <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-primary">{title}</h2>
-        {subtitle && <p className="text-sm text-muted mt-1">{subtitle}</p>}
-      </div>
-      {children}
-    </div>
-  );
 
   return (
     <section className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-6 animate-fade-in-up">
@@ -101,7 +109,7 @@ function EditProfile() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
           Edit Profile
         </h1>
-        <p className="text-muted text-sm">
+        <p className="text-muted-foreground text-sm">
           Update your personal information and security settings.
         </p>
       </div>
@@ -112,64 +120,51 @@ function EditProfile() {
         subtitle="Changes will be reflected across your account."
       >
         <form className="space-y-4" onSubmit={handleProfileSubmit}>
-          {profileError && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
-              {profileError}
-            </div>
-          )}
+          {profileError && <Alert variant="destructive">{profileError}</Alert>}
           {profileSuccess && (
             <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
-              <CheckCircleIcon className="w-4 h-4 shrink-0" />
+              <CheckCircle className="w-4 h-4 shrink-0" />
               Profile updated successfully! Redirecting…
             </div>
           )}
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-4">
+            <Field label="First Name" htmlFor="edit-first-name">
               <Input
-                label="First Name"
+                id="edit-first-name"
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleChange}
                 placeholder="Gelana"
-                variant="form"
-                size="md"
               />
+            </Field>
+            <Field label="Last Name" htmlFor="edit-last-name">
               <Input
-                label="Last Name"
+                id="edit-last-name"
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleChange}
                 placeholder="Techan"
-                variant="form"
-                size="md"
               />
-            </div>
+            </Field>
+          </div>
+          <Field label="Phone" htmlFor="edit-phone">
             <Input
-              label="Phone"
+              id="edit-phone"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
               placeholder="+251 9XXXXXXXX"
-              variant="form"
-              size="md"
             />
-          </div>
+          </Field>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Button
-              variant="primary"
-              size="md"
-              type="submit"
-              disabled={isProfileLoading}
-              className="flex items-center justify-center gap-2"
-            >
+            <Button type="submit" disabled={isProfileLoading}>
               {isProfileLoading && <Spinner size="sm" />}
               {isProfileLoading ? "Saving…" : "Save Changes"}
             </Button>
             <Button
               variant="outline"
-              size="md"
               type="button"
               onClick={() => navigate("/profile")}
             >
@@ -185,56 +180,49 @@ function EditProfile() {
         subtitle="Choose a strong password you haven't used before."
       >
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
-          {pwError && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
-              {pwError}
-            </div>
-          )}
+          {pwError && <Alert variant="destructive">{pwError}</Alert>}
           {pwSuccess && (
             <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
-              <CheckCircleIcon className="w-4 h-4 shrink-0" />
+              <CheckCircle className="w-4 h-4 shrink-0" />
               Password changed successfully!
             </div>
           )}
 
-          <Input
-            label="Current Password"
-            name="currentPassword"
-            type="password"
-            value={pwData.currentPassword}
-            onChange={handlePwChange}
-            placeholder="Your current password"
-            variant="form"
-            size="md"
-          />
-          <Input
-            label="New Password"
-            name="newPassword"
-            type="password"
-            value={pwData.newPassword}
-            onChange={handlePwChange}
-            placeholder="At least 6 characters"
-            variant="form"
-            size="md"
-          />
-          <Input
-            label="Confirm New Password"
-            name="confirmPassword"
-            type="password"
-            value={pwData.confirmPassword}
-            onChange={handlePwChange}
-            placeholder="Repeat new password"
-            variant="form"
-            size="md"
-          />
+          <Field label="Current Password" htmlFor="edit-current-password">
+            <Input
+              id="edit-current-password"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              value={pwData.currentPassword}
+              onChange={handlePwChange}
+              placeholder="Your current password"
+            />
+          </Field>
+          <Field label="New Password" htmlFor="edit-new-password">
+            <Input
+              id="edit-new-password"
+              name="newPassword"
+              type="password"
+              autoComplete="new-password"
+              value={pwData.newPassword}
+              onChange={handlePwChange}
+              placeholder="At least 6 characters"
+            />
+          </Field>
+          <Field label="Confirm New Password" htmlFor="edit-confirm-password">
+            <Input
+              id="edit-confirm-password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={pwData.confirmPassword}
+              onChange={handlePwChange}
+              placeholder="Repeat new password"
+            />
+          </Field>
 
-          <Button
-            variant="primary"
-            size="md"
-            type="submit"
-            disabled={isPwLoading}
-            className="flex items-center justify-center gap-2"
-          >
+          <Button type="submit" disabled={isPwLoading}>
             {isPwLoading && <Spinner size="sm" />}
             {isPwLoading ? "Updating…" : "Update Password"}
           </Button>

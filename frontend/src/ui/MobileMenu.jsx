@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { XMarkIcon } from "@heroicons/react/16/solid";
+import { X } from "lucide-react";
 import { useAuth } from "../features/auth/AuthContext";
-import Button from "./Button";
+import { Button } from "@/components/ui/button";
 
 function MobileMenu({ setIsOpen, isOpen }) {
   const { isAuthenticated } = useAuth();
@@ -32,7 +32,7 @@ function MobileMenu({ setIsOpen, isOpen }) {
             className="p-2 -mr-2 text-gray-500 hover:text-black transition rounded-full"
             aria-label="Close Menu"
           >
-            <XMarkIcon className="w-6 h-6" />
+            <X className="w-6 h-6" />
           </button>
         </div>
 
@@ -65,7 +65,6 @@ function MobileMenu({ setIsOpen, isOpen }) {
             <Button
               to="/login"
               variant="outline"
-              size="md"
               className="w-full justify-center"
               onClick={() => setIsOpen(false)}
             >
@@ -73,8 +72,6 @@ function MobileMenu({ setIsOpen, isOpen }) {
             </Button>
             <Button
               to="/signup"
-              variant="primary"
-              size="md"
               className="w-full justify-center"
               onClick={() => setIsOpen(false)}
             >

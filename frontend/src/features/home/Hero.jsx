@@ -1,10 +1,10 @@
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 
 function Hero() {
   return (
-    <header className="relative h-screen flex items-center md:p-15  mb-16">
+    <header className="relative h-screen flex items-center mb-16">
       <div
-        className="absolute inset-0 bg-cover bg-center items-center "
+        className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: "url(/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png)",
         }}
@@ -19,11 +19,15 @@ function Hero() {
             Buy quality stationery, find reliable laptop parts, and book
             professional repair services — all in one place.
           </p>
-          <div className="flex flex-col mt-6 gap-4 justify-center md:justify-start sm:w-80 ">
-            <Button variant="primary" size="md" to="/products">
+          <div className="flex flex-col sm:flex-row mt-6 gap-4 justify-center md:justify-start">
+            <Button
+              size="lg"
+              to="/products"
+              className="bg-white text-primary hover:bg-gray-200 hover:opacity-100 sm:min-w-40"
+            >
               Shop Products
             </Button>
-            <Button variant="outlineHero" size="md" to="/booking">
+            <Button variant="hero" size="lg" to="/booking" className="sm:min-w-40">
               Book Repair
             </Button>
           </div>

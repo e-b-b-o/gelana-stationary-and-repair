@@ -4,18 +4,12 @@ import { useWishlist } from "./WishlistContext";
 import { useCart } from "../cart/CartContext";
 import WishlistItem from "./WishlistItem";
 import { SkeletonListItem } from "../../ui/Skeleton";
-import { useEffect } from "react";
+import { Check } from "lucide-react";
 
 function Wishlist() {
-  const { wishlistItems, removeMultipleItems } = useWishlist();
+  const { wishlistItems, removeMultipleItems, isLoading } = useWishlist();
   const { addItem } = useCart();
   const [selectedIds, setSelectedIds] = useState(new Set());
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 400);
-    return () => clearTimeout(timer);
-  }, []);
 
   function handleToggleSelect(id) {
     setSelectedIds((prev) => {
@@ -71,8 +65,8 @@ function Wishlist() {
             >
               <div className="shrink-0">
                 {!isLoading && selectedIds.size === wishlistItems.length && wishlistItems.length > 0 ? (
-                  <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white text-xs">
-                    ✓
+                  <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white">
+                    <Check className="h-3 w-3" />
                   </div>
                 ) : (
                   <div className="h-5 w-5 rounded border border-gray-300 bg-white" />

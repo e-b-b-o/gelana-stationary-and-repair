@@ -1,8 +1,10 @@
-// features/auth/Login.jsx
+// features/auth/Signup.jsx
 
-import { EyeIcon } from "@heroicons/react/24/outline";
-import Button from "../../ui/Button";
-import Input from "../../ui/Input";
+import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Alert } from "@/components/ui/alert";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
@@ -14,6 +16,7 @@ function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { register } = useAuth();
@@ -52,8 +55,9 @@ function Signup() {
       setIsLoading(false);
     }
   }
+
   return (
-    <section className="h-screen flex items-center justify-center px-4 bg-gray-50 overflow-hidden">
+    <section className="min-h-screen flex items-center justify-center px-4 py-8 bg-gray-50">
       <div className="w-full max-w-5xl bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           {/* LEFT SIDE */}
@@ -62,145 +66,115 @@ function Signup() {
               {/* TOP */}
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-extrabold text-primary">
-                  Welcome
+                  Create Account
                 </h1>
 
-                <p className="text-sm md:text-base text-muted">
+                <p className="text-sm md:text-base text-muted-foreground">
                   Sign up to start buying and using our services
                 </p>
               </div>
 
               {/* FORM */}
               <form className="space-y-4" onSubmit={handleSubmit}>
-                {error && (
-                  <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm border border-red-100">
-                    {error}
-                  </div>
-                )}
-                {/* FULL NAME */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Full Name
-                  </label>
+                {error && <Alert variant="destructive">{error}</Alert>}
 
-                  <div className="space-y-1.5">
+                {/* NAME */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field label="First Name" htmlFor="signup-first-name">
                     <Input
-                      placeholder="Gelana Techan"
-                      variant="form"
-                      size="md"
-                      type="text"
+                      id="signup-first-name"
+                      placeholder="Gelana"
+                      autoComplete="given-name"
+                      className="h-12"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                     />
+                  </Field>
+                  <Field label="Last Name" htmlFor="signup-last-name">
                     <Input
+                      id="signup-last-name"
                       placeholder="Techan"
-                      variant="form"
-                      size="md"
-                      type="text"
+                      autoComplete="family-name"
+                      className="h-12"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                     />
-                  </div>
+                  </Field>
                 </div>
 
                 {/* EMAIL */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Email Address
-                  </label>
-
+                <Field label="Email Address" htmlFor="signup-email">
                   <Input
+                    id="signup-email"
                     placeholder="gelanatech@gmail.com"
-                    variant="form"
-                    size="md"
                     type="email"
+                    autoComplete="email"
+                    className="h-12"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
-                </div>
+                </Field>
 
                 {/* PASSWORD */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Password
-                  </label>
-
+                <Field label="Password" htmlFor="signup-password">
                   <div className="relative">
                     <Input
+                      id="signup-password"
                       placeholder="Enter your password"
-                      variant="form"
-                      size="md"
-                      type="password"
-                      className="pr-12"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      className="h-12 pr-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
 
-                    <EyeIcon className="w-5 h-5 text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((show) => !show)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
                   </div>
-                </div>
+                </Field>
 
                 {/* CONFIRM PASSWORD */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Confirm Password
-                  </label>
+                <Field label="Confirm Password" htmlFor="signup-confirm-password">
+                  <Input
+                    id="signup-confirm-password"
+                    placeholder="Confirm your password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    className="h-12"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </Field>
 
-                  <div className="relative">
-                    <Input
-                      placeholder="Confirm your password"
-                      variant="form"
-                      size="md"
-                      type="password"
-                      className="pr-12"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                {/* REMEMBER */}
-                <div className="flex items-center justify-between gap-4 text-sm mt-1">
-                  <label className="flex items-center gap-2 text-muted cursor-pointer">
-                    <input type="checkbox" />
-                    Remember me
-                  </label>
-
-                  <button
-                    type="button"
-                    className="font-semibold text-primary hover:opacity-70 transition"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-
-                {/* BUTTONS */}
-                <div className="space-y-3 pt-2">
+                {/* SUBMIT */}
+                <div className="pt-2">
                   <Button
-                    variant="primary"
-                    size="md"
-                    className="w-full justify-center flex items-center gap-2"
+                    size="lg"
+                    className="w-full justify-center"
                     type="submit"
                     disabled={isLoading}
                   >
                     {isLoading && <Spinner size="sm" />}
                     {isLoading ? "Signing up..." : "Sign up"}
                   </Button>
-
-                  <Button
-                    variant="outline"
-                    size="md"
-                    className="w-full justify-center"
-                    disabled={isLoading}
-                  >
-                    Continue with Google
-                  </Button>
                 </div>
               </form>
 
-              {/* SIGNUP */}
-              <p className="text-sm text-center text-muted">
-                Already have an account?
+              {/* LOGIN */}
+              <p className="text-sm text-center text-muted-foreground">
+                Already have an account?{" "}
                 <NavLink
                   to="/login"
                   className="font-semibold text-primary hover:opacity-70 transition"
@@ -216,7 +190,7 @@ function Signup() {
             <div className="absolute inset-0">
               <img
                 src="/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png"
-                alt="Login"
+                alt="Signup"
                 className="h-full w-full object-cover"
               />
             </div>

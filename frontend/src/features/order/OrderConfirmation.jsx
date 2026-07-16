@@ -1,9 +1,12 @@
-import { useLocation, Navigate, Link } from "react-router-dom";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import Button from "../../ui/Button";
+import { useLocation, Navigate } from "react-router-dom";
+import { CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAddress } from "../user/addresses/AddressContext";
+import { formatCurrency } from "../../utils/formatCurrency";
 
 export default function OrderConfirmation() {
   const location = useLocation();
+  const { addresses } = useAddress();
   const order = location.state?.order;
   const frontendContext = location.state?.frontendContext;
 
@@ -11,10 +14,14 @@ export default function OrderConfirmation() {
     return <Navigate to="/" />;
   }
 
+  const deliveryAddress = addresses.find(
+    (a) => a.id === frontendContext.delivery.addressId
+  );
+
   return (
     <div className="flex-1 bg-gray-50 flex flex-col items-center justify-center px-4 py-6 min-h-[calc(100vh-60px)] animate-fade-in-up">
       <div className="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-gray-100 max-w-lg w-full text-center space-y-2.5">
-        <CheckCircleIcon className="w-10 h-10 text-green-500 mx-auto" />
+        <CheckCircle className="w-10 h-10 text-green-500 mx-auto" />
         <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
           Order Confirmed!
         </h1>
@@ -40,7 +47,7 @@ export default function OrderConfirmation() {
                 Total Paid
               </p>
               <p className="text-sm font-extrabold text-primary">
-                ETB {Number(order.total_amount).toFixed(2)}
+                {formatCurrency(Number(order.total_amount))}
               </p>
             </div>
           </div>
@@ -51,12 +58,14 @@ export default function OrderConfirmation() {
                 Delivery Address
               </h3>
               <p className="text-primary font-semibold text-sm">
-                {frontendContext.contact.firstName} {frontendContext.contact.lastName}
+                {frontendContext.contact.firstName}{" "}
+                {frontendContext.contact.lastName}
               </p>
-              {/* Note: In a real app we'd fetch the address details by ID, but we only have ID here right now */}
-              <p className="text-gray-500 text-xs">
-                Address ID: {frontendContext.delivery.addressId}
-              </p>
+              {deliveryAddress && (
+                <p className="text-gray-500 text-xs">
+                  {deliveryAddress.address}, {deliveryAddress.city}
+                </p>
+              )}
             </div>
             <div>
               <h3 className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">
@@ -74,16 +83,11 @@ export default function OrderConfirmation() {
             variant="outline"
             to="/orders"
             size="sm"
-            className="w-full sm:w-auto sm:px-8 rounded-md"
+            className="w-full sm:w-auto sm:px-8"
           >
             View Orders
           </Button>
-          <Button
-            variant="primary"
-            to="/"
-            size="sm"
-            className="w-full sm:w-auto sm:px-8 rounded-md"
-          >
+          <Button to="/" size="sm" className="w-full sm:w-auto sm:px-8">
             Continue Shopping
           </Button>
         </div>

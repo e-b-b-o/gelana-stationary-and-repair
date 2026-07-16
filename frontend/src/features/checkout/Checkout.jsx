@@ -1,8 +1,7 @@
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import Input from "../../ui/Input";
-import Button from "../../ui/Button";
-import Select from "../../ui/Select";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useCart } from "../cart/CartContext";
 import { useOrder } from "../order/OrderContext";
 import { DELIVERY_OPTIONS } from "./data";
@@ -17,7 +16,7 @@ import { PaymentStep } from "./Payment";
 const INIT_CONTACT = {
   firstName: "",
   lastName: "",
-  phoneCode: "+1",
+  phoneCode: "+251",
   phone: "",
   email: "",
 };
@@ -44,6 +43,8 @@ export default function Checkout() {
   const [delivery, setDelivery] = useState(INIT_DELIVERY);
   const [payment, setPayment] = useState(INIT_PAYMENT);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [orderError, setOrderError] = useState(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
 
 
@@ -60,6 +61,7 @@ export default function Checkout() {
 
   const handlePlace = useCallback(async () => {
     setIsProcessing(true);
+    setOrderError(null);
     try {
       // PREPARE FOR BACKEND
       // We only send the addressId that the backend requires.
@@ -69,31 +71,32 @@ export default function Checkout() {
       };
 
       const newOrder = await createOrder(payload);
-      
-      console.log("ORDER PLACED:", newOrder);
+
       clear(); // Clear cart
-      
+
       // We pass both the real backend order and our local state
       // just so the confirmation page can look realistic for demonstration.
       // We did NOT send contact or payment to the backend.
-      navigate("/order/confirmation", { 
-        state: { 
+      navigate("/order/confirmation", {
+        state: {
           order: newOrder,
           frontendContext: { contact, delivery }
-        }, 
-        replace: true 
+        },
+        replace: true
       });
     } catch (err) {
-      console.error("Order creation failed", err);
+      setOrderError(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to place order. Please try again.",
+      );
     } finally {
       setIsProcessing(false);
     }
   }, [delivery, contact, clear, navigate, createOrder]);
 
   const handleCancel = () => {
-    if (window.confirm("Are you sure you want to cancel and return to cart?")) {
-      navigate("/cart");
-    }
+    setShowCancelConfirm(true);
   };
 
   // Redirect to products if cart is empty
@@ -141,8 +144,19 @@ export default function Checkout() {
             onBack={() => setStep(2)}
             deliverySummary={deliverySummary}
             isProcessing={isProcessing}
+            orderError={orderError}
           />
         )}
+
+        <ConfirmDialog
+          open={showCancelConfirm}
+          onOpenChange={setShowCancelConfirm}
+          title="Cancel checkout?"
+          description="Your cart will be kept, but the details you entered here will be lost."
+          confirmLabel="Yes, return to cart"
+          cancelLabel="Stay"
+          onConfirm={() => navigate("/cart")}
+        />
       </div>
     </div>
   );

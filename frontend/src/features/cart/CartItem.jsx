@@ -1,12 +1,7 @@
-import {
-  CheckIcon,
-  MinusIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { Check, Minus, Plus, X } from "lucide-react";
 
 import { formatCurrency } from "../../utils/formatCurrency";
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 import { useCart } from "./CartContext";
 
 import { getImageUrl } from "../../utils/getImageUrl";
@@ -26,7 +21,7 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
       >
         {selectedIds.has(product.id) ? (
           <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white">
-            <CheckIcon className="h-3 w-3" />
+            <Check className="h-3 w-3" />
           </div>
         ) : (
           <div className="h-5 w-5 rounded border border-gray-300 bg-white" />
@@ -51,21 +46,20 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
               {product.name}
             </h3>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-gray-500">
-              <span>1-2 yr</span>
-              <span>•</span>
-              <span>Premium</span>
-              <span>•</span>
-              <span>3 day delivery</span>
-            </div>
+            {product.category && (
+              <p className="mt-1 text-[11px] sm:text-xs uppercase tracking-wide text-gray-500">
+                {product.category}
+              </p>
+            )}
           </div>
 
           {/* Remove */}
           <button
             className="shrink-0 text-gray-400 hover:text-red-500 transition-colors"
             onClick={() => removeItem(product.id)}
+            aria-label="Remove item"
           >
-            <XMarkIcon className="h-4 w-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -83,8 +77,9 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
               size="xs"
               className="rounded-md p-1!"
               onClick={() => decreaseQuantity(product.id)}
+              aria-label="Decrease quantity"
             >
-              <MinusIcon className="h-3 w-3" />
+              <Minus className="h-3 w-3" />
             </Button>
 
             <span className="min-w-5 text-center text-sm font-medium">
@@ -96,8 +91,9 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
               size="xs"
               className="rounded-md p-1!"
               onClick={() => increaseQuantity(product.id)}
+              aria-label="Increase quantity"
             >
-              <PlusIcon className="h-3 w-3" />
+              <Plus className="h-3 w-3" />
             </Button>
           </div>
         </div>

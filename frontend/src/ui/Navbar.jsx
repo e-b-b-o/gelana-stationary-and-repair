@@ -1,6 +1,6 @@
 import { useLocation, NavLink } from "react-router-dom";
-import { ShoppingCartIcon, Bars3Icon } from "@heroicons/react/24/outline";
-import Button from "./Button";
+import { ShoppingCart, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import MobileMenu from "./MobileMenu";
 import { useState, useEffect } from "react";
 import { useAuth } from "../features/auth/AuthContext";
@@ -33,7 +33,7 @@ function Navbar() {
         className={`w-full z-50 transition-all duration-300 ${
           isHome && !scrolled
             ? "absolute top-0 left-0 bg-transparent text-white"
-            : "sticky top-0 bg-white shadow-sm text-black"
+            : "sticky top-0 bg-card shadow-sm text-foreground"
         }`}
       >
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex justify-between items-center">
@@ -46,7 +46,7 @@ function Navbar() {
                 className="p-2 -ml-2 text-current hover:opacity-70 transition"
                 aria-label="Open Menu"
               >
-                <Bars3Icon className="w-6 h-6" />
+                <Menu className="w-6 h-6" />
               </button>
             </div>
             <NavLink
@@ -74,25 +74,16 @@ function Navbar() {
           <div className="flex items-center gap-4 min-w-0">
             {/* Cart */}
             <NavLink to="/cart" className="flex items-center gap-0.5">
-              <ShoppingCartIcon className="w-6 shrink-0 inline-block" />
+              <ShoppingCart className="w-6 shrink-0 inline-block" />
               <span>({totalItems})</span>
             </NavLink>
 
             {/* User avatar with dropdown */}
             {isAuthenticated ? (
-              <UserDropdown
-                avatarSrc="https://i.pravatar.cc/150"
-                userName="Ebisa Getachew"
-                userInitial="E"
-              />
+              <UserDropdown />
             ) : (
               <div className="hidden sm:flex">
-                <Button
-                  to="/login"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setIsOpen(false)}
-                >
+                <Button to="/login" size="sm" onClick={() => setIsOpen(false)}>
                   Log in
                 </Button>
               </div>

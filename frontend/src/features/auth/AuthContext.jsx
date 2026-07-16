@@ -1,6 +1,5 @@
 import { createContext, useReducer, useContext, useEffect } from "react";
 import { authReducer, initialState } from "./authReducer";
-import { ArrowUpTrayIcon } from "@heroicons/react/16/solid";
 import authService from "./authService.js";
 
 const AuthContext = createContext();
@@ -58,7 +57,6 @@ function AuthProvider({ children }) {
       dispatch({ type: "auth/start" });
       try {
         const user = await authService.getMe();
-        console.log("Authenticated user:", user);
         dispatch({ type: "auth/success", payload: user });
       } catch (error) {
         dispatch({ type: "auth/logout" });

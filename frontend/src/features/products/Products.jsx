@@ -67,7 +67,7 @@ function Products() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
           Products
         </h1>
-        <p className="text-sm sm:text-base text-muted">
+        <p className="text-sm sm:text-base text-muted-foreground">
           Find the best stationery and laptop parts
         </p>
       </div>
@@ -92,7 +92,7 @@ function Products() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Showing {products.length} of {total} product{total !== 1 ? "s" : ""}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

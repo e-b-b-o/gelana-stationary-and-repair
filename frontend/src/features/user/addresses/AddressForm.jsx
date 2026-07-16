@@ -1,6 +1,8 @@
 import { useState } from "react";
-import Input from "../../../ui/Input";
-import Button from "../../../ui/Button";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
   const [formData, setFormData] = useState({
@@ -34,74 +36,67 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
         {initialData ? "Edit Address" : "Add New Address"}
       </h4>
       {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100 mb-4">
+        <Alert variant="destructive" className="mb-4">
           {error}
-        </div>
+        </Alert>
       )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          <Input
-            label="Title (e.g. Home, Office)"
-            name="title"
-            value={formData.title}
-            onChange={handleChange}
-            placeholder="Home"
-            variant="form"
-            size="md"
-          />
-          <Input
-            label="Postal Code"
-            name="postalCode"
-            value={formData.postalCode}
-            onChange={handleChange}
-            placeholder="et-123245"
-            variant="form"
-            size="md"
-          />
+          <Field label="Title (e.g. Home, Office)" htmlFor="address-title">
+            <Input
+              id="address-title"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="Home"
+            />
+          </Field>
+          <Field label="Postal Code" htmlFor="address-postal-code">
+            <Input
+              id="address-postal-code"
+              name="postalCode"
+              value={formData.postalCode}
+              onChange={handleChange}
+              placeholder="et-123245"
+            />
+          </Field>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <Input
-            label="Country"
-            name="country"
-            value={formData.country}
-            onChange={handleChange}
-            placeholder="Ethiopia"
-            variant="form"
-            size="md"
-          />
-          <Input
-            label="City"
-            name="city"
-            value={formData.city}
-            onChange={handleChange}
-            placeholder="Addis Ababa"
-            variant="form"
-            size="md"
-          />
+          <Field label="Country" htmlFor="address-country">
+            <Input
+              id="address-country"
+              name="country"
+              value={formData.country}
+              onChange={handleChange}
+              placeholder="Ethiopia"
+            />
+          </Field>
+          <Field label="City" htmlFor="address-city">
+            <Input
+              id="address-city"
+              name="city"
+              value={formData.city}
+              onChange={handleChange}
+              placeholder="Addis Ababa"
+            />
+          </Field>
         </div>
-        <Input
-          label="Street Address"
-          name="address"
-          value={formData.address}
-          onChange={handleChange}
-          placeholder="123 Main Street, Apt 4B"
-          variant="form"
-          size="md"
-        />
+        <Field label="Street Address" htmlFor="address-street">
+          <Input
+            id="address-street"
+            name="address"
+            value={formData.address}
+            onChange={handleChange}
+            placeholder="123 Main Street, Apt 4B"
+          />
+        </Field>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Button
-            variant="primary"
-            size="md"
-            type="submit"
-            disabled={isSubmitting}
-            className="flex items-center justify-center"
-          >
+          <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save Address"}
           </Button>
           <Button
             variant="outline"
-            size="md"
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}

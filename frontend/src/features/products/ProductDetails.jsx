@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ShoppingCartIcon, HeartIcon } from "@heroicons/react/24/outline";
-import { CheckCircleIcon, StarIcon } from "@heroicons/react/24/solid";
-import Button from "../../ui/Button";
+import { ShoppingCart, Heart, CheckCircle, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { getProduct, getProducts } from "./productService";
 import ProductReviews from "./ProductReviews";
 import { useCart } from "../cart/CartContext";
@@ -77,12 +77,10 @@ export default function ProductDetails() {
       <div className="min-h-[70vh] flex items-center justify-center px-4">
         <div className="text-center space-y-4">
           <h2 className="text-2xl font-bold text-primary">Product not found</h2>
-          <p className="text-muted">
+          <p className="text-muted-foreground">
             This product doesn't exist or may have been removed.
           </p>
-          <Button to="/products" variant="primary" size="md">
-            Back to Products
-          </Button>
+          <Button to="/products">Back to Products</Button>
         </div>
       </div>
     );
@@ -134,9 +132,12 @@ export default function ProductDetails() {
           {/* RIGHT: DETAILS */}
           <div className="space-y-3.5">
             {/* Category badge */}
-            <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-muted border border-gray-200 rounded-full px-2.5 py-0.5">
+            <Badge
+              variant="outline"
+              className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground"
+            >
               {product.category}
-            </span>
+            </Badge>
 
             <h1 className="text-xl sm:text-2xl font-extrabold text-primary leading-tight">
               {product.name}
@@ -145,7 +146,7 @@ export default function ProductDetails() {
             {/* Rating */}
             {product.rating !== undefined && product.rating !== null && (
               <div className="flex items-center gap-1.5 pt-1">
-                <StarIcon className="w-5 h-5 text-amber-400" />
+                <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
                 <span className="font-bold text-sm text-primary">
                   {product.rating}
                 </span>
@@ -221,12 +222,12 @@ export default function ProductDetails() {
               >
                 {isAdded ? (
                   <>
-                    <CheckCircleIcon className="w-4 h-4" />
+                    <CheckCircle className="w-4 h-4" />
                     Added to Cart
                   </>
                 ) : (
                   <>
-                    <ShoppingCartIcon className="w-4 h-4" />
+                    <ShoppingCart className="w-4 h-4" />
                     Add to Cart
                   </>
                 )}
@@ -239,7 +240,7 @@ export default function ProductDetails() {
                     : "border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-primary"
                 }`}
               >
-                <HeartIcon
+                <Heart
                   className={`w-4 h-4 ${isWishlisted ? "fill-red-500 stroke-red-500" : ""}`}
                 />
                 <span className="hidden sm:inline">
@@ -280,7 +281,7 @@ export default function ProductDetails() {
                   />
                 </div>
                 <div className="p-3 space-y-0.5">
-                  <p className="text-[10px] text-muted uppercase tracking-wide font-semibold">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-semibold">
                     {related.category}
                   </p>
                   <h3 className="font-bold text-xs text-primary line-clamp-2 leading-snug">

@@ -35,6 +35,7 @@ export function authReducer(state, action) {
         ...state,
         user: null,
         error: null,
+        loading: false,
       };
     default:
       return state;

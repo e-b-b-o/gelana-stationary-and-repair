@@ -1,9 +1,8 @@
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 import { formatCurrency } from "../../utils/formatCurrency";
-import { StarIcon } from "@heroicons/react/16/solid";
+import { Star, Heart, BadgeCheck } from "lucide-react";
 import { useCart } from "../cart/CartContext";
 import { useState } from "react";
-import { CheckBadgeIcon, HeartIcon } from "@heroicons/react/24/solid";
 import { useWishlist } from "../wishlist/WishlistContext";
 import { Link } from "react-router-dom";
 import { getImageUrl } from "../../utils/getImageUrl";
@@ -34,46 +33,46 @@ function ProductCard({ product }) {
   return (
     <Link
       to={`/products/${product.id}`}
-      className="block relative space-y-3 p-4 rounded-sm shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-white animate-fade-in-up"
+      className="block relative space-y-3 p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-white animate-fade-in-up"
     >
       <button
         className="absolute right-6 top-6 z-10"
         onClick={handleAddWishlist}
+        aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
       >
-        <HeartIcon
+        <Heart
           className={
-            isWishlisted ? "w-8 h-8 fill-red-500" : "w-8 h-8 text-primary"
+            isWishlisted
+              ? "w-7 h-7 fill-red-500 text-red-500"
+              : "w-7 h-7 text-primary"
           }
         />
       </button>
       <img
         src={getImageUrl(product.image)}
         alt={product.name}
-        className="h-60 w-full object-cover rounded-sm"
+        className="h-60 w-full object-cover rounded-lg"
       />
       <div>
         <h3 className="font-bold text-base">{product.name}</h3>
-        <p className="text-muted text-xs uppercase">{product.category}</p>
+        <p className="text-muted-foreground text-xs uppercase">
+          {product.category}
+        </p>
         <p className="font-bold text-base">
           {formatCurrency(parseInt(product.price))}
         </p>
-        <span className="font-semibold text-sm">
+        <span className="font-semibold text-sm inline-flex items-center gap-1">
           {product.rating}
-          <StarIcon className="h-4.5 text-amber-500 inline ml-1 " />
+          <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
         </span>
       </div>
       <div className="w-full flex gap-4">
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={handleAdd}
-          disabled={isAdded}
-        >
+        <Button size="sm" onClick={handleAdd} disabled={isAdded}>
           Add to cart
         </Button>
         {isAdded && (
-          <div className="flex justify-center items-center gap-1  bg-green-500 px-2 py-1 rounded-sm">
-            <CheckBadgeIcon className="w-4 h-4 text-white cursor-default" />
+          <div className="flex justify-center items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-md">
+            <BadgeCheck className="w-4 h-4 cursor-default" />
             <span className="text-sm">added</span>
           </div>
         )}

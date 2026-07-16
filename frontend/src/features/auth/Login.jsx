@@ -1,8 +1,10 @@
 // features/auth/Login.jsx
 
-import { EyeIcon } from "@heroicons/react/24/outline";
-import Button from "../../ui/Button";
-import Input from "../../ui/Input";
+import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Alert } from "@/components/ui/alert";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
@@ -11,6 +13,7 @@ import Spinner from "../../ui/Spinner";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
@@ -27,7 +30,6 @@ function Login() {
     try {
       setIsLoading(true);
       const user = await login({ email, password });
-      console.log(user);
 
       setEmail("");
       setPassword("");
@@ -44,7 +46,7 @@ function Login() {
   }
 
   return (
-    <section className="h-screen flex items-center justify-center px-4 bg-gray-50 overflow-hidden">
+    <section className="min-h-screen flex items-center justify-center px-4 py-8 bg-gray-50">
       <div className="w-full max-w-5xl bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           {/* LEFT SIDE */}
@@ -56,96 +58,74 @@ function Login() {
                   Welcome Back
                 </h1>
 
-                <p className="text-sm md:text-base text-muted">
+                <p className="text-sm md:text-base text-muted-foreground">
                   Sign in to continue accessing your account and services.
                 </p>
               </div>
 
               {/* FORM */}
               <form className="space-y-4" onSubmit={handleSubmit}>
-                {error && (
-                  <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm border border-red-100">
-                    {error}
-                  </div>
-                )}
-                {/* EMAIL */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Email Address
-                  </label>
+                {error && <Alert variant="destructive">{error}</Alert>}
 
+                {/* EMAIL */}
+                <Field label="Email Address" htmlFor="login-email">
                   <Input
+                    id="login-email"
                     placeholder="gelanatech@gmail.com"
-                    variant="form"
-                    size="md"
                     type="email"
+                    autoComplete="email"
+                    className="h-12"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
-                </div>
+                </Field>
 
                 {/* PASSWORD */}
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-primary">
-                    Password
-                  </label>
-
+                <Field label="Password" htmlFor="login-password">
                   <div className="relative">
                     <Input
+                      id="login-password"
                       placeholder="Enter your password"
-                      variant="form"
-                      size="md"
-                      type="password"
-                      className="pr-12"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      className="h-12 pr-12"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
 
-                    <EyeIcon className="w-5 h-5 text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((show) => !show)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
                   </div>
-                </div>
+                </Field>
 
-                {/* REMEMBER */}
-                <div className="flex items-center justify-between gap-4 text-sm mt-1">
-                  <label className="flex items-center gap-2 text-muted cursor-pointer">
-                    <input type="checkbox" />
-                    Remember me
-                  </label>
-
-                  <button
-                    type="button"
-                    className="font-semibold text-primary hover:opacity-70 transition"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-
-                {/* BUTTONS */}
-                <div className="space-y-3 pt-2">
+                {/* SUBMIT */}
+                <div className="pt-2">
                   <Button
-                    variant="primary"
-                    size="md"
-                    className="w-full justify-center flex items-center gap-2"
+                    size="lg"
+                    className="w-full justify-center"
                     type="submit"
                     disabled={isLoading}
                   >
                     {isLoading && <Spinner size="sm" />}
                     {isLoading ? "Signing in..." : "Sign In"}
                   </Button>
-
-                  <Button
-                    variant="outline"
-                    size="md"
-                    className="w-full justify-center"
-                    disabled={isLoading}
-                  >
-                    Continue with Google
-                  </Button>
                 </div>
               </form>
 
               {/* SIGNUP */}
-              <p className="text-sm text-center text-muted">
+              <p className="text-sm text-center text-muted-foreground">
                 Don&apos;t have an account?{" "}
                 <NavLink
                   to="/signup"

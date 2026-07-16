@@ -1,39 +1,45 @@
+import { useState } from "react";
 import { useBooking } from "./BookingContext";
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Spinner from "../../ui/Spinner";
 import EmptyState from "../../ui/EmptyState";
-import { WrenchScrewdriverIcon, ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
+import { Wrench, MessageSquare } from "lucide-react";
 
-const STATUS_STYLES = {
-  pending:     "bg-yellow-100 text-yellow-700",
-  reviewed:    "bg-blue-100 text-blue-700",
-  in_progress: "bg-purple-100 text-purple-700",
-  completed:   "bg-green-100 text-green-700",
-  cancelled:   "bg-red-100 text-red-700",
+const STATUS_VARIANTS = {
+  pending: "warning",
+  reviewed: "info",
+  in_progress: "info",
+  completed: "success",
+  cancelled: "destructive",
 };
 
 const STATUS_LABELS = {
-  pending:     "Pending",
-  reviewed:    "Reviewed",
+  pending: "Pending",
+  reviewed: "Reviewed",
   in_progress: "In Progress",
-  completed:   "Completed",
-  cancelled:   "Cancelled",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 function StatusBadge({ status }) {
   return (
-    <span
-      className={`inline-block text-xs font-bold uppercase tracking-wide rounded-full px-2.5 py-1 ${
-        STATUS_STYLES[status] || "bg-gray-100 text-gray-700"
-      }`}
+    <Badge
+      variant={STATUS_VARIANTS[status] || "secondary"}
+      className="uppercase tracking-wide"
     >
       {STATUS_LABELS[status] || status}
-    </span>
+    </Badge>
   );
 }
 
 export default function MyBookings() {
   const { bookings, isLoading, error, deleteBooking } = useBooking();
+  const [cancellingId, setCancellingId] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   if (isLoading) {
     return (
@@ -54,7 +60,7 @@ export default function MyBookings() {
   if (!bookings || bookings.length === 0) {
     return (
       <EmptyState
-        icon={WrenchScrewdriverIcon}
+        icon={Wrench}
         title="No bookings yet"
         description="You haven't booked any repair services yet. Get started by booking a repair."
         actionText="Book a Repair"
@@ -63,12 +69,20 @@ export default function MyBookings() {
     );
   }
 
-  async function handleCancel(id) {
-    if (!window.confirm("Cancel this booking?")) return;
+  async function handleConfirmCancel() {
+    if (!cancellingId) return;
+    setActionError("");
+    setIsCancelling(true);
     try {
-      await deleteBooking(id);
+      await deleteBooking(cancellingId);
+      setCancellingId(null);
     } catch (err) {
-      alert(err?.response?.data?.message || "Failed to cancel booking.");
+      setCancellingId(null);
+      setActionError(
+        err?.response?.data?.message || "Failed to cancel booking."
+      );
+    } finally {
+      setIsCancelling(false);
     }
   }
 
@@ -79,10 +93,14 @@ export default function MyBookings() {
           <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">My Bookings</h1>
           <p className="text-sm text-gray-500 mt-1">Track all your repair service requests.</p>
         </div>
-        <Button to="/booking" variant="primary" size="md">
-          + New Booking
-        </Button>
+        <Button to="/booking">+ New Booking</Button>
       </div>
+
+      {actionError && (
+        <Alert variant="destructive" className="mb-6">
+          {actionError}
+        </Alert>
+      )}
 
       <div className="space-y-4">
         {bookings.map((booking) => (
@@ -102,28 +120,28 @@ export default function MyBookings() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-sm">
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Device</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Device</p>
                     <p className="font-medium text-primary mt-0.5">
                       {booking.deviceBrand}
                       {booking.deviceModel ? ` — ${booking.deviceModel}` : ""}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Type</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Type</p>
                     <p className="font-medium text-primary mt-0.5">{booking.deviceType}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Service</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Service</p>
                     <p className="font-medium text-primary mt-0.5">{booking.serviceType}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Preferred Date</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preferred Date</p>
                     <p className="font-medium text-primary mt-0.5">
                       {new Date(booking.preferredDate).toLocaleDateString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Submitted</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Submitted</p>
                     <p className="font-medium text-primary mt-0.5">
                       {new Date(booking.createdAt).toLocaleDateString()}
                     </p>
@@ -133,7 +151,7 @@ export default function MyBookings() {
                 {/* Admin Notes */}
                 {booking.adminNotes && (
                   <div className="flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 mt-1">
-                    <ChatBubbleLeftIcon className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                    <MessageSquare className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-0.5">
                         Note from our team
@@ -148,7 +166,7 @@ export default function MyBookings() {
               {booking.status === "pending" && (
                 <div className="shrink-0">
                   <button
-                    onClick={() => handleCancel(booking.id)}
+                    onClick={() => setCancellingId(booking.id)}
                     className="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors border border-red-200 hover:border-red-400 rounded-lg px-3 py-1.5"
                   >
                     Cancel
@@ -159,6 +177,18 @@ export default function MyBookings() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!cancellingId}
+        onOpenChange={(open) => !open && setCancellingId(null)}
+        title="Cancel this booking?"
+        description="This will remove your repair request. You can always book again later."
+        confirmLabel="Cancel Booking"
+        cancelLabel="Keep Booking"
+        destructive
+        loading={isCancelling}
+        onConfirm={handleConfirmCancel}
+      />
     </div>
   );
 }

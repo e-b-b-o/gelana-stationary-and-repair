@@ -9,7 +9,7 @@ function Booking() {
           Book a Repair Service
         </h1>
 
-        <p className="text-sm sm:text-base text-muted max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
           Tell us about your device and the issue you're facing. Our technicians
           will contact you shortly.
         </p>

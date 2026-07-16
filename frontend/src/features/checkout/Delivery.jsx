@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { DELIVERY_OPTIONS } from "./data";
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
 import { SummaryBar } from "./SummaryBar";
 import { useAddress } from "../user/addresses/AddressContext";
 import AddressForm from "../user/addresses/AddressForm";
@@ -19,6 +21,7 @@ export function DeliveryStep({
   const { addresses, isLoading, createAddress } = useAddress();
   const [isAdding, setIsAdding] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [addError, setAddError] = useState(null);
 
   // Auto-select the default address if none is selected
   useEffect(() => {
@@ -38,12 +41,13 @@ export function DeliveryStep({
 
   const handleAddSubmit = async (formData) => {
     setIsSubmitting(true);
+    setAddError(null);
     try {
       const newAddress = await createAddress(formData);
       onChange({ ...data, addressId: newAddress.id });
       setIsAdding(false);
     } catch (err) {
-      alert("Failed to add address: " + err.message);
+      setAddError(err.message || "Failed to add address");
     } finally {
       setIsSubmitting(false);
     }
@@ -80,9 +84,9 @@ export function DeliveryStep({
                   <div className="flex items-center gap-2">
                     <h4 className="font-bold text-primary capitalize">{addr.title || "Address"}</h4>
                     {addr.isDefault && (
-                      <span className="bg-primary text-white text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md">
+                      <Badge className="text-[10px] uppercase tracking-wider">
                         Default
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selected ? "border-primary" : "border-gray-300"}`}>
@@ -106,11 +110,12 @@ export function DeliveryStep({
               + Add New Address
             </button>
           ) : (
-            <div className="mt-2">
-              <AddressForm 
-                onSubmit={handleAddSubmit} 
-                onCancel={() => setIsAdding(false)} 
-                isSubmitting={isSubmitting} 
+            <div className="mt-2 space-y-3">
+              {addError && <Alert variant="destructive">{addError}</Alert>}
+              <AddressForm
+                onSubmit={handleAddSubmit}
+                onCancel={() => setIsAdding(false)}
+                isSubmitting={isSubmitting}
               />
             </div>
           )}
@@ -148,10 +153,10 @@ export function DeliveryStep({
       </div>
 
       <div className="flex flex-col gap-3 mt-4">
-        <Button onClick={handleContinue} className="w-full rounded-md py-3.5" size="lg">
+        <Button onClick={handleContinue} className="w-full" size="lg">
           Continue to Payment
         </Button>
-        <Button onClick={onBack} variant="outline" className="w-full rounded-md py-3.5">
+        <Button onClick={onBack} variant="outline" className="w-full">
           Back to Contact
         </Button>
       </div>

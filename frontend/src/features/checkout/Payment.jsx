@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { validatePayment } from "../../utils/Validator";
-import Button from "../../ui/Button";
-import Input from "../../ui/Input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SummaryBar } from "./SummaryBar";
 import Spinner from "../../ui/Spinner";
+import { Info } from "lucide-react";
 
 /* ══════════════════════════════════════════
    STEP 3 — PAYMENT
@@ -15,6 +19,7 @@ export function PaymentStep({
   onBack,
   deliverySummary,
   isProcessing,
+  orderError,
 }) {
   const [errors, setErrors] = useState({});
 
@@ -46,62 +51,73 @@ export function PaymentStep({
     <div className="flex flex-col gap-5 mt-8">
       <SummaryBar text={deliverySummary} />
 
-      <Input
-        label="Name on Card"
-        value={data.cardName}
-        onChange={set("cardName")}
-        placeholder="John Doe"
-        error={errors.cardName}
-        className="rounded-md"
-      />
+      <Alert variant="muted">
+        <Info className="mt-0.5" />
+        <span>
+          Demo payment — card details are not sent or charged. Your order is
+          recorded without a payment transaction.
+        </span>
+      </Alert>
 
-      <div className="relative">
+      <Field label="Name on Card" htmlFor="payment-card-name" error={errors.cardName}>
         <Input
-          label="Card Number"
-          value={data.cardNumber}
-          onChange={formatCard}
-          placeholder="1234 5678 9012 3456"
-          maxLength={19}
-          error={errors.cardNumber}
-          className="rounded-md pr-24"
+          id="payment-card-name"
+          value={data.cardName}
+          onChange={set("cardName")}
+          placeholder="John Doe"
+          aria-invalid={!!errors.cardName}
         />
-        <div className="absolute right-3 top-[34px] flex gap-1">
-          <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-blue-800 border border-gray-200">
-            VISA
-          </div>
-          <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-red-600 border border-gray-200">
-            MC
+      </Field>
+
+      <Field label="Card Number" htmlFor="payment-card-number" error={errors.cardNumber}>
+        <div className="relative">
+          <Input
+            id="payment-card-number"
+            value={data.cardNumber}
+            onChange={formatCard}
+            placeholder="1234 5678 9012 3456"
+            maxLength={19}
+            aria-invalid={!!errors.cardNumber}
+            className="pr-24"
+          />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+            <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-blue-800 border border-gray-200">
+              VISA
+            </div>
+            <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-red-600 border border-gray-200">
+              MC
+            </div>
           </div>
         </div>
-      </div>
+      </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          label="Expiry Date"
-          value={data.expiry}
-          onChange={formatExpiry}
-          placeholder="MM/YY"
-          maxLength={5}
-          error={errors.expiry}
-          className="rounded-md"
-        />
-        <Input
-          label="CVV"
-          value={data.cvv}
-          onChange={formatCVV}
-          placeholder="123"
-          maxLength={4}
-          error={errors.cvv}
-          className="rounded-md"
-        />
+        <Field label="Expiry Date" htmlFor="payment-expiry" error={errors.expiry}>
+          <Input
+            id="payment-expiry"
+            value={data.expiry}
+            onChange={formatExpiry}
+            placeholder="MM/YY"
+            maxLength={5}
+            aria-invalid={!!errors.expiry}
+          />
+        </Field>
+        <Field label="CVV" htmlFor="payment-cvv" error={errors.cvv}>
+          <Input
+            id="payment-cvv"
+            value={data.cvv}
+            onChange={formatCVV}
+            placeholder="123"
+            maxLength={4}
+            aria-invalid={!!errors.cvv}
+          />
+        </Field>
       </div>
 
       <label className="flex items-center gap-3 cursor-pointer select-none mt-2">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={data.sameAddress}
           onChange={(e) => onChange({ ...data, sameAddress: e.target.checked })}
-          className="w-4 h-4 rounded text-primary focus:ring-primary accent-primary cursor-pointer border-gray-300"
         />
         <span className="text-sm text-gray-600 font-medium">
           Billing address same as delivery
@@ -109,19 +125,20 @@ export function PaymentStep({
       </label>
 
       <div className="flex flex-col gap-3 mt-4">
+        {orderError && <Alert variant="destructive">{orderError}</Alert>}
         <Button
           onClick={handlePlace}
-          className="w-full rounded-md py-3.5 flex items-center justify-center gap-2"
+          className="w-full"
           size="lg"
           disabled={isProcessing}
         >
           {isProcessing && <Spinner size="sm" />}
-          {isProcessing ? "Processing..." : "Place Order Securely"}
+          {isProcessing ? "Processing..." : "Place Order (Demo)"}
         </Button>
         <Button
           onClick={onBack}
           variant="outline"
-          className="w-full rounded-md py-3.5"
+          className="w-full"
           disabled={isProcessing}
         >
           Back to Delivery

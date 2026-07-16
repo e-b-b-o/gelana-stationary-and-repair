@@ -9,7 +9,7 @@ function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <h2 className="text-xl font-bold">GelanaTech</h2>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               Your trusted store for stationery, laptop parts, and repair
               services.
             </p>
@@ -19,7 +19,7 @@ function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-sm">Navigate</h3>
 
-            <div className="flex flex-col gap-2 text-sm text-muted">
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <NavLink to="/">Home</NavLink>
               <NavLink to="/products">Products</NavLink>
               <NavLink to="/booking">Booking</NavLink>
@@ -30,10 +30,16 @@ function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-sm">Services</h3>
 
-            <div className="flex flex-col gap-2 text-sm text-muted">
-              <p>Stationery</p>
-              <p>Laptop Parts</p>
-              <p>Repair Services</p>
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+              <NavLink to="/products" className="hover:text-primary transition-colors">
+                Stationery
+              </NavLink>
+              <NavLink to="/products" className="hover:text-primary transition-colors">
+                Laptop Parts
+              </NavLink>
+              <NavLink to="/booking" className="hover:text-primary transition-colors">
+                Repair Services
+              </NavLink>
             </div>
           </div>
 
@@ -41,7 +47,7 @@ function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-sm">Contact</h3>
 
-            <div className="flex flex-col gap-2 text-sm text-muted">
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <p>Addis Ababa, Ethiopia</p>
               <p>+251 911592818</p>
               <p>support@gelanatech.com</p>
@@ -50,14 +56,15 @@ function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-200 mt-12 pt-6 flex flex-col sm:flex-row justify-between gap-4 text-sm text-muted">
+        <div className="border-t border-gray-200 mt-12 pt-6 flex flex-col sm:flex-row justify-between gap-4 text-sm text-muted-foreground">
           <p>© 2026 GelanaTech. All rights reserved.</p>
 
-          <div className="flex gap-4">
-            <p>Privacy</p>
-            <p>Terms</p>
-            <p>Contact</p>
-          </div>
+          <a
+            href="mailto:support@gelanatech.com"
+            className="hover:text-primary transition-colors"
+          >
+            Contact
+          </a>
         </div>
       </div>
     </footer>
