@@ -1,26 +1,26 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import Spinner from "../../ui/Spinner";
 
 export default function AdminRoute({ children }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, loading } = useAuth();
 
-  // If not authenticated, redirect to login
+  // Wait for the initial /auth/me check so a hard refresh on /admin
+  // doesn't bounce an authenticated admin to /login.
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[70vh]">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  // Assuming user object has a role property 'ADMIN'
-  // If not an admin, redirect to home or somewhere safe
   if (user?.role !== "ADMIN") {
-    // For development, if we don't have a role, we might just block them,
-    // but the user requested role === 'ADMIN' checking.
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] gap-4">
-        <h1 className="text-3xl font-bold text-red-600">Access Denied</h1>
-        <p>You do not have permission to view this page.</p>
-        <Navigate to="/" replace />
-      </div>
-    );
+    return <Navigate to="/" replace />;
   }
 
   return children ? children : <Outlet />;

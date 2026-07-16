@@ -4,13 +4,16 @@ import { getLowStockProducts } from "../../products/productService";
 import Spinner from "../../../ui/Spinner";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { getImageUrl } from "../../../utils/getImageUrl";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  CurrencyDollarIcon,
-  ShoppingBagIcon,
-  UsersIcon,
-  CubeIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  CircleDollarSign,
+  ShoppingBag,
+  Users,
+  Box,
+  TriangleAlert,
+} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -41,7 +44,7 @@ export default function Dashboard() {
         if (statsRes.status === "success") setStats(statsRes.data);
         if (revenueRes.status === "success") setRevenueData(revenueRes.data);
         if (lowStockRes.status === "success") setLowStock(lowStockRes.data);
-      } catch (err) {
+      } catch {
         setError("Failed to load dashboard data");
       } finally {
         setIsLoading(false);
@@ -59,11 +62,13 @@ export default function Dashboard() {
     );
   }
 
-  if (error) {
+  if (error || !stats) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-red-700 font-medium">
-        {error}
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          {error || "Failed to load dashboard data"}
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -71,28 +76,28 @@ export default function Dashboard() {
     {
       title: "Total Revenue",
       value: formatCurrency(stats.totalRevenue),
-      icon: CurrencyDollarIcon,
+      icon: CircleDollarSign,
       color: "text-green-600",
       bg: "bg-green-100",
     },
     {
       title: "Total Orders",
       value: stats.totalOrders,
-      icon: ShoppingBagIcon,
+      icon: ShoppingBag,
       color: "text-blue-600",
       bg: "bg-blue-100",
     },
     {
       title: "Total Customers",
       value: stats.totalCustomers,
-      icon: UsersIcon,
+      icon: Users,
       color: "text-purple-600",
       bg: "bg-purple-100",
     },
     {
       title: "Active Products",
       value: stats.activeProducts,
-      icon: CubeIcon,
+      icon: Box,
       color: "text-orange-600",
       bg: "bg-orange-100",
     },
@@ -102,41 +107,44 @@ export default function Dashboard() {
     <div className="space-y-6 animate-fade-in-up">
       <div>
         <h1 className="text-2xl font-extrabold text-primary">Dashboard</h1>
-        <p className="text-muted">Overview of your store's performance.</p>
+        <p className="text-muted-foreground">
+          Overview of your store's performance.
+        </p>
       </div>
 
       {/* STATS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, index) => (
-          <div
-            key={index}
-            className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4"
-          >
-            <div
-              className={`w-12 h-12 rounded-lg flex items-center justify-center ${card.bg}`}
-            >
-              <card.icon className={`w-6 h-6 ${card.color}`} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-muted">{card.title}</p>
-              <p className="text-2xl font-extrabold text-primary">
-                {card.value}
-              </p>
-            </div>
-          </div>
+          <Card key={index}>
+            <CardContent className="pt-6 flex items-center gap-4">
+              <div
+                className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${card.bg}`}
+              >
+                <card.icon className={`w-6 h-6 ${card.color}`} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {card.title}
+                </p>
+                <p className="text-2xl font-extrabold text-primary">
+                  {card.value}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       {/* LOW STOCK ALERTS */}
       {lowStock.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="flex items-center gap-2 px-6 py-4 border-b border-gray-100">
-            <ExclamationTriangleIcon className="w-5 h-5 text-yellow-500" />
-            <h2 className="text-lg font-bold text-primary">Low Stock Alerts</h2>
-            <span className="ml-auto text-xs font-bold bg-yellow-100 text-yellow-700 rounded-full px-2.5 py-1">
+        <Card className="overflow-hidden">
+          <CardHeader className="flex flex-row items-center gap-2 border-b border-gray-100">
+            <TriangleAlert className="w-5 h-5 text-yellow-500" />
+            <CardTitle className="text-lg">Low Stock Alerts</CardTitle>
+            <Badge variant="warning" className="ml-auto">
               {lowStock.length} product{lowStock.length > 1 ? "s" : ""}
-            </span>
-          </div>
+            </Badge>
+          </CardHeader>
           <ul className="divide-y divide-gray-100">
             {lowStock.map((product) => (
               <li key={product.id} className="flex items-center gap-3 px-6 py-3">
@@ -149,74 +157,78 @@ export default function Dashboard() {
                   <p className="font-semibold text-primary text-sm truncate">
                     {product.name}
                   </p>
-                  <p className="text-xs text-muted">{product.category}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {product.category}
+                  </p>
                 </div>
-                <span
-                  className={`ml-auto text-xs font-bold rounded-full px-2.5 py-1 ${
-                    product.stock === 0
-                      ? "bg-red-100 text-red-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}
+                <Badge
+                  variant={product.stock === 0 ? "destructive" : "warning"}
+                  className="ml-auto"
                 >
                   {product.stock === 0
                     ? "Out of stock"
                     : `${product.stock} left`}
-                </span>
+                </Badge>
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
 
       {/* CHARTS SECTION */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-        <h2 className="text-lg font-bold text-primary mb-6">Revenue Over Time</h2>
-        <div className="h-80 w-full">
-          {revenueData.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-muted text-sm">
-              No revenue data yet.
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={revenueData}
-                margin={{
-                  top: 10,
-                  right: 30,
-                  left: 0,
-                  bottom: 0,
-                }}
-              >
-                <defs>
-                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
-                    <stop offset="95%" stopColor="#222222" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} dy={10} />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: '#666' }}
-                  tickFormatter={(value) => `$${value}`}
-                />
-                <Tooltip
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#222222"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#colorRevenue)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Revenue Over Time</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-80 w-full">
+            {revenueData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
+                No revenue data yet.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={revenueData}
+                  margin={{
+                    top: 10,
+                    right: 30,
+                    left: 0,
+                    bottom: 0,
+                  }}
+                >
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
+                      <stop offset="95%" stopColor="#222222" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} dy={10} />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: '#666' }}
+                    tickFormatter={(value) => `ETB ${value}`}
+                  />
+                  <Tooltip
+                    formatter={(value) => [formatCurrency(value), "Revenue"]}
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="#222222"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#colorRevenue)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

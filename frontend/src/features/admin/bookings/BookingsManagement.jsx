@@ -1,16 +1,35 @@
 import { useState, useEffect } from "react";
 import bookingService from "../../booking/bookingService";
 import Spinner from "../../../ui/Spinner";
-import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 const STATUSES = ["pending", "reviewed", "in_progress", "completed", "cancelled"];
 
-const STATUS_STYLES = {
-  pending:     "bg-yellow-100 text-yellow-700",
-  reviewed:    "bg-blue-100 text-blue-700",
-  in_progress: "bg-purple-100 text-purple-700",
-  completed:   "bg-green-100 text-green-700",
-  cancelled:   "bg-red-100 text-red-700",
+const STATUS_VARIANTS = {
+  pending:     "warning",
+  reviewed:    "info",
+  in_progress: "info",
+  completed:   "success",
+  cancelled:   "destructive",
 };
 
 const STATUS_LABELS = {
@@ -23,20 +42,18 @@ const STATUS_LABELS = {
 
 function StatusBadge({ status }) {
   return (
-    <span
-      className={`inline-block text-xs font-bold uppercase tracking-wide rounded-full px-2.5 py-1 ${
-        STATUS_STYLES[status] || "bg-gray-100 text-gray-700"
-      }`}
+    <Badge
+      variant={STATUS_VARIANTS[status] || "secondary"}
+      className="uppercase tracking-wide"
     >
       {STATUS_LABELS[status] || status}
-    </span>
+    </Badge>
   );
 }
 
-function BookingRow({ booking, onSave }) {
+function BookingEditDialog({ booking, onSave, onClose }) {
   const [editStatus, setEditStatus] = useState(booking.status);
   const [editNotes, setEditNotes] = useState(booking.adminNotes || "");
-  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -45,21 +62,73 @@ function BookingRow({ booking, onSave }) {
     setError(null);
     try {
       await onSave(booking.id, { status: editStatus, adminNotes: editNotes });
-      setIsEditing(false);
+      onClose();
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to save");
+      setError(err?.response?.data?.message || "Failed to save booking changes");
     } finally {
       setIsSaving(false);
     }
   }
 
-  function handleCancel() {
-    setEditStatus(booking.status);
-    setEditNotes(booking.adminNotes || "");
-    setIsEditing(false);
-    setError(null);
-  }
+  return (
+    <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            Edit Booking BKG-{String(booking.id).padStart(4, "0")}
+          </DialogTitle>
+          <DialogDescription>
+            Update the status and leave a note for the customer.
+          </DialogDescription>
+        </DialogHeader>
 
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <Field label="Status" htmlFor={`booking-status-${booking.id}`}>
+          <Select value={editStatus} onValueChange={setEditStatus}>
+            <SelectTrigger id={`booking-status-${booking.id}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field label="Admin Notes" htmlFor={`booking-notes-${booking.id}`}>
+          <Textarea
+            id={`booking-notes-${booking.id}`}
+            value={editNotes}
+            onChange={(e) => setEditNotes(e.target.value)}
+            rows={3}
+            placeholder="Write a note for the customer..."
+            className="resize-none"
+          />
+        </Field>
+
+        <DialogFooter>
+          <Button variant="minimal" onClick={onClose} disabled={isSaving}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving && <Spinner size="sm" />}
+            Save Changes
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BookingRow({ booking, onEdit }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4">
       {/* Header */}
@@ -69,66 +138,38 @@ function BookingRow({ booking, onSave }) {
             BKG-{String(booking.id).padStart(4, "0")}
           </span>
           <StatusBadge status={booking.status} />
-          <span className="text-xs text-muted">
+          <span className="text-xs text-muted-foreground">
             {new Date(booking.createdAt).toLocaleDateString()}
           </span>
         </div>
-        {!isEditing ? (
-          <button
-            onClick={() => setIsEditing(true)}
-            className="text-sm font-semibold text-primary border border-gray-200 hover:border-primary rounded-lg px-3 py-1.5 transition-colors"
-          >
-            Edit
-          </button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="flex items-center gap-1 text-sm font-semibold text-white bg-primary hover:opacity-80 rounded-lg px-3 py-1.5 transition-opacity disabled:opacity-50"
-            >
-              {isSaving ? <Spinner size="sm" /> : <CheckIcon className="w-4 h-4" />}
-              Save
-            </button>
-            <button
-              onClick={handleCancel}
-              disabled={isSaving}
-              className="flex items-center gap-1 text-sm font-semibold text-gray-600 border border-gray-200 hover:border-gray-400 rounded-lg px-3 py-1.5 transition-colors"
-            >
-              <XMarkIcon className="w-4 h-4" />
-              Cancel
-            </button>
-          </div>
-        )}
+        <Button variant="minimal" size="sm" onClick={() => onEdit(booking)}>
+          Edit
+        </Button>
       </div>
-
-      {error && (
-        <p className="text-sm text-red-600 font-medium">{error}</p>
-      )}
 
       {/* Customer & Device Info */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm">
         <div>
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Customer</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Customer</p>
           <p className="font-medium text-primary mt-0.5">
             {booking.firstName} {booking.lastName}
           </p>
-          <p className="text-xs text-muted">{booking.email}</p>
+          <p className="text-xs text-muted-foreground">{booking.email}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Device</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Device</p>
           <p className="font-medium text-primary mt-0.5">
             {booking.deviceBrand}
             {booking.deviceModel ? ` — ${booking.deviceModel}` : ""}
           </p>
-          <p className="text-xs text-muted">{booking.deviceType}</p>
+          <p className="text-xs text-muted-foreground">{booking.deviceType}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Service</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Service</p>
           <p className="font-medium text-primary mt-0.5">{booking.serviceType}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">Preferred Date</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preferred Date</p>
           <p className="font-medium text-primary mt-0.5">
             {new Date(booking.preferredDate).toLocaleDateString()}
           </p>
@@ -137,45 +178,16 @@ function BookingRow({ booking, onSave }) {
 
       {/* Problem Description */}
       <div>
-        <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-1">Issue</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Issue</p>
         <p className="text-sm text-gray-700 leading-relaxed">{booking.problemDescription}</p>
       </div>
 
-      {/* Editable: Status + Admin Notes */}
-      {isEditing ? (
-        <div className="space-y-3 pt-3 border-t border-gray-100">
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-gray-700">Status</label>
-            <select
-              value={editStatus}
-              onChange={(e) => setEditStatus(e.target.value)}
-              className="w-full sm:w-64 h-10 border border-gray-300 px-3 rounded-md text-sm bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABELS[s]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-bold text-gray-700">Admin Notes</label>
-            <textarea
-              value={editNotes}
-              onChange={(e) => setEditNotes(e.target.value)}
-              rows={3}
-              placeholder="Write a note for the customer..."
-              className="w-full border border-gray-300 px-3 py-2 rounded-md text-sm bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none resize-none transition-all"
-            />
-          </div>
+      {/* Admin Notes */}
+      {booking.adminNotes && (
+        <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
+          <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">Admin Notes</p>
+          <p className="text-sm text-blue-800">{booking.adminNotes}</p>
         </div>
-      ) : (
-        booking.adminNotes && (
-          <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
-            <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">Admin Notes</p>
-            <p className="text-sm text-blue-800">{booking.adminNotes}</p>
-          </div>
-        )
       )}
     </div>
   );
@@ -184,20 +196,23 @@ function BookingRow({ booking, onSave }) {
 export default function BookingsManagement() {
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [error, setError] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [loadError, setLoadError] = useState(null);
+  const [editingBooking, setEditingBooking] = useState(null);
 
   useEffect(() => {
     async function fetchBookings() {
       setIsLoading(true);
-      setError(null);
+      setLoadError(null);
       try {
-        const response = await bookingService.adminGetBookings(statusFilter || null);
+        const response = await bookingService.adminGetBookings(
+          statusFilter === "all" ? null : statusFilter
+        );
         if (response.status === "success") {
           setBookings(response.data);
         }
-      } catch (err) {
-        setError("Failed to load bookings");
+      } catch {
+        setLoadError("Failed to load bookings");
       } finally {
         setIsLoading(false);
       }
@@ -220,42 +235,56 @@ export default function BookingsManagement() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-primary">Bookings</h1>
-          <p className="text-muted">Manage all repair service requests.</p>
+          <p className="text-muted-foreground">Manage all repair service requests.</p>
         </div>
 
         {/* Status filter */}
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 border border-gray-300 px-3 rounded-md text-sm bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all w-full sm:w-48"
-        >
-          <option value="">All Statuses</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS[s]}
-            </option>
-          ))}
-        </select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            {STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {isLoading ? (
         <div className="flex justify-center py-16">
           <Spinner size="lg" />
         </div>
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-red-700 font-medium">
-          {error}
-        </div>
+      ) : loadError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
       ) : bookings.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-16 text-center text-muted">
-          No bookings found{statusFilter ? ` with status "${STATUS_LABELS[statusFilter]}"` : ""}.
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-16 text-center text-muted-foreground">
+          No bookings found{statusFilter !== "all" ? ` with status "${STATUS_LABELS[statusFilter]}"` : ""}.
         </div>
       ) : (
         <div className="space-y-4">
           {bookings.map((booking) => (
-            <BookingRow key={booking.id} booking={booking} onSave={handleSave} />
+            <BookingRow
+              key={booking.id}
+              booking={booking}
+              onEdit={setEditingBooking}
+            />
           ))}
         </div>
+      )}
+
+      {/* EDIT DIALOG */}
+      {editingBooking && (
+        <BookingEditDialog
+          booking={editingBooking}
+          onSave={handleSave}
+          onClose={() => setEditingBooking(null)}
+        />
       )}
     </div>
   );

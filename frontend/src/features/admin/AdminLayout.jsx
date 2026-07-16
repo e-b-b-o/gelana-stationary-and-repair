@@ -1,30 +1,31 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  Squares2X2Icon,
-  ShoppingBagIcon,
-  TagIcon,
-  UsersIcon,
-  Cog6ToothIcon,
-  ArrowRightOnRectangleIcon,
-  CubeIcon,
-  WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+  LayoutGrid,
+  ShoppingBag,
+  Tag,
+  Users,
+  Settings,
+  LogOut,
+  Box,
+  Wrench,
+} from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import Button from "../../ui/Button";
+import { Button } from "@/components/ui/button";
 
 const navigation = [
-  { name: "Dashboard", to: "/admin", end: true, icon: Squares2X2Icon },
-  { name: "Products", to: "/admin/products", icon: CubeIcon },
-  { name: "Categories", to: "/admin/categories", icon: TagIcon },
-  { name: "Orders", to: "/admin/orders", icon: ShoppingBagIcon },
-  { name: "Bookings", to: "/admin/bookings", icon: WrenchScrewdriverIcon },
-  { name: "Customers", to: "/admin/users", icon: UsersIcon },
-  { name: "Settings", to: "/admin/settings", icon: Cog6ToothIcon },
+  { name: "Dashboard", to: "/admin", end: true, icon: LayoutGrid },
+  { name: "Products", to: "/admin/products", icon: Box },
+  { name: "Categories", to: "/admin/categories", icon: Tag },
+  { name: "Orders", to: "/admin/orders", icon: ShoppingBag },
+  { name: "Bookings", to: "/admin/bookings", icon: Wrench },
+  { name: "Customers", to: "/admin/users", icon: Users },
+  { name: "Settings", to: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     logout();
@@ -50,12 +51,12 @@ export default function AdminLayout() {
             <p className="text-sm font-bold truncate">
               {user?.first_name} {user?.last_name}
             </p>
-            <p className="text-xs text-muted truncate">{user?.email}</p>
+            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
           </div>
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-          <p className="px-2 text-xs font-semibold text-muted uppercase tracking-wider mb-2">
+          <p className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
             Menu
           </p>
           {navigation.map((item) => (
@@ -82,7 +83,7 @@ export default function AdminLayout() {
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
           >
-            <ArrowRightOnRectangleIcon className="w-5 h-5 shrink-0" />
+            <LogOut className="w-5 h-5 shrink-0" />
             Logout
           </button>
         </div>
@@ -93,14 +94,15 @@ export default function AdminLayout() {
         {/* TOPBAR */}
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            {/* Breadcrumb could go here, keeping it simple for now */}
             <span>Admin</span>
             <span>/</span>
             <span className="font-semibold text-primary capitalize">
-              {window.location.pathname.split("/").pop() || "Dashboard"}
+              {pathname.split("/").filter(Boolean).pop() === "admin"
+                ? "Dashboard"
+                : pathname.split("/").filter(Boolean).pop()}
             </span>
           </div>
-          <Button variants="primary" size="sm" to="/">
+          <Button size="sm" to="/">
             User Page
           </Button>
         </header>
