@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Windowed page list: 1 … around current … last
 function getPageNumbers(currentPage, totalPages) {
@@ -29,7 +29,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
         aria-label="Previous page"
         className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-gray-600"
       >
-        <ChevronLeftIcon className="w-4 h-4" />
+        <ChevronLeft className="w-4 h-4" />
       </button>
 
       {getPageNumbers(currentPage, totalPages).map((page, index) =>
@@ -59,7 +59,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
         aria-label="Next page"
         className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-gray-600"
       >
-        <ChevronRightIcon className="w-4 h-4" />
+        <ChevronRight className="w-4 h-4" />
       </button>
     </div>
   );

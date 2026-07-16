@@ -1,4 +1,4 @@
-import Button from "./Button";
+import { Button } from "@/components/ui/button";
 
 export default function EmptyState({
   icon: Icon,
@@ -19,11 +19,10 @@ export default function EmptyState({
       </p>
       {actionText && (
         <Button
-          variant="primary"
           to={actionTo}
           onClick={onAction}
           size="lg"
-          className="rounded-md sm:px-10 shadow-sm"
+          className="sm:px-10 shadow-sm"
         >
           {actionText}
         </Button>

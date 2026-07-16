@@ -1,12 +1,11 @@
 /**
  * Reusable Skeleton Loading Components
- * Consistent pulse animation, border radius, and spacing across the app.
+ * Composites built on the base `Skeleton` primitive in components/ui.
  */
+import { Skeleton } from "@/components/ui/skeleton";
 
 function SkeletonBox({ className = "" }) {
-  return (
-    <div className={`bg-gray-200 rounded-lg animate-pulse ${className}`} />
-  );
+  return <Skeleton className={`rounded-lg ${className}`} />;
 }
 
 /** A single skeleton line of text */
@@ -17,8 +16,8 @@ function SkeletonText({ className = "w-full h-4" }) {
 /** Skeleton for a product card (matches ProductCard layout) */
 export function SkeletonProductCard() {
   return (
-    <div className="p-4 rounded-sm bg-white shadow-sm space-y-3">
-      <SkeletonBox className="h-52 sm:h-60 w-full rounded-sm" />
+    <div className="p-4 rounded-xl bg-white shadow-sm space-y-3">
+      <SkeletonBox className="h-52 sm:h-60 w-full rounded-lg" />
       <SkeletonText className="w-3/4 h-4" />
       <SkeletonText className="w-1/3 h-3" />
       <SkeletonText className="w-1/2 h-4" />
