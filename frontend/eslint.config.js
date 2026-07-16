@@ -27,6 +27,14 @@ export default defineConfig([
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^[A-Z_]" },
       ],
+      // Provider files export their companion hook (useAuth, useCart, ...) —
+      // an established pattern here; losing fast-refresh there is acceptable.
+      "react-refresh/only-export-components": [
+        "warn",
+        { allowConstantExport: true },
+      ],
+      // Contexts fetch-on-mount inside effects by design.
+      "react-hooks/set-state-in-effect": "warn",
     },
   },
 ]);
