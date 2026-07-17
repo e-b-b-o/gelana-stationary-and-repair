@@ -235,6 +235,4 @@ The API will be available at `http://localhost:5000`.
 
 ---
 
-## GitHub Repository Description
 
-> Full-stack e-commerce platform built as a structured learning project to master Express.js, Node.js, PostgreSQL, JWT authentication, security hardening, RESTful API design, and modern React architecture with shadcn/ui — developed with production-ready practices throughout.
