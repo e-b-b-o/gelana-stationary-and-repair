@@ -258,34 +258,45 @@ npm run dev
 
 ---
 
-## Deployment
+## Deployment Architecture
 
-### Frontend — Vercel or Netlify
+This project is pre-configured and professionally structured to be deployed on the following modern cloud stack:
+- **Frontend**: Vercel
+- **Backend**: Render
+- **Database**: Neon (Serverless PostgreSQL)
+- **Image Storage**: Cloudinary
 
-1. Connect your GitHub repository
-2. Set **Build Command**: `cd frontend && npm run build`
-3. Set **Output Directory**: `frontend/dist`
-4. Set **Root Directory**: `/` (repo root)
-5. Add environment variable: `VITE_API_URL=https://your-backend-url`
+### 1. Database Deployment (Neon)
 
-### Backend — Render, Railway, or Fly.io
+1. Create a free PostgreSQL database project on [Neon](https://neon.tech).
+2. Copy the connection string provided (`postgres://...`).
+3. Save this string as `DATABASE_URL` for your backend environment.
+4. Run the schema and seed scripts from your local terminal against the live database:
+   ```bash
+   psql "your-neon-database-url" -f backend/db/schema.sql
+   psql "your-neon-database-url" -f backend/db/seed.sql
+   ```
 
-1. Connect your GitHub repository
-2. Set **Build Command**: `cd backend && npm install`
-3. Set **Start Command**: `cd backend && npm start`
-4. Add all required environment variables from the table above
-5. Set `NODE_ENV=production`
-6. Set `FRONTEND_URL` to your deployed frontend URL
+### 2. Backend Deployment (Render)
 
-### Database — Neon, Supabase, Railway, or Render
+1. Connect your GitHub repository to [Render](https://render.com) as a **Web Service**.
+2. Set **Root Directory**: `backend`
+3. Set **Build Command**: `npm install`
+4. Set **Start Command**: `npm start`
+5. Add all required environment variables from the reference table above.
+6. Ensure `NODE_ENV=production` is set.
+7. Ensure `DATABASE_URL` is set to your Neon connection string.
 
-1. Create a PostgreSQL database on your chosen provider.
-2. Copy the connection string provided (usually starting with `postgres://` or `postgresql://`).
-3. Set this string as `DATABASE_URL` in your backend environment variables (this replaces the need for individual `DB_HOST`, `DB_USER`, etc.).
-4. Run the schema from your terminal: `psql "your-database-url" -f backend/db/schema.sql`
-5. Set `DB_SSL=true` if using individual vars (many managed providers require SSL, though some connection strings already include `?sslmode=require`).
+### 3. Frontend Deployment (Vercel)
 
-### Cross-Domain Cookie Setup
+1. Connect your GitHub repository to [Vercel](https://vercel.com).
+2. Set **Root Directory**: `frontend`
+3. Set **Framework Preset**: Vite
+4. Set **Build Command**: `npm run build`
+5. Set **Output Directory**: `dist`
+6. Add environment variable: `VITE_API_URL=https://your-backend-url.onrender.com` (No trailing slash)
+
+### 4. Cross-Domain Cookie Setup
 
 When the frontend and backend are deployed to **different domains** (e.g. Vercel frontend + Render backend):
 
@@ -298,14 +309,16 @@ FRONTEND_URL=https://your-frontend.vercel.app
 
 > **Note:** `SameSite=None` requires `Secure=true`, which is automatically set when `NODE_ENV=production`.
 
-### File Uploads in Production
+### File Uploads in Production (Cloudinary)
 
-The application comes pre-configured with **Cloudinary** for image uploads.
-This ensures uploaded product images are stored safely in the cloud and persist across server restarts, which is crucial for ephemeral platforms like Render, Railway, or Fly.io.
+Because platforms like Render use ephemeral filesystems (the disk is wiped on every deployment), local file uploads are disabled in production. 
+
+The application comes pre-configured with **Cloudinary** for permanent, secure image storage.
 
 1. Sign up for a free account at [Cloudinary](https://cloudinary.com/).
 2. Navigate to your Dashboard to find your Cloud Name, API Key, and API Secret.
-3. Add these to your `.env` file locally and to your production environment variables.
+3. Add these to your Render environment variables.
+4. *Optional*: If you have existing local images in `/uploads/products/`, you can migrate them to Cloudinary and update your database automatically by running `npm run migrate-images` locally.
 
 ---
 
