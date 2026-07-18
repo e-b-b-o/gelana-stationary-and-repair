@@ -19,32 +19,32 @@ INSERT INTO categories (name) VALUES
 -- 4. PRODUCTS
 INSERT INTO products (category_id, name, description, price, stock_quantity, thumbnail_url, is_active, rating) VALUES 
 -- Laptops
-(1, 'MacBook Pro 16"', 'M3 Max, 36GB RAM, 1TB SSD', 2499.99, 15, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.8),
-(1, 'Dell XPS 15', 'Intel Core i9, 32GB RAM, 1TB SSD', 1999.99, 10, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.5),
-(1, 'Lenovo ThinkPad X1 Carbon', 'Intel Core i7, 16GB RAM, 512GB SSD', 1499.99, 20, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.7),
-(1, 'HP Spectre x360', 'Intel Core i7, 16GB RAM, 1TB SSD', 1399.99, 12, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.6),
-(1, 'Asus ROG Zephyrus', 'AMD Ryzen 9, 32GB RAM, 1TB SSD', 1799.99, 8, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.9),
+(1, 'MacBook Pro 16"', 'M3 Max, 36GB RAM, 1TB SSD', 2499.99, 15, 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80', TRUE, 4.8),
+(1, 'Dell XPS 15', 'Intel Core i9, 32GB RAM, 1TB SSD', 1999.99, 10, 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&q=80', TRUE, 4.5),
+(1, 'Lenovo ThinkPad X1 Carbon', 'Intel Core i7, 16GB RAM, 512GB SSD', 1499.99, 20, 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&q=80', TRUE, 4.7),
+(1, 'HP Spectre x360', 'Intel Core i7, 16GB RAM, 1TB SSD', 1399.99, 12, 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80', TRUE, 4.6),
+(1, 'Asus ROG Zephyrus', 'AMD Ryzen 9, 32GB RAM, 1TB SSD', 1799.99, 8, 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&q=80', TRUE, 4.9),
 
 -- Accessories
-(2, 'Logitech MX Master 3S', 'Ergonomic wireless mouse', 99.99, 50, '/uploads/products/wireless-mouse.png', TRUE, 4.8),
-(2, 'Keychron K2', 'Mechanical keyboard, Brown switches', 89.99, 30, '/uploads/products/mechanicalkeyboard.png', TRUE, 4.6),
-(2, 'Anker 65W Charger', 'Fast laptop and phone charger', 45.00, 100, '/uploads/products/laptopcharger.png', TRUE, 4.5),
-(2, 'Apple Magic Mouse', 'Wireless Bluetooth mouse', 79.99, 25, '/uploads/products/wireless-mouse.png', TRUE, 4.3),
-(2, 'Corsair K70 RGB', 'Mechanical gaming keyboard', 129.99, 15, '/uploads/products/mechanicalkeyboard.png', TRUE, 4.7),
+(2, 'Logitech MX Master 3S', 'Ergonomic wireless mouse', 99.99, 50, 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80', TRUE, 4.8),
+(2, 'Keychron K2', 'Mechanical keyboard, Brown switches', 89.99, 30, 'https://images.unsplash.com/photo-1595225476474-87563907a212?w=800&q=80', TRUE, 4.6),
+(2, 'Anker 65W Charger', 'Fast laptop and phone charger', 45.00, 100, 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&q=80', TRUE, 4.5),
+(2, 'Apple Magic Mouse', 'Wireless Bluetooth mouse', 79.99, 25, 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80', TRUE, 4.3),
+(2, 'Corsair K70 RGB', 'Mechanical gaming keyboard', 129.99, 15, 'https://images.unsplash.com/photo-1595225476474-87563907a212?w=800&q=80', TRUE, 4.7),
 
 -- Stationary
-(3, 'Moleskine Classic Notebook', 'Hard cover notebook, dotted', 24.50, 100, '/uploads/products/NoteBook.png', TRUE, 4.7),
-(3, 'Pilot G2 Pens Pack', 'Premium gel roller pens, pack of 5', 12.99, 200, '/uploads/products/penspack.png', TRUE, 4.8),
-(3, 'Post-it Notes', 'Sticky notes 3x3 inches, colorful', 5.99, 150, '/uploads/products/sticky-notes.png', TRUE, 4.5),
-(3, 'Leuchtturm1917 Notebook', 'Medium A5 dotted notebook', 22.50, 80, '/uploads/products/NoteBook.png', TRUE, 4.6),
-(3, 'Faber-Castell Grip Pens', 'Ballpoint pens, pack of 10', 9.99, 120, '/uploads/products/penspack.png', TRUE, 4.4),
-(3, 'Neon Sticky Notes', 'Bright sticky notes set', 6.50, 90, '/uploads/products/sticky-notes.png', TRUE, 4.3),
+(3, 'Moleskine Classic Notebook', 'Hard cover notebook, dotted', 24.50, 100, 'https://images.unsplash.com/photo-1531346878377-a541e4ab04ce?w=800&q=80', TRUE, 4.7),
+(3, 'Pilot G2 Pens Pack', 'Premium gel roller pens, pack of 5', 12.99, 200, 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=800&q=80', TRUE, 4.8),
+(3, 'Post-it Notes', 'Sticky notes 3x3 inches, colorful', 5.99, 150, 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&q=80', TRUE, 4.5),
+(3, 'Leuchtturm1917 Notebook', 'Medium A5 dotted notebook', 22.50, 80, 'https://images.unsplash.com/photo-1531346878377-a541e4ab04ce?w=800&q=80', TRUE, 4.6),
+(3, 'Faber-Castell Grip Pens', 'Ballpoint pens, pack of 10', 9.99, 120, 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=800&q=80', TRUE, 4.4),
+(3, 'Neon Sticky Notes', 'Bright sticky notes set', 6.50, 90, 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&q=80', TRUE, 4.3),
 
 -- Repairs
-(4, 'Screen Replacement Kit', 'Toolkit and adhesive for screen repair', 45.00, 30, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.2),
-(4, 'Battery Replacement Tool', 'Essential tools for battery swap', 25.00, 50, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.5),
-(4, 'Thermal Paste', 'High-performance thermal paste', 12.50, 100, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.8),
-(4, 'Precision Screwdriver Set', '64-bit precision repair tool kit', 35.00, 60, '/uploads/products/Gemini_Generated_Image_fgzpy2fgzpy2fgzp.png', TRUE, 4.9);
+(4, 'Screen Replacement Kit', 'Toolkit and adhesive for screen repair', 45.00, 30, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80', TRUE, 4.2),
+(4, 'Battery Replacement Tool', 'Essential tools for battery swap', 25.00, 50, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80', TRUE, 4.5),
+(4, 'Thermal Paste', 'High-performance thermal paste', 12.50, 100, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80', TRUE, 4.8),
+(4, 'Precision Screwdriver Set', '64-bit precision repair tool kit', 35.00, 60, 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80', TRUE, 4.9);
 
 -- 5. CARTS & ITEMS
 INSERT INTO carts (user_id) VALUES (2), (3);
