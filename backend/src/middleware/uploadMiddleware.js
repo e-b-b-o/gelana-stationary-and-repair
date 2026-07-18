@@ -1,24 +1,31 @@
-import AppError from "../utils/AppError.js";
 import multer from "multer";
-import path from "path";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from "../config/cloudinary.js";
+import AppError from "../utils/AppError.js";
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    // Save images to the existing uploads/products directory
-    cb(null, "uploads/products/");
-  },
-  filename: (req, file, cb) => {
-    // Generate a unique filename using Date.now() and original extension
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    const basename = path.basename(file.originalname, ext);
-    cb(null, uniqueSuffix + "-" + basename + ext);
+/**
+ * Cloudinary storage engine for Multer.
+ *
+ * Uploaded files go to the "gelana/products" folder in your Cloudinary account.
+ * Cloudinary automatically handles format conversion and optimisation.
+ * The public_id is a unique timestamp-based string.
+ */
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: "gelana/products",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"],
+    // Transform on upload: cap at 1200px wide, auto quality, auto format
+    transformation: [{ width: 1200, crop: "limit", quality: "auto", fetch_format: "auto" }],
+    public_id: (_req, file) => {
+      const name = file.originalname.replace(/\.[^.]+$/, "").replace(/\s+/g, "-");
+      return `${Date.now()}-${name}`;
+    },
   },
 });
 
-const fileFilter = (req, file, cb) => {
+const fileFilter = (_req, file, cb) => {
   const allowed = ["image/jpeg", "image/png", "image/webp"];
-
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
@@ -30,6 +37,6 @@ export const uploadProductImage = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024,
+    fileSize: 5 * 1024 * 1024, // 5 MB
   },
 });

@@ -9,11 +9,11 @@ export async function getImagesByProductId(productId) {
 }
 
 export async function addImage(productId, imageData) {
-  const { image_url, alt_text, display_order } = imageData;
+  const { image_url, cloudinary_public_id, alt_text, display_order } = imageData;
   const result = await pool.query(
-    `INSERT INTO product_images (product_id, image_url, alt_text, display_order)
-     VALUES ($1, $2, $3, $4) RETURNING *`,
-    [productId, image_url, alt_text, display_order || 0]
+    `INSERT INTO product_images (product_id, image_url, cloudinary_public_id, alt_text, display_order)
+     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+    [productId, image_url, cloudinary_public_id, alt_text, display_order || 0]
   );
   return result.rows[0];
 }

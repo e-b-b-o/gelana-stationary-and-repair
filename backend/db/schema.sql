@@ -207,6 +207,7 @@ CREATE TABLE product_images (
     id SERIAL PRIMARY KEY,
     product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     image_url TEXT NOT NULL,
+    cloudinary_public_id TEXT,       -- stored so images can be deleted from Cloudinary
     alt_text VARCHAR(255),
     display_order INTEGER DEFAULT 0
 );

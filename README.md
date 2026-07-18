@@ -83,7 +83,7 @@ Gelana is a complete e-commerce platform for a stationary and device repair shop
 | Bcrypt | Password hashing |
 | Helmet | HTTP security headers |
 | Morgan | Request logging |
-| Multer | File upload handling |
+| Multer & Cloudinary | File upload handling and cloud storage |
 | express-rate-limit | Brute-force protection |
 | dotenv | Environment variable management |
 
@@ -121,14 +121,14 @@ gelana-stationary-and-repair/
 │   │   └── seed.sql            # Initial seed data
 │   ├── src/
 │   │   ├── app.js              # Express app setup (middleware, routes)
-│   │   ├── config/env.js       # Startup env validation (fails fast)
+│   │   ├── config/             # Cloudinary and env validation
 │   │   ├── controllers/        # Request/response handlers
 │   │   ├── middleware/         # Auth, validation, error, upload
 │   │   ├── routes/             # API route definitions
 │   │   ├── services/           # Business logic and SQL queries
 │   │   ├── utils/              # AppError, catchAsync, JWT helpers
 │   │   └── validation/         # Zod schemas
-│   ├── uploads/                # Uploaded product images (local dev only)
+│   ├── uploads/                # Maintained for local backups/legacy
 │   ├── server.js               # Server entry point
 │   └── package.json
 │
@@ -174,6 +174,11 @@ Edit `backend/.env` — at minimum set:
 ```env
 DB_PASSWORD=your_postgres_password
 JWT_SECRET=a_long_random_secret_generated_by_node
+
+# Cloudinary credentials
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 ```
 
 Generate a secure JWT secret:
@@ -240,6 +245,9 @@ npm run dev
 | `JWT_EXPIRES_IN_MS` | No | Cookie maxAge in milliseconds | `604800000` |
 | `FRONTEND_URL` | Yes (prod) | Allowed CORS origin — your deployed frontend URL | `https://gelana.vercel.app` |
 | `COOKIE_SAME_SITE` | No | Cookie SameSite attribute (`lax` or `none`) | `none` |
+| `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name | `dyxxxxx` |
+| `CLOUDINARY_API_KEY` | Yes | Cloudinary API key | `1234567890` |
+| `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret | `abc123xyz` |
 
 ### Frontend (`frontend/.env`)
 
@@ -290,12 +298,12 @@ FRONTEND_URL=https://your-frontend.vercel.app
 
 ### File Uploads in Production
 
-The `backend/uploads/` directory stores product images locally. This does **not** persist on platforms with ephemeral filesystems (Render, Railway, Fly.io).
+The application comes pre-configured with **Cloudinary** for image uploads.
+This ensures uploaded product images are stored safely in the cloud and persist across server restarts, which is crucial for ephemeral platforms like Render, Railway, or Fly.io.
 
-For production, replace Multer's disk storage with cloud storage:
-- **Cloudinary** — easiest integration, generous free tier
-- **AWS S3** — standard for production workloads
-- **Supabase Storage** — good if already using Supabase for the database
+1. Sign up for a free account at [Cloudinary](https://cloudinary.com/).
+2. Navigate to your Dashboard to find your Cloud Name, API Key, and API Secret.
+3. Add these to your `.env` file locally and to your production environment variables.
 
 ---
 
