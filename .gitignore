@@ -1,27 +1,42 @@
-# Dependencies
+# ── Dependencies ──────────────────────────────────────────────
 node_modules/
 
-# Build artifacts
+# ── Build artifacts ───────────────────────────────────────────
 frontend/dist/
 frontend/dist-ssr/
 
-# Vite cache
+# ── Vite cache ────────────────────────────────────────────────
 **/.vite/
 
-# Environment files
+# ── Environment files ─────────────────────────────────────────
+# Never commit real .env files. Commit only .env.example files.
 .env
 .env.local
+.env.development.local
+.env.test.local
+.env.production.local
 *.env.local
 
-# OS files
+# Explicitly protect both backend and frontend env files
+backend/.env
+frontend/.env
+
+# ── Uploaded files ────────────────────────────────────────────
+# Product images are stored locally in development.
+# In production use a cloud storage provider (S3, Cloudinary, etc.).
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ── OS files ──────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 
-# Editor
+# ── Editor ────────────────────────────────────────────────────
 .idea/
 *.suo
 *.sw?
+.vscode/settings.json
 
-# Logs
+# ── Logs ──────────────────────────────────────────────────────
 *.log
 npm-debug.log*
