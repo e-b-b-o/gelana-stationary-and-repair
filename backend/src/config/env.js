@@ -4,12 +4,7 @@
  * variable is missing so the server never starts in a broken state.
  */
 
-const REQUIRED = [
-  "DB_HOST",
-  "DB_PORT",
-  "DB_NAME",
-  "DB_USER",
-  "DB_PASSWORD",
+const CORE_REQUIRED = [
   "JWT_SECRET",
   "JWT_EXPIRES_IN",
   "CLOUDINARY_CLOUD_NAME",
@@ -17,7 +12,27 @@ const REQUIRED = [
   "CLOUDINARY_API_SECRET",
 ];
 
-const missing = REQUIRED.filter((key) => !process.env[key]);
+const DB_REQUIRED = [
+  "DB_HOST",
+  "DB_PORT",
+  "DB_NAME",
+  "DB_USER",
+  "DB_PASSWORD",
+];
+
+const missing = [];
+
+// Check core required variables
+CORE_REQUIRED.forEach((key) => {
+  if (!process.env[key]) missing.push(key);
+});
+
+// Check database variables: either DATABASE_URL is provided, or all individual DB_* vars must be present
+if (!process.env.DATABASE_URL) {
+  DB_REQUIRED.forEach((key) => {
+    if (!process.env[key]) missing.push(key);
+  });
+}
 
 if (missing.length > 0) {
   console.error(

@@ -234,11 +234,12 @@ npm run dev
 |---|---|---|---|
 | `PORT` | No | Port the server listens on (cloud platforms inject this) | `5000` |
 | `NODE_ENV` | Yes | Runtime environment (`development` or `production`) | `production` |
-| `DB_HOST` | Yes | PostgreSQL host | `localhost` |
-| `DB_PORT` | Yes | PostgreSQL port | `5432` |
-| `DB_NAME` | Yes | Database name | `gelana_db` |
-| `DB_USER` | Yes | Database user | `postgres` |
-| `DB_PASSWORD` | Yes | Database password | `secretpassword` |
+| `DATABASE_URL` | No | Full connection string (e.g. Neon, Render). Overrides DB_* vars | `postgres://user:pass@host/db` |
+| `DB_HOST` | Yes* | PostgreSQL host (*not required if DATABASE_URL is set) | `localhost` |
+| `DB_PORT` | Yes* | PostgreSQL port | `5432` |
+| `DB_NAME` | Yes* | Database name | `gelana_db` |
+| `DB_USER` | Yes* | Database user | `postgres` |
+| `DB_PASSWORD` | Yes* | Database password | `secretpassword` |
 | `DB_SSL` | No | SSL mode (`false`, `true`, `no-verify`) | `true` |
 | `JWT_SECRET` | Yes | Secret for signing JWT tokens (min 32 chars) | `<random hex string>` |
 | `JWT_EXPIRES_IN` | Yes | JWT token lifetime (jsonwebtoken format) | `7d` |
@@ -278,10 +279,11 @@ npm run dev
 
 ### Database — Neon, Supabase, Railway, or Render
 
-1. Create a PostgreSQL database on your chosen provider
-2. Copy the connection details into your backend environment variables
-3. Run the schema: `psql <connection-string> -f backend/db/schema.sql`
-4. Set `DB_SSL=true` (most managed providers require SSL)
+1. Create a PostgreSQL database on your chosen provider.
+2. Copy the connection string provided (usually starting with `postgres://` or `postgresql://`).
+3. Set this string as `DATABASE_URL` in your backend environment variables (this replaces the need for individual `DB_HOST`, `DB_USER`, etc.).
+4. Run the schema from your terminal: `psql "your-database-url" -f backend/db/schema.sql`
+5. Set `DB_SSL=true` if using individual vars (many managed providers require SSL, though some connection strings already include `?sslmode=require`).
 
 ### Cross-Domain Cookie Setup
 
