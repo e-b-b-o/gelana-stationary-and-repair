@@ -43,9 +43,14 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-// Warn (don't crash) for optional but important variables
+// Warn (don't crash) for optional but important variables in dev, but enforce in prod
 if (!process.env.FRONTEND_URL) {
-  console.warn(
-    "[env] WARNING: FRONTEND_URL is not set. Defaulting CORS to http://localhost:5173",
-  );
+  if (process.env.NODE_ENV === "production") {
+    console.error("[env] FATAL: FRONTEND_URL must be set in production for CORS to work.");
+    process.exit(1);
+  } else {
+    console.warn(
+      "[env] WARNING: FRONTEND_URL is not set. Defaulting CORS to http://localhost:5173",
+    );
+  }
 }
