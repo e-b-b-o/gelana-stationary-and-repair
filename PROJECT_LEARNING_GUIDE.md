@@ -104,3 +104,100 @@ This project implements several concepts vital for production-grade applications
 - **Scalability:** Stateless authentication using JWTs means the backend doesn't need to store session state in memory, allowing you to run multiple instances of the backend easily.
 - **Maintainability:** The modular architecture (Routes -> Controllers -> Services) makes the codebase predictable. Adding a new feature follows a strict, repeatable pattern.
 - **UI/UX Consistency:** Using a unified design system (`shadcn/ui` + Tailwind) ensures the application looks professional and consistent without writing custom CSS for every component.
+
+---
+
+## Phase 6: UX Architecture Patterns (New Skills)
+
+These patterns were implemented during the UX Flow Redesign. Each one reflects a production-grade concept worth studying closely.
+
+### 1. Multi-Layout Routing in React Router v6
+
+**What it is:** Using more than one layout wrapper in the same router tree.
+
+**How it works here (`frontend/src/app/router.jsx`):**
+```jsx
+// Standard pages — full Navbar + Footer
+{ path: "/", element: <Layout />, children: [...] }
+
+// Focused task pages — minimal branding only
+{ element: <FocusedLayout />, children: [...] }
+```
+
+**Why it matters:** This is the pattern used by every professional SaaS (Stripe, Shopify, Notion). The user's full attention belongs to the task, not your site's navigation. Separating layout concerns in the router is cleaner than hacking conditionals into a single layout.
+
+**What to learn:**
+- How React Router's `<Outlet />` enables nested layouts
+- Why pathless routes (`element: <Layout />` with no `path`) still match children
+- When to use layout routes vs. per-page wrappers
+
+---
+
+### 2. Reusable Empty State Component Design
+
+**What it is:** A single, highly reusable component to handle all "no content" scenarios across the application.
+
+**How it works here (`frontend/src/ui/EmptyState.jsx`):**
+- Accepts `icon`, `title`, `description`, `actionText`, `actionTo` as props
+- Accepts a `compact` boolean: `true` = inline use (no full-viewport height), `false` (default) = full-screen centered
+- Every "empty" scenario in the app (cart, wishlist, orders, bookings, search results) uses this one component
+
+**Why it matters:** Without this, each empty state is copy-pasted inline with slightly different styling — a maintenance nightmare. One component means you fix or restyle all empty states in one file.
+
+**What to learn:**
+- Prop-driven component variants (the `compact` pattern is identical to how `shadcn/ui` uses `variant` and `size`)
+- How to identify repetitive UI patterns and extract them into shared components
+- The `cn()` utility from `clsx/tailwind-merge` for conditional Tailwind classes
+
+---
+
+### 3. Trust Signals in Checkout UX
+
+**What it is:** Visual elements specifically designed to reduce checkout drop-off anxiety.
+
+**How it works here (`frontend/src/ui/FocusedLayout.jsx`):**
+- The top bar shows `"Secure Checkout"` — a subtle but proven trust signal
+- The back button disappears on the confirmation page to reduce the urge to second-guess the completed action
+- No Navbar means no "tempting escape routes" away from the funnel
+
+**Why it matters:** This mirrors what Stripe, Apple Pay, and every major e-commerce checkout does. The psychology: remove distractions → increase completion rate.
+
+**What to learn:**
+- `useLocation()` to conditionally render UI based on the current route
+- How to design UX flows, not just individual pages
+- Reading industry resources: [Baymard Institute](https://baymard.com/) for e-commerce UX research
+
+---
+
+### 4. Component-Level Layout Responsibility
+
+**What it is:** The principle that a page component should NOT own its own background color, min-height, or centering — its *layout wrapper* should.
+
+**Before (bad pattern):**
+```jsx
+// Login.jsx — page owned its own full-screen styling
+<section className="min-h-screen flex items-center justify-center bg-gray-50">
+  ...
+</section>
+```
+
+**After (correct pattern):**
+```jsx
+// Login.jsx — just its content, no layout concerns
+<div className="w-full max-w-5xl bg-white shadow-xl rounded-2xl ...">
+  ...
+</div>
+
+// FocusedLayout handles min-h, flex centering, bg
+<main className="flex-1 flex items-center justify-center ...">
+  <Outlet /> {/* Login renders here */}
+</main>
+```
+
+**Why it matters:** When a component owns its own layout, changing the layout requires editing the component. When the layout wrapper owns it, you can swap the entire surrounding context without touching the page component at all.
+
+**What to learn:**
+- The Single Responsibility Principle applied to React components
+- How composition (`Outlet`) enables decoupled layout and content layers
+- CSS `flex: 1` on `<main>` to fill available space between a fixed header and no footer
+
