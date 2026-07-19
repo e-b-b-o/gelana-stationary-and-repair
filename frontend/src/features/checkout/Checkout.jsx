@@ -35,7 +35,7 @@ const INIT_PAYMENT = {
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { cartItems, totalPrice, clear } = useCart();
+  const { cartItems, clear } = useCart();
   const { createOrder } = useOrder();
 
   const [step, setStep] = useState(1);
@@ -111,53 +111,51 @@ export default function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8 md:py-12 animate-fade-in-up">
-      <div className="w-full max-w-4xl bg-white rounded-xl p-5 sm:p-7 md:p-8 shadow-sm border border-gray-100">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-primary mb-10 text-center">
-          Checkout
-        </h1>
+    <div className="w-full bg-white rounded-xl p-5 sm:p-7 md:p-8 shadow-sm border border-gray-100 animate-fade-in-up">
+      <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-primary mb-10 text-center">
+        Checkout
+      </h1>
 
-        <Stepper current={step} />
+      <Stepper current={step} />
 
-        {step === 1 && (
-          <ContactStep
-            data={contact}
-            onChange={setContact}
-            onContinue={() => setStep(2)}
-            onCancel={handleCancel}
-          />
-        )}
-        {step === 2 && (
-          <DeliveryStep
-            data={delivery}
-            onChange={setDelivery}
-            onContinue={() => setStep(3)}
-            onBack={() => setStep(1)}
-            contactSummary={contactSummary}
-          />
-        )}
-        {step === 3 && (
-          <PaymentStep
-            data={payment}
-            onChange={setPayment}
-            onPlace={handlePlace}
-            onBack={() => setStep(2)}
-            deliverySummary={deliverySummary}
-            isProcessing={isProcessing}
-            orderError={orderError}
-          />
-        )}
-
-        <ConfirmDialog
-          open={showCancelConfirm}
-          onOpenChange={setShowCancelConfirm}
-          title="Cancel checkout?"
-          description="Your cart will be kept, but the details you entered here will be lost."
-          confirmLabel="Yes, return to cart"
-          cancelLabel="Stay"
-          onConfirm={() => navigate("/cart")}
+      {step === 1 && (
+        <ContactStep
+          data={contact}
+          onChange={setContact}
+          onContinue={() => setStep(2)}
+          onCancel={handleCancel}
         />
-      </div>
+      )}
+      {step === 2 && (
+        <DeliveryStep
+          data={delivery}
+          onChange={setDelivery}
+          onContinue={() => setStep(3)}
+          onBack={() => setStep(1)}
+          contactSummary={contactSummary}
+        />
+      )}
+      {step === 3 && (
+        <PaymentStep
+          data={payment}
+          onChange={setPayment}
+          onPlace={handlePlace}
+          onBack={() => setStep(2)}
+          deliverySummary={deliverySummary}
+          isProcessing={isProcessing}
+          orderError={orderError}
+        />
+      )}
+
+      <ConfirmDialog
+        open={showCancelConfirm}
+        onOpenChange={setShowCancelConfirm}
+        title="Cancel checkout?"
+        description="Your cart will be kept, but the details you entered here will be lost."
+        confirmLabel="Yes, return to cart"
+        cancelLabel="Stay"
+        onConfirm={() => navigate("/cart")}
+      />
     </div>
   );
 }

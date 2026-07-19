@@ -5,6 +5,8 @@ import ProductFilters from "./ProductFilters";
 import Pagination from "../../ui/Pagination";
 import { SkeletonProductCard } from "../../ui/Skeleton";
 import { getProducts } from "./productService";
+import EmptyState from "../../ui/EmptyState";
+import { Search } from "lucide-react";
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -84,12 +86,12 @@ function Products() {
           <p className="text-gray-400 text-sm">Please try again later.</p>
         </div>
       ) : products.length === 0 ? (
-        <div className="text-center py-16 space-y-2">
-          <p className="text-gray-500 text-lg font-medium">No products found</p>
-          <p className="text-gray-400 text-sm">
-            Try adjusting your search or filter criteria.
-          </p>
-        </div>
+        <EmptyState
+          icon={Search}
+          title="No products found"
+          description="We couldn't find any products matching your search or filters. Try adjusting your criteria or clear the filters to see more results."
+          compact
+        />
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
