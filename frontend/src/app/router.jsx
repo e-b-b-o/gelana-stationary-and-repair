@@ -8,6 +8,7 @@ import Cart from "../features/cart/Cart";
 import Profile from "../features/user/Profile";
 import PageNotFound from "../ui/PageNotFound";
 import Layout from "../ui/Layout";
+import FocusedLayout from "../ui/FocusedLayout";
 import Login from "../features/auth/Login";
 import Signup from "../features/auth/Signup";
 import ProtectedRoute from "../features/auth/ProtectedRoute";
@@ -42,18 +43,8 @@ export const router = createBrowserRouter([
           { index: true, element: <Home /> },
           { path: "products", element: <Products /> },
           { path: "products/:id", element: <ProductDetails /> },
-          {
-            path: "booking",
-            element: (
-              <ProtectedRoute>
-                <Booking />
-              </ProtectedRoute>
-            ),
-          },
           { path: "cart", element: <Cart /> },
           { path: "wishlist", element: <Wishlist /> },
-          { path: "checkout", element: <Checkout /> },
-          { path: "order/confirmation", element: <OrderConfirmation /> },
           {
             path: "orders",
             element: (
@@ -70,8 +61,6 @@ export const router = createBrowserRouter([
               </ProtectedRoute>
             ),
           },
-          { path: "login", element: <Login /> },
-          { path: "signup", element: <Signup /> },
           {
             path: "profile",
             element: (
@@ -99,6 +88,27 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        element: <FocusedLayout />,
+        children: [
+          { path: "login", element: <Login /> },
+          { path: "signup", element: <Signup /> },
+          { path: "checkout", element: <Checkout /> },
+          { path: "order/confirmation", element: <OrderConfirmation /> },
+          {
+            path: "booking",
+            element: (
+              <ProtectedRoute>
+                <Booking />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "*",
+            element: <PageNotFound />,
+          },
+        ],
+      },
+      {
         path: "/admin",
         element: (
           <AdminRoute>
@@ -114,10 +124,6 @@ export const router = createBrowserRouter([
           { path: "users", element: <UsersManagement /> },
           { path: "settings", element: <AdminSettings /> },
         ],
-      },
-      {
-        path: "*",
-        element: <PageNotFound />,
       },
     ],
   },
