@@ -174,10 +174,11 @@ export default function CategoriesManagement() {
         </Alert>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <Table className="whitespace-nowrap">
-            <TableHeader className="bg-gray-50 border-b border-gray-200">
-              <TableRow>
-                <TableHead className="px-6 py-4">ID</TableHead>
+          <div className="overflow-x-auto">
+            <Table className="whitespace-nowrap">
+              <TableHeader className="bg-gray-50 border-b border-gray-200">
+                <TableRow>
+                  <TableHead className="px-6 py-4">ID</TableHead>
                 <TableHead className="px-6 py-4">Category Name</TableHead>
                 <TableHead className="px-6 py-4">Item Count</TableHead>
                 <TableHead className="px-6 py-4 text-right">Actions</TableHead>
@@ -222,6 +223,7 @@ export default function CategoriesManagement() {
               )}
             </TableBody>
           </Table>
+          </div>
         </div>
       )}
 

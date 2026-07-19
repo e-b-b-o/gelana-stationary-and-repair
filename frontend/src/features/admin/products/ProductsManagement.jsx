@@ -142,7 +142,8 @@ export default function ProductsManagement() {
         </Alert>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <Table className="whitespace-nowrap">
+          <div className="overflow-x-auto">
+            <Table className="whitespace-nowrap">
             <TableHeader className="bg-gray-50 border-b border-gray-200">
               <TableRow>
                 <TableHead className="px-6 py-4">Product</TableHead>
@@ -221,6 +222,7 @@ export default function ProductsManagement() {
               )}
             </TableBody>
           </Table>
+          </div>
 
           {/* PAGINATION */}
           {totalPages > 1 && (

@@ -115,7 +115,7 @@ export default function Dashboard() {
       {/* STATS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, index) => (
-          <Card key={index}>
+          <Card key={index} className="hover:-translate-y-1 hover:shadow-md transition-all duration-300">
             <CardContent className="pt-6 flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${card.bg}`}
@@ -181,7 +181,7 @@ export default function Dashboard() {
           <CardTitle className="text-lg">Revenue Over Time</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-80 w-full">
+          <div className="h-64 sm:h-80 lg:h-96 w-full -ml-2 sm:ml-0">
             {revenueData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
                 No revenue data yet.
