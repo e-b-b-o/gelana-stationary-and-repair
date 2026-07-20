@@ -1,4 +1,4 @@
-import { pool } from "./connection.js";
+import { pool } from "../../db/connection.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -20,9 +20,9 @@ async function ensureMigrationTable() {
 
 async function getAppliedMigrations() {
   const result = await pool.query(
-    "SELECT name FROM schema_migrations ORDER BY name"
+    "SELECT name FROM schema_migrations ORDER BY name",
   );
-  return result.rows.map(row => row.name);
+  return result.rows.map((row) => row.name);
 }
 
 async function applyMigration(filename) {
@@ -32,10 +32,9 @@ async function applyMigration(filename) {
   await pool.query("BEGIN");
   try {
     await pool.query(sql);
-    await pool.query(
-      "INSERT INTO schema_migrations (name) VALUES ($1)",
-      [filename]
-    );
+    await pool.query("INSERT INTO schema_migrations (name) VALUES ($1)", [
+      filename,
+    ]);
     await pool.query("COMMIT");
     console.log(`✅ Applied migration: ${filename}`);
   } catch (error) {
@@ -47,12 +46,13 @@ async function applyMigration(filename) {
 
 export async function runMigrations() {
   console.log("🔧 Running database migrations...");
-  
+
   await ensureMigrationTable();
   const applied = await getAppliedMigrations();
 
-  const files = fs.readdirSync(MIGRATIONS_DIR)
-    .filter(file => file.endsWith(".sql"))
+  const files = fs
+    .readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith(".sql"))
     .sort();
 
   let count = 0;
