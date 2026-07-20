@@ -3,12 +3,14 @@ import wishlistReducer, { initialState } from "./wishlistReducer";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import * as wishlistService from "./wishlistService";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const WishlistContext = createContext();
 
 function WishlistProvider({ children }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const [{ wishlistItems }, dispatch] = useReducer(wishlistReducer, initialState);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +28,7 @@ function WishlistProvider({ children }) {
         dispatch({ type: "wishlist/init", payload: wishlist });
         setError(null);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load wishlist");
+        setError(err.response?.data?.message || t("wishlist.failedToLoad"));
       } finally {
         setIsLoading(false);
       }
@@ -61,7 +63,7 @@ function WishlistProvider({ children }) {
       const wishlist = await wishlistService.getWishlist();
       dispatch({ type: "wishlist/init", payload: wishlist });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to modify wishlist");
+      setError(err.response?.data?.message || t("wishlist.failedToLoad"));
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +78,7 @@ function WishlistProvider({ children }) {
       const wishlist = await wishlistService.getWishlist();
       dispatch({ type: "wishlist/init", payload: wishlist });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to remove items");
+      setError(err.response?.data?.message || t("wishlist.failedToLoad"));
     } finally {
       setIsLoading(false);
     }
@@ -89,7 +91,7 @@ function WishlistProvider({ children }) {
       await wishlistService.clearWishlist();
       dispatch({ type: "wishlist/clear" });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to clear wishlist");
+      setError(err.response?.data?.message || t("wishlist.failedToLoad"));
     } finally {
       setIsLoading(false);
     }

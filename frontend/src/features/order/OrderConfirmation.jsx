@@ -3,10 +3,12 @@ import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAddress } from "../user/addresses/AddressContext";
 import { formatCurrency } from "../../utils/formatCurrency";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function OrderConfirmation() {
   const location = useLocation();
   const { addresses } = useAddress();
+  const { t } = useLanguage();
   const order = location.state?.order;
   const frontendContext = location.state?.frontendContext;
 
@@ -23,10 +25,10 @@ export default function OrderConfirmation() {
       <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-gray-100 max-w-lg mx-auto w-full text-center space-y-4">
         <CheckCircle className="w-12 h-12 text-green-500 mx-auto" />
         <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-          Order Confirmed!
+          {t("orders.confirmed")}
         </h1>
         <p className="text-gray-500 text-sm leading-relaxed">
-          Thank you for your order. Confirmation sent to{" "}
+          {t("orders.confirmedDesc")}{" "}
           <span className="font-semibold text-gray-800">
             {frontendContext.contact.email}
           </span>
@@ -36,7 +38,7 @@ export default function OrderConfirmation() {
           <div className="flex justify-between items-center border-b border-gray-200 pb-4">
             <div>
               <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">
-                Order Number
+                {t("orders.orderNumber")}
               </p>
               <p className="text-base font-extrabold text-primary mt-1">
                 ORD-{order.id}
@@ -44,7 +46,7 @@ export default function OrderConfirmation() {
             </div>
             <div className="text-right">
               <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">
-                Total Paid
+                {t("orders.total")}
               </p>
               <p className="text-base font-extrabold text-primary mt-1">
                 {formatCurrency(Number(order.total_amount))}
@@ -55,7 +57,7 @@ export default function OrderConfirmation() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <h3 className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-2">
-                Delivery Address
+                {t("orders.deliveryAddress")}
               </h3>
               <p className="text-primary font-semibold text-sm">
                 {frontendContext.contact.firstName}{" "}
@@ -69,7 +71,7 @@ export default function OrderConfirmation() {
             </div>
             <div>
               <h3 className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-2">
-                Delivery Method
+                {t("checkout.deliveryMethod") || "Delivery Method"}
               </h3>
               <p className="text-primary font-semibold text-sm capitalize">
                 {frontendContext.delivery.deliveryMethod}
@@ -84,10 +86,10 @@ export default function OrderConfirmation() {
             to="/orders"
             className="w-full sm:w-auto sm:px-8"
           >
-            View Orders
+            {t("orders.viewOrders")}
           </Button>
           <Button to="/" className="w-full sm:w-auto sm:px-8">
-            Continue Shopping
+            {t("orders.continueShopping")}
           </Button>
         </div>
       </div>

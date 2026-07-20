@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { SummaryBar } from "./SummaryBar";
 import Spinner from "../../ui/Spinner";
 import { Info } from "lucide-react";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 /* ══════════════════════════════════════════
    STEP 3 — PAYMENT
@@ -22,6 +23,7 @@ export function PaymentStep({
   orderError,
 }) {
   const [errors, setErrors] = useState({});
+  const { t } = useLanguage();
 
   const set = (field) => (e) => onChange({ ...data, [field]: e.target.value });
 
@@ -47,29 +49,29 @@ export function PaymentStep({
     if (!Object.keys(e).length) onPlace();
   };
 
+  // Validator returns stable keys; translate them at render time
+  const err = (key) => (errors[key] ? t(errors[key]) : undefined);
+
   return (
     <div className="flex flex-col gap-5 mt-8">
       <SummaryBar text={deliverySummary} />
 
       <Alert variant="muted">
         <Info className="mt-0.5" />
-        <span>
-          Demo payment — card details are not sent or charged. Your order is
-          recorded without a payment transaction.
-        </span>
+        <span>{t("checkout.demoPaymentNote")}</span>
       </Alert>
 
-      <Field label="Name on Card" htmlFor="payment-card-name" error={errors.cardName}>
+      <Field label={t("checkout.nameOnCard")} htmlFor="payment-card-name" error={err("cardName")}>
         <Input
           id="payment-card-name"
           value={data.cardName}
           onChange={set("cardName")}
-          placeholder="John Doe"
+          placeholder={t("checkout.cardNamePh")}
           aria-invalid={!!errors.cardName}
         />
       </Field>
 
-      <Field label="Card Number" htmlFor="payment-card-number" error={errors.cardNumber}>
+      <Field label={t("checkout.cardNumber")} htmlFor="payment-card-number" error={err("cardNumber")}>
         <div className="relative">
           <Input
             id="payment-card-number"
@@ -92,7 +94,7 @@ export function PaymentStep({
       </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Expiry Date" htmlFor="payment-expiry" error={errors.expiry}>
+        <Field label={t("checkout.expiryDate")} htmlFor="payment-expiry" error={err("expiry")}>
           <Input
             id="payment-expiry"
             value={data.expiry}
@@ -102,7 +104,7 @@ export function PaymentStep({
             aria-invalid={!!errors.expiry}
           />
         </Field>
-        <Field label="CVV" htmlFor="payment-cvv" error={errors.cvv}>
+        <Field label={t("checkout.cvv")} htmlFor="payment-cvv" error={err("cvv")}>
           <Input
             id="payment-cvv"
             value={data.cvv}
@@ -120,7 +122,7 @@ export function PaymentStep({
           onChange={(e) => onChange({ ...data, sameAddress: e.target.checked })}
         />
         <span className="text-sm text-gray-600 font-medium">
-          Billing address same as delivery
+          {t("checkout.billingSameAsDelivery")}
         </span>
       </label>
 
@@ -133,7 +135,7 @@ export function PaymentStep({
           disabled={isProcessing}
         >
           {isProcessing && <Spinner size="sm" />}
-          {isProcessing ? "Processing..." : "Place Order (Demo)"}
+          {isProcessing ? t("checkout.processing") : t("checkout.placeOrderDemo")}
         </Button>
         <Button
           onClick={onBack}
@@ -141,7 +143,7 @@ export function PaymentStep({
           className="w-full"
           disabled={isProcessing}
         >
-          Back to Delivery
+          {t("checkout.backToDelivery")}
         </Button>
       </div>
     </div>

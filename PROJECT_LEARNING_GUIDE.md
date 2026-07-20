@@ -239,7 +239,67 @@ The active locale is forwarded via an `X-Locale` request header (set automatical
 
 ---
 
-## 9. Cloudinary Image Optimization
+## 9. Database Migrations
+
+To ensure safe, reproducible deployments across environments (local, staging, production), we use a **simple, idempotent migration system**.
+
+### The Migration Runner (`backend/src/db/migrate.js`)
+
+The migration system:
+1. Creates a `schema_migrations` table to track which migrations have been applied
+2. Reads all `.sql` files in `backend/db/migrations/` in alphabetical order
+3. Applies only unapplied migrations in a database transaction
+4. Rolls back if any migration fails
+5. Runs **automatically on server startup** (before `app.listen()`)
+
+### How to Write a Migration
+
+Migrations must be **idempotent** (safe to run multiple times):
+- Use `CREATE TABLE IF NOT EXISTS` instead of `CREATE TABLE`
+- Use `ALTER TABLE ... IF EXISTS`
+- Use `INSERT ... ON CONFLICT DO NOTHING` for data migrations
+
+```sql
+-- Example: 003_add_new_column.sql
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'new_column'
+  ) THEN
+    ALTER TABLE users ADD COLUMN new_column TEXT;
+  END IF;
+END
+$$;
+```
+
+### Migration File Naming
+
+Always use a numeric prefix to ensure migrations run in the correct order:
+```
+001_add_cloudinary_public_id.sql
+002_add_product_translations.sql
+003_add_new_feature.sql
+```
+
+### Deployment Safety
+
+The migration runner is integrated into the server startup process (`backend/server.js`):
+1. **No manual SQL execution needed** in production
+2. **Rollback support** via explicit reverse migrations (or point-in-time recovery)
+3. **Backwards compatibility** — all migrations are additive and don't remove columns without prior deprecation
+
+### Running Migrations Manually
+
+You can also run migrations via the CLI:
+```bash
+cd backend
+node src/db/migrate.js
+```
+
+---
+
+## 10. Cloudinary Image Optimization
 
 Gelana uses Cloudinary for image hosting. We apply **automatic URL-based transformations** to dramatically reduce image sizes — no re-uploading required.
 

@@ -12,26 +12,27 @@ export const PHONE_CODES = [
 ];
 
 // Standard delivery matches the cart rule: ETB 50, free over ETB 500.
+// labelKey/descKey/priceKey are i18n keys — resolve with t() at render time.
 export const DELIVERY_OPTIONS = [
   {
     id: "standard",
-    label: "Standard Delivery",
-    desc: "5–7 business days",
-    price: "ETB 50.00 (free over ETB 500)",
+    labelKey: "delivery.standard",
+    descKey: "delivery.standardDesc",
+    priceKey: "delivery.standardPrice",
     priceNum: 50,
   },
   {
     id: "express",
-    label: "Express Delivery",
-    desc: "2–3 business days",
-    price: "ETB 150.00",
+    labelKey: "delivery.express",
+    descKey: "delivery.expressDesc",
+    priceKey: "delivery.expressPrice",
     priceNum: 150,
   },
   {
     id: "overnight",
-    label: "Overnight Delivery",
-    desc: "Next business day",
-    price: "ETB 300.00",
+    labelKey: "delivery.overnight",
+    descKey: "delivery.overnightDesc",
+    priceKey: "delivery.overnightPrice",
     priceNum: 300,
   },
 ];

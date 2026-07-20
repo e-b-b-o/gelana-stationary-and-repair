@@ -67,9 +67,7 @@ export default function Dashboard() {
   if (error || !stats) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>
-          {error || t("admin.failedToLoad")}
-        </AlertDescription>
+        <AlertDescription>{error || t("admin.failedToLoad")}</AlertDescription>
       </Alert>
     );
   }
@@ -108,16 +106,19 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">{t("admin.dashboard")}</h1>
-        <p className="text-muted-foreground">
-          {t("admin.adminPanel")}
-        </p>
+        <h1 className="text-2xl font-extrabold text-primary">
+          {t("admin.dashboard")}
+        </h1>
+        <p className="text-muted-foreground">{t("admin.adminPanel")}</p>
       </div>
 
       {/* STATS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, index) => (
-          <Card key={index} className="hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+          <Card
+            key={index}
+            className="hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+          >
             <CardContent className="pt-6 flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${card.bg}`}
@@ -142,14 +143,22 @@ export default function Dashboard() {
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center gap-2 border-b border-gray-100">
             <TriangleAlert className="w-5 h-5 text-yellow-500" />
-            <CardTitle className="text-lg">{t("products.outOfStock").replace("Out of", "Low")} Alerts</CardTitle>
+            <CardTitle className="text-lg">
+              {t("adminExtra.lowStockAlerts")}
+            </CardTitle>
             <Badge variant="warning" className="ml-auto">
-              {lowStock.length} {lowStock.length > 1 ? t("products.products") : t("products.product")}
+              {lowStock.length}{" "}
+              {lowStock.length > 1
+                ? t("products.products")
+                : t("products.product")}
             </Badge>
           </CardHeader>
           <ul className="divide-y divide-gray-100">
             {lowStock.map((product) => (
-              <li key={product.id} className="flex items-center gap-3 px-6 py-3">
+              <li
+                key={product.id}
+                className="flex items-center gap-3 px-6 py-3"
+              >
                 <img
                   src={getImageUrl(product.image, 200)}
                   alt={product.name}
@@ -180,13 +189,15 @@ export default function Dashboard() {
       {/* CHARTS SECTION */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Revenue Over Time</CardTitle>
+          <CardTitle className="text-lg">
+            {t("adminExtra.revenueOverTime")}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64 sm:h-80 lg:h-96 w-full -ml-2 sm:ml-0">
             {revenueData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                No revenue data yet.
+                {t("adminExtra.noRevenueData")}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -200,22 +211,45 @@ export default function Dashboard() {
                   }}
                 >
                   <defs>
-                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient
+                      id="colorRevenue"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
                       <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
                       <stop offset="95%" stopColor="#222222" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} dy={10} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="#f0f0f0"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: "#666" }}
+                    dy={10}
+                  />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: '#666' }}
+                    tick={{ fontSize: 12, fill: "#666" }}
                     tickFormatter={(value) => `ETB ${value}`}
                   />
                   <Tooltip
-                    formatter={(value) => [formatCurrency(value), "Revenue"]}
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    formatter={(value) => [
+                      formatCurrency(value),
+                      t("adminExtra.revenue"),
+                    ]}
+                    contentStyle={{
+                      borderRadius: "8px",
+                      border: "none",
+                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                    }}
                   />
                   <Area
                     type="monotone"

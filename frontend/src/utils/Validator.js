@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════
    VALIDATORS
+   Error values are i18n keys — translate with t() at render time.
 ══════════════════════════════════════════ */
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isPhone = (v) => /^[\d\s\-()+]{7,15}$/.test(v);
@@ -14,29 +15,27 @@ const isCVV = (v) => /^\d{3,4}$/.test(v);
 
 export const validateContact = (f) => {
   const e = {};
-  if (!f.firstName.trim()) e.firstName = "First name is required";
-  if (!f.lastName.trim()) e.lastName = "Last name is required";
-  if (!f.phone.trim() || !isPhone(f.phone))
-    e.phone = "Enter a valid phone number";
-  if (!f.email.trim() || !isEmail(f.email)) e.email = "Enter a valid email";
+  if (!f.firstName.trim()) e.firstName = "validation.firstNameRequired";
+  if (!f.lastName.trim()) e.lastName = "validation.lastNameRequired";
+  if (!f.phone.trim() || !isPhone(f.phone)) e.phone = "validation.phoneInvalid";
+  if (!f.email.trim() || !isEmail(f.email)) e.email = "validation.emailInvalid";
   return e;
 };
 
 export const validateDelivery = (f) => {
   const e = {};
-  if (!f.country) e.country = "Select a country";
-  if (!f.city) e.city = "Select a city";
-  if (!f.address.trim()) e.address = "Enter your street address";
-  if (!f.deliveryMethod) e.deliveryMethod = "Choose a delivery method";
+  if (!f.country) e.country = "validation.countryRequired";
+  if (!f.city) e.city = "validation.cityRequired";
+  if (!f.address.trim()) e.address = "validation.addressRequired";
+  if (!f.deliveryMethod) e.deliveryMethod = "validation.deliveryMethodRequired";
   return e;
 };
 
 export const validatePayment = (f) => {
   const e = {};
-  if (!f.cardName.trim()) e.cardName = "Cardholder name required";
-  if (!isCard(f.cardNumber))
-    e.cardNumber = "Enter a valid 16-digit card number";
-  if (!isExpiry(f.expiry)) e.expiry = "Invalid date (MM/YY)";
-  if (!isCVV(f.cvv)) e.cvv = "Invalid CVV (3–4 digits)";
+  if (!f.cardName.trim()) e.cardName = "validation.cardNameRequired";
+  if (!isCard(f.cardNumber)) e.cardNumber = "validation.cardNumberInvalid";
+  if (!isExpiry(f.expiry)) e.expiry = "validation.expiryInvalid";
+  if (!isCVV(f.cvv)) e.cvv = "validation.cvvInvalid";
   return e;
 };

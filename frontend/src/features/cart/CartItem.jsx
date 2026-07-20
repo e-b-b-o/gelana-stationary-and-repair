@@ -3,11 +3,13 @@ import { Check, Minus, Plus, X } from "lucide-react";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { Button } from "@/components/ui/button";
 import { useCart } from "./CartContext";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 import { getImageUrl } from "../../utils/getImageUrl";
 
 function CartItem({ product, selectedIds, handleToggleSelect }) {
   const { increaseQuantity, decreaseQuantity, removeItem } = useCart();
+  const { t } = useLanguage();
   return (
     <div
       className={`flex gap-3 p-3 sm:gap-4 sm:p-5 transition-colors duration-300 ${
@@ -58,7 +60,7 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
           <button
             className="shrink-0 text-gray-400 hover:text-red-500 transition-colors"
             onClick={() => removeItem(product.id)}
-            aria-label="Remove item"
+            aria-label={t("cart.removeItem")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -78,7 +80,7 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
               size="xs"
               className="rounded-md p-1!"
               onClick={() => decreaseQuantity(product.id)}
-              aria-label="Decrease quantity"
+              aria-label={t("cart.decreaseQty")}
             >
               <Minus className="h-3 w-3" />
             </Button>
@@ -92,7 +94,7 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
               size="xs"
               className="rounded-md p-1!"
               onClick={() => increaseQuantity(product.id)}
-              aria-label="Increase quantity"
+              aria-label={t("cart.increaseQty")}
             >
               <Plus className="h-3 w-3" />
             </Button>

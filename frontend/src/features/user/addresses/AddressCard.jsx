@@ -1,8 +1,10 @@
 import { SquarePen, Trash2, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
   const isDefault = address.isDefault;
+  const { t } = useLanguage();
 
   // Derive an icon based on title
   const titleLower = address.title?.toLowerCase() || "";
@@ -16,7 +18,7 @@ function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
     <div className={`relative bg-white border ${isDefault ? 'border-primary shadow-md ring-1 ring-primary' : 'border-gray-200 shadow-sm'} rounded-xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-200`}>
       {isDefault && (
         <Badge className="absolute top-4 right-4 text-[10px] uppercase tracking-wider">
-          Default Address
+          {t("addressForm.defaultAddress")}
         </Badge>
       )}
 
@@ -25,7 +27,7 @@ function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
           {icon}
         </div>
         <div>
-          <h4 className="text-lg font-bold text-primary capitalize">{address.title || "Address"}</h4>
+          <h4 className="text-lg font-bold text-primary capitalize">{address.title || t("addressForm.address")}</h4>
           <div className="text-sm text-gray-600 mt-1 space-y-0.5">
             <p>{address.address}</p>
             <p>{address.city}, {address.postalCode}</p>
@@ -40,7 +42,7 @@ function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
             onClick={() => onSetDefault(address.id)}
             className="text-xs font-semibold text-primary hover:underline"
           >
-            Set as Default
+            {t("addressForm.setAsDefault")}
           </button>
         ) : (
           <div /> // Spacer
@@ -52,14 +54,14 @@ function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
             className="text-gray-500 hover:text-primary transition-colors flex items-center gap-1 text-sm font-medium"
           >
             <SquarePen className="w-4 h-4" />
-            Edit
+            {t("addressForm.edit")}
           </button>
           <button
             onClick={() => onDelete(address)}
             className="text-gray-400 hover:text-red-600 transition-colors flex items-center gap-1 text-sm font-medium"
           >
             <Trash2 className="w-4 h-4" />
-            Delete
+            {t("addressForm.delete")}
           </button>
         </div>
       </div>

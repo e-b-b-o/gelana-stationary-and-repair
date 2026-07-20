@@ -5,6 +5,7 @@ import { ShoppingBag } from "lucide-react";
 import EmptyState from "../../ui/EmptyState";
 import { SkeletonOrderCard } from "../../ui/Skeleton";
 import { formatCurrency } from "../../utils/formatCurrency";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 export const ORDER_STATUS_VARIANTS = {
   pending: "warning",
@@ -16,14 +17,15 @@ export const ORDER_STATUS_VARIANTS = {
 
 export default function Orders() {
   const { orders, isLoading } = useOrder();
+  const { t } = useLanguage();
 
   if (!isLoading && (!orders || orders.length === 0)) {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="No orders yet"
-        description="You haven't placed any orders yet. Browse our products and find something you like!"
-        actionText="Browse Products"
+        title={t("orders.empty")}
+        description={t("orders.emptyDesc")}
+        actionText={t("wishlist.browsProducts") || "Browse Products"}
         actionTo="/products"
       />
     );
@@ -32,8 +34,8 @@ export default function Orders() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-screen animate-fade-in-up">
       <div className="space-y-1 mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">Your Orders</h1>
-        <p className="text-sm text-gray-500">Track and manage your purchase history.</p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">{t("orders.title")}</h1>
+        <p className="text-sm text-gray-500">{t("orders.subtitle") || "Track and manage your purchase history."}</p>
       </div>
       <div className="space-y-4">
         {isLoading
@@ -56,15 +58,15 @@ export default function Orders() {
                     </Badge>
                   </div>
                   <p className="text-sm text-gray-500">
-                    Placed on {new Date(order.created_at).toLocaleDateString()}
+                    {t("orders.placedOn")} {new Date(order.created_at).toLocaleDateString()}
                   </p>
                   <div className="text-sm font-bold text-gray-700">
-                    {order.items?.length || 0} item{(order.items?.length || 0) !== 1 ? "s" : ""} • {formatCurrency(Number(order.total_amount))}
+                    {order.items?.length || 0} {(order.items?.length || 0) !== 1 ? t("cart.items") : t("cart.item")} • {formatCurrency(Number(order.total_amount))}
                   </div>
                 </div>
                 <div>
                   <Button to={`/order/${order.id}`} variant="outline" size="sm">
-                    View Details
+                    {t("orders.viewDetails")}
                   </Button>
                 </div>
               </div>

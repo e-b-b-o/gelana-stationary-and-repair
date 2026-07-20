@@ -3,8 +3,10 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     title: initialData?.title || "Home",
     country: initialData?.country || "",
@@ -23,7 +25,7 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
     setError("");
 
     if (!formData.country || !formData.city || !formData.address) {
-      setError("Please fill out all required fields (Country, City, Address).");
+      setError(t("addressForm.requiredFields"));
       return;
     }
 
@@ -33,7 +35,7 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
   return (
     <div className="bg-gray-50 p-5 sm:p-6 rounded-xl border border-gray-200 mt-4 mb-6">
       <h4 className="text-lg font-bold text-primary mb-4">
-        {initialData ? "Edit Address" : "Add New Address"}
+        {initialData ? t("addressForm.editAddress") : t("addressForm.addNewAddress")}
       </h4>
       {error && (
         <Alert variant="destructive" className="mb-4">
@@ -42,58 +44,58 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
       )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Title (e.g. Home, Office)" htmlFor="address-title">
+          <Field label={t("addressForm.titleLabel")} htmlFor="address-title">
             <Input
               id="address-title"
               name="title"
               value={formData.title}
               onChange={handleChange}
-              placeholder="Home"
+              placeholder={t("addressForm.titlePh")}
             />
           </Field>
-          <Field label="Postal Code" htmlFor="address-postal-code">
+          <Field label={t("addressForm.postalCode")} htmlFor="address-postal-code">
             <Input
               id="address-postal-code"
               name="postalCode"
               value={formData.postalCode}
               onChange={handleChange}
-              placeholder="et-123245"
+              placeholder={t("addressForm.postalCodePh")}
             />
           </Field>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Country" htmlFor="address-country">
+          <Field label={t("addressForm.country")} htmlFor="address-country">
             <Input
               id="address-country"
               name="country"
               value={formData.country}
               onChange={handleChange}
-              placeholder="Ethiopia"
+              placeholder={t("addressForm.countryPh")}
             />
           </Field>
-          <Field label="City" htmlFor="address-city">
+          <Field label={t("addressForm.city")} htmlFor="address-city">
             <Input
               id="address-city"
               name="city"
               value={formData.city}
               onChange={handleChange}
-              placeholder="Addis Ababa"
+              placeholder={t("addressForm.cityPh")}
             />
           </Field>
         </div>
-        <Field label="Street Address" htmlFor="address-street">
+        <Field label={t("addressForm.streetAddress")} htmlFor="address-street">
           <Input
             id="address-street"
             name="address"
             value={formData.address}
             onChange={handleChange}
-            placeholder="123 Main Street, Apt 4B"
+            placeholder={t("addressForm.streetPh")}
           />
         </Field>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Address"}
+            {isSubmitting ? t("addressForm.saving") : t("addressForm.saveAddress")}
           </Button>
           <Button
             variant="outline"
@@ -101,7 +103,7 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
             onClick={onCancel}
             disabled={isSubmitting}
           >
-            Cancel
+            {t("addressForm.cancel")}
           </Button>
         </div>
       </form>

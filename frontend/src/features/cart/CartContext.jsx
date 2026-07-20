@@ -9,12 +9,14 @@ import { cartReducer, initialState } from "./cartReducer";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import * as cartService from "./cartService";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const CartContext = createContext();
 
 function CartProvider({ children }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const [{ cartItems }, dispatch] = useReducer(cartReducer, initialState);
   const [isLoading, setIsLoading] = useState(false);
@@ -32,7 +34,7 @@ function CartProvider({ children }) {
         dispatch({ type: "cart/init", payload: cart });
         setError(null);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load cart");
+        setError(err.response?.data?.message || t("cart.failedToLoad"));
       } finally {
         setIsLoading(false);
       }
@@ -62,7 +64,7 @@ function CartProvider({ children }) {
       const cart = await cartService.getCart();
       dispatch({ type: "cart/init", payload: cart });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to add item");
+      setError(err.response?.data?.message || t("cart.failedToUpdate"));
     } finally {
       setIsLoading(false);
     }
@@ -75,7 +77,7 @@ function CartProvider({ children }) {
       await cartService.deleteCartItem(id);
       dispatch({ type: "cart/removeItem", payload: id });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to remove item");
+      setError(err.response?.data?.message || t("cart.failedToRemove"));
     } finally {
       setIsLoading(false);
     }
@@ -89,7 +91,7 @@ function CartProvider({ children }) {
       await Promise.all(ids.map((id) => cartService.deleteCartItem(id)));
       dispatch({ type: "cart/removeMultipleItems", payload: ids });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to remove items");
+      setError(err.response?.data?.message || t("cart.failedToRemove"));
     } finally {
       setIsLoading(false);
     }
@@ -105,7 +107,7 @@ function CartProvider({ children }) {
       await cartService.updateCartItem(product_id, newQuantity);
       dispatch({ type: "cart/increaseQuantity", payload: id });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to update quantity");
+      setError(err.response?.data?.message || t("cart.failedToUpdate"));
     } finally {
       setIsLoading(false);
     }
@@ -127,7 +129,7 @@ function CartProvider({ children }) {
         dispatch({ type: "cart/decreaseQuantity", payload: id });
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to update quantity");
+      setError(err.response?.data?.message || t("cart.failedToUpdate"));
     } finally {
       setIsLoading(false);
     }
@@ -140,7 +142,7 @@ function CartProvider({ children }) {
       await cartService.clearCart();
       dispatch({ type: "cart/clear" });
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to clear cart");
+      setError(err.response?.data?.message || t("cart.failedToUpdate"));
     } finally {
       setIsLoading(false);
     }

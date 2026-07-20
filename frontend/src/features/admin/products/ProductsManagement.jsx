@@ -18,8 +18,10 @@ import {
 } from "@/components/ui/table";
 import { Search, Plus, SquarePen, X } from "lucide-react";
 import { getImageUrl } from "../../../utils/getImageUrl";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 export default function ProductsManagement() {
+  const { t } = useLanguage();
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
@@ -48,7 +50,7 @@ export default function ProductsManagement() {
           setTotalPages(data.totalPages);
         }
       } catch {
-        if (!cancelled) setLoadError("Failed to load products");
+        if (!cancelled) setLoadError(t("adminExtra.failedToLoadProducts"));
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -86,7 +88,7 @@ export default function ProductsManagement() {
         );
       }
     } catch {
-      setActionError(`Failed to update status of "${product.name}"`);
+      setActionError(`${t("adminExtra.failedToUpdateStatusOf")} "${product.name}"`);
     }
   }
 
@@ -94,12 +96,12 @@ export default function ProductsManagement() {
     <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-primary">Products</h1>
-          <p className="text-muted-foreground">Manage your store's inventory.</p>
+          <h1 className="text-2xl font-extrabold text-primary">{t("admin.products")}</h1>
+          <p className="text-muted-foreground">{t("adminExtra.manageInventory")}</p>
         </div>
         <Button onClick={() => setModalProduct("new")}>
           <Plus className="w-5 h-5" />
-          Add Product
+          {t("adminExtra.addProduct")}
         </Button>
       </div>
 
@@ -109,7 +111,7 @@ export default function ProductsManagement() {
           <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search products..."
+            placeholder={t("adminExtra.searchProducts")}
             className="pl-10"
             value={searchTerm}
             onChange={handleSearch}
@@ -123,7 +125,7 @@ export default function ProductsManagement() {
           <AlertDescription className="flex-1">{actionError}</AlertDescription>
           <button
             onClick={() => setActionError(null)}
-            aria-label="Dismiss"
+            aria-label={t("adminExtra.dismiss")}
             className="shrink-0 hover:opacity-70"
           >
             <X className="w-4 h-4" />
@@ -146,13 +148,13 @@ export default function ProductsManagement() {
             <Table className="whitespace-nowrap">
             <TableHeader className="bg-gray-50 border-b border-gray-200">
               <TableRow>
-                <TableHead className="px-6 py-4">Product</TableHead>
-                <TableHead className="px-6 py-4">Category</TableHead>
-                <TableHead className="px-6 py-4">Price</TableHead>
-                <TableHead className="px-6 py-4">Stock</TableHead>
-                <TableHead className="px-6 py-4">Status</TableHead>
-                <TableHead className="px-6 py-4">Rating</TableHead>
-                <TableHead className="px-6 py-4 text-right">Actions</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.product")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.category")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.price")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.stock")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.status")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.rating")}</TableHead>
+                <TableHead className="px-6 py-4 text-right">{t("admin.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-gray-100">
@@ -181,10 +183,10 @@ export default function ProductsManagement() {
                       }
                     >
                       {product.stock === 0
-                        ? "Out of Stock"
+                        ? t("adminExtra.outOfStock")
                         : product.is_active
-                          ? "Active"
-                          : "Inactive"}
+                          ? t("adminExtra.active")
+                          : t("adminExtra.inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell className="px-6 py-4 font-semibold text-gray-600">{Number(product.rating).toFixed(1)}</TableCell>
@@ -195,7 +197,7 @@ export default function ProductsManagement() {
                         size="icon"
                         className="size-8 text-gray-400 hover:text-primary"
                         onClick={() => setModalProduct(product)}
-                        aria-label={`Edit ${product.name}`}
+                        aria-label={`${t("adminExtra.editProduct")}: ${product.name}`}
                       >
                         <SquarePen className="w-4 h-4" />
                       </Button>
@@ -207,7 +209,7 @@ export default function ProductsManagement() {
                             : "text-green-600 border-green-200 hover:border-green-400"
                         }`}
                       >
-                        {product.is_active ? "Deactivate" : "Activate"}
+                        {product.is_active ? t("adminExtra.deactivate") : t("adminExtra.activate")}
                       </button>
                     </div>
                   </TableCell>
@@ -216,7 +218,7 @@ export default function ProductsManagement() {
               {products.length === 0 && (
                 <TableRow>
                   <TableCell colSpan="7" className="px-6 py-8 text-center text-gray-500">
-                    No products found.
+                    {t("adminExtra.noProductsFound")}
                   </TableCell>
                 </TableRow>
               )}

@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import Spinner from "../../ui/Spinner";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const Card = ({ children, title, subtitle }) => (
   <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
@@ -21,6 +22,7 @@ const Card = ({ children, title, subtitle }) => (
 function EditProfile() {
   const { user, updateUser, changePassword } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   // Profile section state
   const [profileError, setProfileError] = useState("");
@@ -58,7 +60,7 @@ function EditProfile() {
     setProfileSuccess(false);
 
     if (!formData.first_name.trim() || !formData.last_name.trim())
-      return setProfileError("First and Last Name are required");
+      return setProfileError(t("editProfile.firstLastRequired"));
 
     try {
       setIsProfileLoading(true);
@@ -66,7 +68,7 @@ function EditProfile() {
       setProfileSuccess(true);
       setTimeout(() => navigate("/profile"), 1200);
     } catch (err) {
-      setProfileError(err.message || "Failed to update profile");
+      setProfileError(err.message || t("profile.failedToUpdate"));
     } finally {
       setIsProfileLoading(false);
     }
@@ -78,11 +80,11 @@ function EditProfile() {
     setPwSuccess(false);
 
     if (!pwData.currentPassword)
-      return setPwError("Current password is required");
+      return setPwError(t("editProfile.currentPasswordRequired"));
     if (pwData.newPassword.length < 6)
-      return setPwError("New password must be at least 6 characters");
+      return setPwError(t("editProfile.newPasswordTooShort"));
     if (pwData.newPassword !== pwData.confirmPassword)
-      return setPwError("Passwords do not match");
+      return setPwError(t("editProfile.passwordsMismatch"));
 
     try {
       setIsPwLoading(true);
@@ -95,7 +97,7 @@ function EditProfile() {
       setPwData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
       setPwError(
-        err.response?.data?.message || err.message || "Failed to change password"
+        err.response?.data?.message || err.message || t("profile.failedToChangePassword")
       );
     } finally {
       setIsPwLoading(false);
@@ -107,29 +109,29 @@ function EditProfile() {
       {/* PAGE HEADER */}
       <div className="space-y-1">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
-          Edit Profile
+          {t("editProfile.title")}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Update your personal information and security settings.
+          {t("editProfile.subtitle")}
         </p>
       </div>
 
       {/* PERSONAL INFO CARD */}
       <Card
-        title="Personal Information"
-        subtitle="Changes will be reflected across your account."
+        title={t("editProfile.personalInfo")}
+        subtitle={t("editProfile.personalInfoDesc")}
       >
         <form className="space-y-4" onSubmit={handleProfileSubmit}>
           {profileError && <Alert variant="destructive">{profileError}</Alert>}
           {profileSuccess && (
             <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" />
-              Profile updated successfully! Redirecting…
+              {t("editProfile.profileUpdated")}
             </div>
           )}
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="First Name" htmlFor="edit-first-name">
+            <Field label={t("profile.firstName")} htmlFor="edit-first-name">
               <Input
                 id="edit-first-name"
                 name="first_name"
@@ -138,7 +140,7 @@ function EditProfile() {
                 placeholder="Gelana"
               />
             </Field>
-            <Field label="Last Name" htmlFor="edit-last-name">
+            <Field label={t("profile.lastName")} htmlFor="edit-last-name">
               <Input
                 id="edit-last-name"
                 name="last_name"
@@ -148,7 +150,7 @@ function EditProfile() {
               />
             </Field>
           </div>
-          <Field label="Phone" htmlFor="edit-phone">
+          <Field label={t("profile.phone")} htmlFor="edit-phone">
             <Input
               id="edit-phone"
               name="phone"
@@ -161,14 +163,14 @@ function EditProfile() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Button type="submit" disabled={isProfileLoading}>
               {isProfileLoading && <Spinner size="sm" />}
-              {isProfileLoading ? "Saving…" : "Save Changes"}
+              {isProfileLoading ? t("editProfile.saving") : t("editProfile.saveChanges")}
             </Button>
             <Button
               variant="outline"
               type="button"
               onClick={() => navigate("/profile")}
             >
-              Cancel
+              {t("editProfile.cancel")}
             </Button>
           </div>
         </form>
@@ -176,19 +178,19 @@ function EditProfile() {
 
       {/* CHANGE PASSWORD CARD */}
       <Card
-        title="Change Password"
-        subtitle="Choose a strong password you haven't used before."
+        title={t("editProfile.changePassword")}
+        subtitle={t("editProfile.changePasswordDesc")}
       >
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
           {pwError && <Alert variant="destructive">{pwError}</Alert>}
           {pwSuccess && (
             <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" />
-              Password changed successfully!
+              {t("editProfile.passwordChanged")}
             </div>
           )}
 
-          <Field label="Current Password" htmlFor="edit-current-password">
+          <Field label={t("editProfile.currentPassword")} htmlFor="edit-current-password">
             <Input
               id="edit-current-password"
               name="currentPassword"
@@ -196,10 +198,10 @@ function EditProfile() {
               autoComplete="current-password"
               value={pwData.currentPassword}
               onChange={handlePwChange}
-              placeholder="Your current password"
+              placeholder={t("editProfile.currentPasswordPlaceholder")}
             />
           </Field>
-          <Field label="New Password" htmlFor="edit-new-password">
+          <Field label={t("editProfile.newPassword")} htmlFor="edit-new-password">
             <Input
               id="edit-new-password"
               name="newPassword"
@@ -207,10 +209,10 @@ function EditProfile() {
               autoComplete="new-password"
               value={pwData.newPassword}
               onChange={handlePwChange}
-              placeholder="At least 6 characters"
+              placeholder={t("editProfile.newPasswordPlaceholder")}
             />
           </Field>
-          <Field label="Confirm New Password" htmlFor="edit-confirm-password">
+          <Field label={t("editProfile.confirmNewPassword")} htmlFor="edit-confirm-password">
             <Input
               id="edit-confirm-password"
               name="confirmPassword"
@@ -218,13 +220,13 @@ function EditProfile() {
               autoComplete="new-password"
               value={pwData.confirmPassword}
               onChange={handlePwChange}
-              placeholder="Repeat new password"
+              placeholder={t("editProfile.confirmPasswordPlaceholder")}
             />
           </Field>
 
           <Button type="submit" disabled={isPwLoading}>
             {isPwLoading && <Spinner size="sm" />}
-            {isPwLoading ? "Updating…" : "Update Password"}
+            {isPwLoading ? t("editProfile.updating") : t("editProfile.updatePassword")}
           </Button>
         </form>
       </Card>

@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { SummaryBar } from "./SummaryBar";
 import { useAddress } from "../user/addresses/AddressContext";
 import AddressForm from "../user/addresses/AddressForm";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 /* ══════════════════════════════════════════
    STEP 2 — DELIVERY
@@ -22,6 +23,7 @@ export function DeliveryStep({
   const [isAdding, setIsAdding] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [addError, setAddError] = useState(null);
+  const { t } = useLanguage();
 
   // Auto-select the default address if none is selected
   useEffect(() => {
@@ -33,8 +35,8 @@ export function DeliveryStep({
 
   const handleContinue = () => {
     const e = {};
-    if (!data.addressId) e.addressId = "Please select a delivery address.";
-    if (!data.deliveryMethod) e.deliveryMethod = "Please select a delivery method.";
+    if (!data.addressId) e.addressId = t("checkout.addressRequired");
+    if (!data.deliveryMethod) e.deliveryMethod = t("checkout.deliveryRequired");
     setErrors(e);
     if (!Object.keys(e).length) onContinue();
   };
@@ -47,7 +49,7 @@ export function DeliveryStep({
       onChange({ ...data, addressId: newAddress.id });
       setIsAdding(false);
     } catch (err) {
-      setAddError(err.message || "Failed to add address");
+      setAddError(err.message || t("addressList.failedToAdd"));
     } finally {
       setIsSubmitting(false);
     }
@@ -60,20 +62,20 @@ export function DeliveryStep({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Left Column: Address Selection */}
         <div className="flex flex-col gap-4">
-          <label className="text-sm font-bold text-gray-700">Select Delivery Address</label>
-          
-          {isLoading && <p className="text-sm text-gray-500">Loading addresses...</p>}
-          
+          <label className="text-sm font-bold text-gray-700">{t("checkout.selectDeliveryAddress")}</label>
+
+          {isLoading && <p className="text-sm text-gray-500">{t("delivery.loadingAddresses")}</p>}
+
           {!isLoading && addresses.length === 0 && !isAdding && (
             <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 text-sm text-orange-800">
-              You don't have any saved addresses. Please add one below.
+              {t("checkout.noAddresses")}
             </div>
           )}
 
           {!isLoading && addresses.map((addr) => {
             const selected = data.addressId === addr.id;
             return (
-              <div 
+              <div
                 key={addr.id}
                 onClick={() => onChange({ ...data, addressId: addr.id })}
                 className={`cursor-pointer border rounded-xl p-4 transition-all duration-200 ${
@@ -82,10 +84,10 @@ export function DeliveryStep({
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-bold text-primary capitalize">{addr.title || "Address"}</h4>
+                    <h4 className="font-bold text-primary capitalize">{addr.title || t("checkout.address")}</h4>
                     {addr.isDefault && (
                       <Badge className="text-[10px] uppercase tracking-wider">
-                        Default
+                        {t("common.default")}
                       </Badge>
                     )}
                   </div>
@@ -107,7 +109,7 @@ export function DeliveryStep({
               onClick={() => setIsAdding(true)}
               className="text-primary text-sm font-bold flex items-center gap-1 mt-2 hover:underline w-fit"
             >
-              + Add New Address
+              {t("checkout.addNewAddressBtn")}
             </button>
           ) : (
             <div className="mt-2 space-y-3">
@@ -123,7 +125,7 @@ export function DeliveryStep({
 
         {/* Right Column: Delivery Options */}
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-gray-700">Delivery Method</label>
+          <label className="text-sm font-bold text-gray-700">{t("checkout.deliveryMethod")}</label>
           <div className="flex flex-col gap-3">
             {DELIVERY_OPTIONS.map((opt) => {
               const selected = data.deliveryMethod === opt.id;
@@ -140,10 +142,10 @@ export function DeliveryStep({
                     {selected && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-bold text-primary">{opt.label}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{opt.desc}</p>
+                    <p className="text-sm font-bold text-primary">{t(opt.labelKey)}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{t(opt.descKey)}</p>
                   </div>
-                  <span className="text-sm font-bold text-primary">{opt.price}</span>
+                  <span className="text-sm font-bold text-primary">{t(opt.priceKey)}</span>
                 </button>
               );
             })}
@@ -154,10 +156,10 @@ export function DeliveryStep({
 
       <div className="flex flex-col gap-3 mt-4">
         <Button onClick={handleContinue} className="w-full" size="lg">
-          Continue to Payment
+          {t("checkout.continueToPayment")}
         </Button>
         <Button onClick={onBack} variant="outline" className="w-full">
-          Back to Contact
+          {t("checkout.backToContact")}
         </Button>
       </div>
     </div>

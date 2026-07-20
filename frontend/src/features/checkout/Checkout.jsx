@@ -55,9 +55,11 @@ export default function Checkout() {
     : null;
 
   const deliverySummary = delivery.addressId
-    ? `${t("checkout.selectAddress")?.split(" ")[0] || "Selected"} Address • ${
-        DELIVERY_OPTIONS.find((d) => d.id === delivery.deliveryMethod)?.label ??
-        ""
+    ? `${t("delivery.selectedAddress")} • ${
+        (() => {
+          const opt = DELIVERY_OPTIONS.find((d) => d.id === delivery.deliveryMethod);
+          return opt ? t(opt.labelKey) : "";
+        })()
       }`
     : null;
 
@@ -152,8 +154,8 @@ export default function Checkout() {
       <ConfirmDialog
         open={showCancelConfirm}
         onOpenChange={setShowCancelConfirm}
-        title={t("common.cancel") + " " + t("checkout.title").toLowerCase() + "?"}
-        description={t("cart.emptyDesc")}
+        title={t("checkout.cancelCheckoutTitle")}
+        description={t("checkout.cancelCheckoutDesc")}
         confirmLabel={t("common.yes")}
         cancelLabel={t("common.cancel")}
         onConfirm={() => navigate("/cart")}

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "../i18n/LanguageContext";
 
 // Windowed page list: 1 … around current … last
 function getPageNumbers(currentPage, totalPages) {
@@ -19,6 +20,8 @@ function getPageNumbers(currentPage, totalPages) {
 }
 
 export default function Pagination({ currentPage, totalPages, onPageChange }) {
+  const { t } = useLanguage();
+
   if (totalPages <= 1) return null;
 
   return (
@@ -26,7 +29,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        aria-label="Previous page"
+        aria-label={t("pagination.previous")}
         className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-gray-600"
       >
         <ChevronLeft className="w-4 h-4" />
@@ -56,7 +59,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        aria-label="Next page"
+        aria-label={t("pagination.next")}
         className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-primary hover:text-primary transition-colors disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-gray-600"
       >
         <ChevronRight className="w-4 h-4" />

@@ -7,6 +7,7 @@ import { useAddress } from "./AddressContext";
 import AddressCard from "./AddressCard";
 import AddressForm from "./AddressForm";
 import Spinner from "../../../ui/Spinner";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 function AddressList() {
   const {
@@ -18,6 +19,7 @@ function AddressList() {
     deleteAddress,
     setDefaultAddress,
   } = useAddress();
+  const { t } = useLanguage();
 
   const [isAdding, setIsAdding] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
@@ -34,7 +36,7 @@ function AddressList() {
       await createAddress(data);
       setIsAdding(false);
     } catch (err) {
-      setSubmitError(err.message || "Failed to add address.");
+      setSubmitError(err.message || t("addressList.failedToAdd"));
     } finally {
       setIsSubmitting(false);
     }
@@ -47,7 +49,7 @@ function AddressList() {
       await updateAddress(editingAddress.id, data);
       setEditingAddress(null);
     } catch (err) {
-      setSubmitError(err.message || "Failed to update address.");
+      setSubmitError(err.message || t("addressList.failedToUpdate"));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,7 +64,7 @@ function AddressList() {
       setDeletingAddress(null);
     } catch (err) {
       setDeletingAddress(null);
-      setActionError(err.message || "Failed to delete address.");
+      setActionError(err.message || t("addressList.failedToDelete"));
     } finally {
       setIsDeleting(false);
     }
@@ -73,7 +75,7 @@ function AddressList() {
     try {
       await setDefaultAddress(id);
     } catch (err) {
-      setActionError(err.message || "Failed to set default address.");
+      setActionError(err.message || t("addressList.failedToSetDefault"));
     }
   };
 
@@ -118,14 +120,14 @@ function AddressList() {
                 <span className="text-2xl">🗺️</span>
               </div>
               <div>
-                <p className="text-gray-500 font-medium">No addresses yet.</p>
+                <p className="text-gray-500 font-medium">{t("addressList.noAddressesYet")}</p>
                 <p className="text-sm text-gray-400">
-                  Add an address for faster checkout.
+                  {t("addressList.addForCheckout")}
                 </p>
               </div>
               <Button onClick={() => setIsAdding(true)} className="mt-2">
                 <Plus className="w-4 h-4" />
-                Add your first address
+                {t("addressList.addFirstAddress")}
               </Button>
             </div>
           ) : (
@@ -145,7 +147,7 @@ function AddressList() {
                 className="flex flex-col items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 border-2 border-dashed border-gray-300 hover:border-primary text-gray-500 hover:text-primary rounded-xl p-6 transition-all duration-200 min-h-[160px]"
               >
                 <Plus className="w-8 h-8" />
-                <span className="font-semibold">Add New Address</span>
+                <span className="font-semibold">{t("addressForm.addNewAddress")}</span>
               </button>
             </div>
           )}
@@ -155,13 +157,13 @@ function AddressList() {
       <ConfirmDialog
         open={!!deletingAddress}
         onOpenChange={(open) => !open && setDeletingAddress(null)}
-        title="Delete this address?"
+        title={t("addressList.deleteTitle")}
         description={
           deletingAddress
-            ? `"${deletingAddress.title || deletingAddress.address}" will be permanently removed.`
+            ? `"${deletingAddress.title || deletingAddress.address}" ${t("addressList.willBeRemoved")}`
             : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel={t("common.delete")}
         destructive
         loading={isDeleting}
         onConfirm={handleConfirmDelete}

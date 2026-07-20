@@ -5,6 +5,7 @@ import reviewService from "./reviewService";
 import Spinner from "../../ui/Spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Stars({ rating }) {
   return (
@@ -29,6 +30,7 @@ function ReviewForm({ productId, onCreated }) {
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const { t } = useLanguage();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -48,7 +50,7 @@ function ReviewForm({ productId, onCreated }) {
       setError(
         err?.response?.data?.message ||
           err?.message ||
-          "Failed to submit review"
+          t("reviews.failedToSubmit")
       );
     } finally {
       setIsSubmitting(false);
@@ -60,7 +62,7 @@ function ReviewForm({ productId, onCreated }) {
       onSubmit={handleSubmit}
       className="bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5 space-y-3"
     >
-      <p className="text-sm font-bold text-gray-700">Write a review</p>
+      <p className="text-sm font-bold text-gray-700">{t("reviews.writeAReview")}</p>
 
       {/* Star picker */}
       <div className="flex items-center gap-1">
@@ -71,7 +73,7 @@ function ReviewForm({ productId, onCreated }) {
             onClick={() => setRating(star)}
             onMouseEnter={() => setHovered(star)}
             onMouseLeave={() => setHovered(0)}
-            aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
+            aria-label={t("reviews.rateStars").replace("{count}", star)}
             className="p-0.5"
           >
             <Star
@@ -90,7 +92,7 @@ function ReviewForm({ productId, onCreated }) {
         onChange={(e) => setComment(e.target.value)}
         rows={3}
         maxLength={1000}
-        placeholder="Share your experience with this product (optional)..."
+        placeholder={t("reviews.ratePlaceholder")}
         className="resize-none"
       />
 
@@ -98,7 +100,7 @@ function ReviewForm({ productId, onCreated }) {
 
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting && <Spinner size="sm" />}
-        Submit Review
+        {t("reviews.submitReview")}
       </Button>
     </form>
   );
@@ -108,6 +110,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
   const [reviews, setReviews] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
 
   async function fetchReviews() {
     try {
@@ -158,7 +161,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
   return (
     <section className="border-t border-gray-100 pt-8 mb-12">
       <h2 className="text-lg sm:text-xl font-extrabold text-primary mb-5">
-        Reviews{reviews.length > 0 ? ` (${reviews.length})` : ""}
+        {t("reviews.title")}{reviews.length > 0 ? ` (${reviews.length})` : ""}
       </h2>
 
       <div className="space-y-4">
@@ -178,7 +181,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
           </div>
         ) : reviews.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4">
-            No reviews yet{isAuthenticated ? "" : " — log in to review products you've purchased"}.
+            {t("reviews.noReviewsYet")}{isAuthenticated ? "" : ` — ${t("reviews.loginToReview")}`}.
           </p>
         ) : (
           <ul className="space-y-3">
@@ -204,7 +207,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
                     {(user?.id === review.userId || user?.role === "ADMIN") && (
                       <button
                         onClick={() => handleDelete(review.id)}
-                        aria-label="Delete review"
+                        aria-label={t("reviews.deleteReview")}
                         className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />

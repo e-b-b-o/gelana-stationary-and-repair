@@ -14,8 +14,10 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Search, X } from "lucide-react";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 export default function UsersManagement() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -36,7 +38,7 @@ export default function UsersManagement() {
           setTotalPages(response.data.totalPages);
         }
       } catch {
-        setLoadError("Failed to load users");
+        setLoadError(t("adminExtra.failedToLoadUsers"));
       } finally {
         setIsLoading(false);
       }
@@ -61,7 +63,7 @@ export default function UsersManagement() {
       }
     } catch {
       setActionError(
-        `Failed to update status of ${user.firstName} ${user.lastName}`
+        `${t("adminExtra.failedToUpdateStatusOf")} ${user.firstName} ${user.lastName}`
       );
     }
   }
@@ -75,8 +77,8 @@ export default function UsersManagement() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">Customers</h1>
-        <p className="text-muted-foreground">Manage your user accounts.</p>
+        <h1 className="text-2xl font-extrabold text-primary">{t("adminExtra.customers")}</h1>
+        <p className="text-muted-foreground">{t("adminExtra.manageUsers")}</p>
       </div>
 
       {/* FILTER & SEARCH */}
@@ -85,14 +87,14 @@ export default function UsersManagement() {
           <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search customers..."
+            placeholder={t("adminExtra.searchCustomers")}
             className="pl-10"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <p className="text-xs text-muted-foreground sm:text-right">
-          Search filters the current page only.
+          {t("adminExtra.searchFiltersPage")}
         </p>
       </div>
 
@@ -102,7 +104,7 @@ export default function UsersManagement() {
           <AlertDescription className="flex-1">{actionError}</AlertDescription>
           <button
             onClick={() => setActionError(null)}
-            aria-label="Dismiss"
+            aria-label={t("adminExtra.dismiss")}
             className="shrink-0 hover:opacity-70"
           >
             <X className="w-4 h-4" />
@@ -124,13 +126,13 @@ export default function UsersManagement() {
             <Table className="whitespace-nowrap">
             <TableHeader className="bg-gray-50 border-b border-gray-200">
               <TableRow>
-                <TableHead className="px-6 py-4">Customer</TableHead>
-                <TableHead className="px-6 py-4">Email</TableHead>
-                <TableHead className="px-6 py-4">Role</TableHead>
-                <TableHead className="px-6 py-4">Total Orders</TableHead>
-                <TableHead className="px-6 py-4">Status</TableHead>
-                <TableHead className="px-6 py-4">Joined</TableHead>
-                <TableHead className="px-6 py-4 text-right">Action</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.customer")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.email")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.role")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.totalOrders")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.status")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.joined")}</TableHead>
+                <TableHead className="px-6 py-4 text-right">{t("adminExtra.action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-gray-100">
@@ -153,7 +155,7 @@ export default function UsersManagement() {
                   <TableCell className="px-6 py-4 font-semibold text-gray-600">{user.orderCount}</TableCell>
                   <TableCell className="px-6 py-4">
                     <Badge variant={user.isActive ? "success" : "destructive"}>
-                      {user.isActive ? "Active" : "Inactive"}
+                      {user.isActive ? t("adminExtra.active") : t("adminExtra.inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell className="px-6 py-4 text-gray-500">
@@ -168,7 +170,7 @@ export default function UsersManagement() {
                           : "text-green-600 border-green-200 hover:border-green-400"
                       }`}
                     >
-                      {user.isActive ? "Deactivate" : "Activate"}
+                      {user.isActive ? t("adminExtra.deactivate") : t("adminExtra.activate")}
                     </button>
                   </TableCell>
                 </TableRow>
@@ -176,7 +178,7 @@ export default function UsersManagement() {
               {filteredUsers.length === 0 && (
                 <TableRow>
                   <TableCell colSpan="7" className="px-6 py-8 text-center text-gray-500">
-                    No customers found.
+                    {t("adminExtra.noCustomersFound")}
                   </TableCell>
                 </TableRow>
               )}
@@ -193,10 +195,10 @@ export default function UsersManagement() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
               >
-                Previous
+                {t("adminExtra.previous")}
               </Button>
               <span className="text-sm text-muted-foreground">
-                Page {page} of {totalPages}
+                {t("adminExtra.page")} {page} {t("adminExtra.of")} {totalPages}
               </span>
               <Button
                 variant="minimal"
@@ -204,7 +206,7 @@ export default function UsersManagement() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
               >
-                Next
+                {t("adminExtra.next")}
               </Button>
             </div>
           )}

@@ -21,6 +21,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 const EMPTY_FORM = {
   name: "",
@@ -35,6 +36,7 @@ const EMPTY_FORM = {
 // Create/edit form for a product. Pass `product` to edit, omit to create.
 export default function ProductFormModal({ product, onClose, onSaved }) {
   const isEditing = Boolean(product);
+  const { t } = useLanguage();
 
   const [form, setForm] = useState(
     isEditing
@@ -58,7 +60,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
     api
       .get("/categories")
       .then((res) => setCategories(res.data))
-      .catch(() => setServerError("Failed to load categories"));
+      .catch(() => setServerError(t("adminExtra.failedToLoadCategories")));
   }, []);
 
   const set = (field) => (e) =>
@@ -66,11 +68,11 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
 
   function validate() {
     const e = {};
-    if (form.name.trim().length < 3) e.name = "Name must be at least 3 characters";
-    if (!form.category_id) e.category_id = "Category is required";
-    if (!form.price || Number(form.price) <= 0) e.price = "Price must be greater than 0";
+    if (form.name.trim().length < 3) e.name = t("adminExtra.nameMin3");
+    if (!form.category_id) e.category_id = t("adminExtra.categoryRequired");
+    if (!form.price || Number(form.price) <= 0) e.price = t("adminExtra.priceGt0");
     if (form.stock_quantity === "" || Number(form.stock_quantity) < 0 || !Number.isInteger(Number(form.stock_quantity)))
-      e.stock_quantity = "Stock must be 0 or a positive whole number";
+      e.stock_quantity = t("adminExtra.stockNonNegative");
     return e;
   }
 
@@ -100,7 +102,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
       }
       onSaved();
     } catch (err) {
-      setServerError(err.message || "Failed to save product");
+      setServerError(err.message || t("adminExtra.failedToSaveProduct"));
     } finally {
       setIsSaving(false);
     }
@@ -110,7 +112,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Product" : "Add Product"}</DialogTitle>
+          <DialogTitle>{isEditing ? t("adminExtra.editProduct") : t("adminExtra.addProduct")}</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           {serverError && (
@@ -119,27 +121,27 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             </Alert>
           )}
 
-          <Field label="Product Name" htmlFor="product-name" error={errors.name}>
+          <Field label={t("admin.productName")} htmlFor="product-name" error={errors.name}>
             <Input
               id="product-name"
               value={form.name}
               onChange={set("name")}
-              placeholder="e.g. Logitech MX Master 3S"
+              placeholder={t("adminExtra.productNamePh")}
             />
           </Field>
 
-          <Field label="Description" htmlFor="product-description">
+          <Field label={t("admin.productDescription")} htmlFor="product-description">
             <Textarea
               id="product-description"
               value={form.description}
               onChange={set("description")}
               rows={3}
-              placeholder="Short product description"
+              placeholder={t("adminExtra.productDescPh")}
               className="resize-none"
             />
           </Field>
 
-          <Field label="Category" htmlFor="product-category" error={errors.category_id}>
+          <Field label={t("admin.productCategory")} htmlFor="product-category" error={errors.category_id}>
             <Select
               value={form.category_id}
               onValueChange={(value) =>
@@ -150,7 +152,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
                 id="product-category"
                 className={errors.category_id ? "border-destructive" : ""}
               >
-                <SelectValue placeholder="Select a category…" />
+                <SelectValue placeholder={t("adminExtra.selectCategoryPh")} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((c) => (
@@ -163,7 +165,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Price (ETB)" htmlFor="product-price" error={errors.price}>
+            <Field label={t("adminExtra.priceEtb")} htmlFor="product-price" error={errors.price}>
               <Input
                 id="product-price"
                 type="number"
@@ -173,7 +175,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
               />
             </Field>
             <Field
-              label="Stock Quantity"
+              label={t("adminExtra.stockQuantity")}
               htmlFor="product-stock"
               error={errors.stock_quantity}
             >
@@ -187,12 +189,12 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             </Field>
           </div>
 
-          <Field label="Image URL" htmlFor="product-image">
+          <Field label={t("adminExtra.imageUrl")} htmlFor="product-image">
             <Input
               id="product-image"
               value={form.thumbnail_url}
               onChange={set("thumbnail_url")}
-              placeholder="/uploads/products/example.png"
+              placeholder={t("adminExtra.imageUrlPh")}
             />
           </Field>
 
@@ -204,21 +206,21 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
               }
             />
             <span className="text-sm text-gray-700 font-medium">
-              Active (visible in the shop)
+              {t("adminExtra.activeVisible")}
             </span>
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="minimal" onClick={onClose} disabled={isSaving}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isSaving}>
               {isSaving && <Spinner size="sm" />}
               {isSaving
-                ? "Saving..."
+                ? t("adminExtra.saving")
                 : isEditing
-                  ? "Save Changes"
-                  : "Create Product"}
+                  ? t("adminExtra.saveChanges")
+                  : t("adminExtra.createProduct")}
             </Button>
           </div>
         </form>

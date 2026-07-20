@@ -21,17 +21,19 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Plus, SquarePen, Trash2, X } from "lucide-react";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 // Small inline form used by both Add and Edit dialogs
 function CategoryForm({ initialName = "", submitLabel, onSubmit, onCancel }) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const { t } = useLanguage();
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (name.trim().length < 3) {
-      setError("Category name must be at least 3 characters");
+      setError(t("adminExtra.categoryNameMin3"));
       return;
     }
     setIsSaving(true);
@@ -39,7 +41,7 @@ function CategoryForm({ initialName = "", submitLabel, onSubmit, onCancel }) {
     try {
       await onSubmit(name.trim());
     } catch (err) {
-      setError(err.message || "Failed to save category");
+      setError(err.message || t("adminExtra.failedToSaveCategory"));
       setIsSaving(false);
     }
   }
@@ -51,23 +53,23 @@ function CategoryForm({ initialName = "", submitLabel, onSubmit, onCancel }) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Field label="Category Name" htmlFor="category-name">
+      <Field label={t("adminExtra.categoryName")} htmlFor="category-name">
         <Input
           id="category-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Accessories"
+          placeholder={t("adminExtra.categoryNamePh")}
           autoFocus
         />
       </Field>
       <div className="flex justify-end gap-3 pt-2">
         <Button variant="minimal" onClick={onCancel} disabled={isSaving}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button type="submit" disabled={isSaving}>
           {isSaving && <Spinner size="sm" />}
-          {isSaving ? "Saving..." : submitLabel}
+          {isSaving ? t("adminExtra.saving") : submitLabel}
         </Button>
       </div>
     </form>
@@ -83,6 +85,7 @@ export default function CategoriesManagement() {
   const [refreshKey, setRefreshKey] = useState(0);
   // modal: null | { mode: "add" } | { mode: "edit", category } | { mode: "delete", category }
   const [modal, setModal] = useState(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +98,7 @@ export default function CategoriesManagement() {
           setLoadError(null);
         }
       } catch {
-        if (!cancelled) setLoadError("Failed to load categories");
+        if (!cancelled) setLoadError(t("adminExtra.failedToLoadCategories"));
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -130,7 +133,7 @@ export default function CategoriesManagement() {
       refresh();
     } catch (err) {
       // e.g. "Cannot delete a category that still has products"
-      setActionError(err.message || "Failed to delete category");
+      setActionError(err.message || t("adminExtra.failedToDeleteCategory"));
       setModal(null);
     } finally {
       setIsDeleting(false);
@@ -141,12 +144,12 @@ export default function CategoriesManagement() {
     <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-primary">Categories</h1>
-          <p className="text-muted-foreground">Organize your products into categories.</p>
+          <h1 className="text-2xl font-extrabold text-primary">{t("admin.categories")}</h1>
+          <p className="text-muted-foreground">{t("adminExtra.organizeCategories")}</p>
         </div>
         <Button onClick={() => setModal({ mode: "add" })}>
           <Plus className="w-5 h-5" />
-          Add Category
+          {t("adminExtra.addCategory")}
         </Button>
       </div>
 
@@ -156,7 +159,7 @@ export default function CategoriesManagement() {
           <AlertDescription className="flex-1">{actionError}</AlertDescription>
           <button
             onClick={() => setActionError(null)}
-            aria-label="Dismiss"
+            aria-label={t("adminExtra.dismiss")}
             className="shrink-0 hover:opacity-70"
           >
             <X className="w-4 h-4" />
@@ -178,10 +181,10 @@ export default function CategoriesManagement() {
             <Table className="whitespace-nowrap">
               <TableHeader className="bg-gray-50 border-b border-gray-200">
                 <TableRow>
-                  <TableHead className="px-6 py-4">ID</TableHead>
-                <TableHead className="px-6 py-4">Category Name</TableHead>
-                <TableHead className="px-6 py-4">Item Count</TableHead>
-                <TableHead className="px-6 py-4 text-right">Actions</TableHead>
+                  <TableHead className="px-6 py-4">{t("adminExtra.id")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.categoryName")}</TableHead>
+                <TableHead className="px-6 py-4">{t("adminExtra.itemCount")}</TableHead>
+                <TableHead className="px-6 py-4 text-right">{t("admin.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-gray-100">
@@ -197,7 +200,7 @@ export default function CategoriesManagement() {
                         size="icon"
                         className="size-8 text-gray-400 hover:text-primary"
                         onClick={() => setModal({ mode: "edit", category: cat })}
-                        aria-label={`Edit ${cat.name}`}
+                        aria-label={`${t("adminExtra.editCategory")}: ${cat.name}`}
                       >
                         <SquarePen className="w-4 h-4" />
                       </Button>
@@ -206,7 +209,7 @@ export default function CategoriesManagement() {
                         size="icon"
                         className="size-8 text-gray-400 hover:text-red-600"
                         onClick={() => setModal({ mode: "delete", category: cat })}
-                        aria-label={`Delete ${cat.name}`}
+                        aria-label={`${t("adminExtra.deleteCategory")}: ${cat.name}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -217,7 +220,7 @@ export default function CategoriesManagement() {
               {categories.length === 0 && (
                 <TableRow>
                   <TableCell colSpan="4" className="px-6 py-8 text-center text-gray-500">
-                    No categories found.
+                    {t("adminExtra.noCategoriesFound")}
                   </TableCell>
                 </TableRow>
               )}
@@ -233,12 +236,12 @@ export default function CategoriesManagement() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {modal.mode === "add" ? "Add Category" : "Edit Category"}
+                {modal.mode === "add" ? t("adminExtra.addCategory") : t("adminExtra.editCategory")}
               </DialogTitle>
             </DialogHeader>
             <CategoryForm
               initialName={modal.mode === "edit" ? modal.category.name : ""}
-              submitLabel={modal.mode === "add" ? "Create Category" : "Save Changes"}
+              submitLabel={modal.mode === "add" ? t("adminExtra.createCategory") : t("adminExtra.saveChanges")}
               onSubmit={modal.mode === "add" ? handleCreate : handleUpdate}
               onCancel={() => setModal(null)}
             />
@@ -250,13 +253,13 @@ export default function CategoriesManagement() {
       <ConfirmDialog
         open={modal?.mode === "delete"}
         onOpenChange={(open) => !open && setModal(null)}
-        title="Delete Category"
+        title={t("adminExtra.deleteCategory")}
         description={
           modal?.mode === "delete"
-            ? `Are you sure you want to delete "${modal.category.name}"?`
+            ? `${t("adminExtra.deleteCategoryConfirm")} "${modal.category.name}"?`
             : ""
         }
-        confirmLabel="Delete"
+        confirmLabel={t("common.delete")}
         destructive
         loading={isDeleting}
         onConfirm={handleDelete}
@@ -264,9 +267,7 @@ export default function CategoriesManagement() {
         {modal?.mode === "delete" && modal.category.item_count > 0 && (
           <Alert variant="warning">
             <AlertDescription>
-              This category still has {modal.category.item_count} product
-              {modal.category.item_count === 1 ? "" : "s"} — deletion will be
-              blocked until they are moved or deleted.
+              {t("adminExtra.deleteCategoryWarning").replace("{count}", modal.category.item_count)}
             </AlertDescription>
           </Alert>
         )}

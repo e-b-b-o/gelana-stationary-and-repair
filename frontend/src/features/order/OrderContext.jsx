@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { orderService } from "./orderService";
 import { useAuth } from "../auth/AuthContext";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const OrderContext = createContext();
 
 export function OrderProvider({ children }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -23,7 +25,7 @@ export function OrderProvider({ children }) {
       }
     } catch (err) {
       console.error("Failed to fetch orders", err);
-      setError("Failed to fetch orders");
+      setError(t("orders.failedToLoad"));
     } finally {
       setIsLoading(false);
     }
@@ -45,9 +47,9 @@ export function OrderProvider({ children }) {
         await fetchOrders();
         return response.data;
       }
-      throw new Error("Failed to create order");
+      throw new Error(t("checkout.failedToPlace"));
     } catch (err) {
-      setError(err.message || "Something went wrong during checkout");
+      setError(err.message || t("checkout.failedToPlace"));
       throw err;
     } finally {
       setIsLoading(false);

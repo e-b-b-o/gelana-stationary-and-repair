@@ -40,7 +40,7 @@ function UserDropdown() {
       <DropdownMenuTrigger asChild>
         <button
           className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold text-base hover:opacity-90 transition outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          aria-label="Open user menu"
+          aria-label={t("adminExtra.openUserMenu")}
         >
           {initial}
         </button>

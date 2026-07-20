@@ -1,20 +1,22 @@
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function PageNotFound() {
+  const { t } = useLanguage();
+
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center animate-fade-in-up">
       <p className="text-7xl md:text-8xl font-extrabold text-primary/15">404</p>
       <h1 className="mt-4 text-2xl md:text-3xl font-extrabold text-primary">
-        Page not found
+        {t("notFound.title")}
       </h1>
       <p className="mt-2 text-muted-foreground max-w-md">
-        Sorry, the page you are looking for doesn&apos;t exist or has been
-        moved.
+        {t("notFound.description")}
       </p>
       <div className="mt-8 flex flex-col sm:flex-row gap-3">
-        <Button to="/">Back to Home</Button>
+        <Button to="/">{t("notFound.backHome")}</Button>
         <Button to="/products" variant="outline">
-          Browse Products
+          {t("notFound.browseProducts")}
         </Button>
       </div>
     </div>

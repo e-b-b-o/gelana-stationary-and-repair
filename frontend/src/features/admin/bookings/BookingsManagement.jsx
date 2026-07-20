@@ -21,6 +21,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 const STATUSES = ["pending", "reviewed", "in_progress", "completed", "cancelled"];
 
@@ -32,21 +33,22 @@ const STATUS_VARIANTS = {
   cancelled:   "destructive",
 };
 
-const STATUS_LABELS = {
-  pending:     "Pending",
-  reviewed:    "Reviewed",
-  in_progress: "In Progress",
-  completed:   "Completed",
-  cancelled:   "Cancelled",
+const STATUS_KEYS = {
+  pending:     "booking.pending",
+  reviewed:    "booking.reviewed",
+  in_progress: "booking.inProgress",
+  completed:   "booking.completed",
+  cancelled:   "booking.cancelledStatus",
 };
 
 function StatusBadge({ status }) {
+  const { t } = useLanguage();
   return (
     <Badge
       variant={STATUS_VARIANTS[status] || "secondary"}
       className="uppercase tracking-wide"
     >
-      {STATUS_LABELS[status] || status}
+      {STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status}
     </Badge>
   );
 }
@@ -56,6 +58,7 @@ function BookingEditDialog({ booking, onSave, onClose }) {
   const [editNotes, setEditNotes] = useState(booking.adminNotes || "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { t } = useLanguage();
 
   async function handleSave() {
     setIsSaving(true);
@@ -64,7 +67,7 @@ function BookingEditDialog({ booking, onSave, onClose }) {
       await onSave(booking.id, { status: editStatus, adminNotes: editNotes });
       onClose();
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to save booking changes");
+      setError(err?.response?.data?.message || t("adminExtra.failedToSaveBooking"));
     } finally {
       setIsSaving(false);
     }
@@ -75,10 +78,10 @@ function BookingEditDialog({ booking, onSave, onClose }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Edit Booking BKG-{String(booking.id).padStart(4, "0")}
+            {t("adminExtra.editBookingTitle")} BKG-{String(booking.id).padStart(4, "0")}
           </DialogTitle>
           <DialogDescription>
-            Update the status and leave a note for the customer.
+            {t("adminExtra.updateStatusNote")}
           </DialogDescription>
         </DialogHeader>
 
@@ -88,7 +91,7 @@ function BookingEditDialog({ booking, onSave, onClose }) {
           </Alert>
         )}
 
-        <Field label="Status" htmlFor={`booking-status-${booking.id}`}>
+        <Field label={t("adminExtra.status")} htmlFor={`booking-status-${booking.id}`}>
           <Select value={editStatus} onValueChange={setEditStatus}>
             <SelectTrigger id={`booking-status-${booking.id}`}>
               <SelectValue />
@@ -96,31 +99,31 @@ function BookingEditDialog({ booking, onSave, onClose }) {
             <SelectContent>
               {STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
-                  {STATUS_LABELS[s]}
+                  {t(STATUS_KEYS[s])}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </Field>
 
-        <Field label="Admin Notes" htmlFor={`booking-notes-${booking.id}`}>
+        <Field label={t("adminExtra.adminNotes")} htmlFor={`booking-notes-${booking.id}`}>
           <Textarea
             id={`booking-notes-${booking.id}`}
             value={editNotes}
             onChange={(e) => setEditNotes(e.target.value)}
             rows={3}
-            placeholder="Write a note for the customer..."
+            placeholder={t("adminExtra.adminNotesPh")}
             className="resize-none"
           />
         </Field>
 
         <DialogFooter>
           <Button variant="minimal" onClick={onClose} disabled={isSaving}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving && <Spinner size="sm" />}
-            Save Changes
+            {t("adminExtra.saveChanges")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -129,6 +132,7 @@ function BookingEditDialog({ booking, onSave, onClose }) {
 }
 
 function BookingRow({ booking, onEdit }) {
+  const { t } = useLanguage();
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4">
       {/* Header */}
@@ -143,21 +147,21 @@ function BookingRow({ booking, onEdit }) {
           </span>
         </div>
         <Button variant="minimal" size="sm" onClick={() => onEdit(booking)}>
-          Edit
+          {t("common.edit")}
         </Button>
       </div>
 
       {/* Customer & Device Info */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Customer</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("adminExtra.customer")}</p>
           <p className="font-medium text-primary mt-0.5">
             {booking.firstName} {booking.lastName}
           </p>
           <p className="text-xs text-muted-foreground">{booking.email}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Device</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.device")}</p>
           <p className="font-medium text-primary mt-0.5">
             {booking.deviceBrand}
             {booking.deviceModel ? ` — ${booking.deviceModel}` : ""}
@@ -165,11 +169,11 @@ function BookingRow({ booking, onEdit }) {
           <p className="text-xs text-muted-foreground">{booking.deviceType}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Service</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.service")}</p>
           <p className="font-medium text-primary mt-0.5">{booking.serviceType}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preferred Date</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.preferredDate")}</p>
           <p className="font-medium text-primary mt-0.5">
             {new Date(booking.preferredDate).toLocaleDateString()}
           </p>
@@ -178,14 +182,14 @@ function BookingRow({ booking, onEdit }) {
 
       {/* Problem Description */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Issue</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{t("adminExtra.issue")}</p>
         <p className="text-sm text-gray-700 leading-relaxed">{booking.problemDescription}</p>
       </div>
 
       {/* Admin Notes */}
       {booking.adminNotes && (
         <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
-          <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">Admin Notes</p>
+          <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">{t("adminExtra.adminNotes")}</p>
           <p className="text-sm text-blue-800">{booking.adminNotes}</p>
         </div>
       )}
@@ -199,6 +203,7 @@ export default function BookingsManagement() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loadError, setLoadError] = useState(null);
   const [editingBooking, setEditingBooking] = useState(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     async function fetchBookings() {
@@ -212,13 +217,14 @@ export default function BookingsManagement() {
           setBookings(response.data);
         }
       } catch {
-        setLoadError("Failed to load bookings");
+        setLoadError(t("adminExtra.failedToLoadBookings"));
       } finally {
         setIsLoading(false);
       }
     }
 
     fetchBookings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
 
   async function handleSave(id, updateData) {
@@ -234,8 +240,8 @@ export default function BookingsManagement() {
     <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-primary">Bookings</h1>
-          <p className="text-muted-foreground">Manage all repair service requests.</p>
+          <h1 className="text-2xl font-extrabold text-primary">{t("admin.bookings")}</h1>
+          <p className="text-muted-foreground">{t("adminExtra.manageBookings")}</p>
         </div>
 
         {/* Status filter */}
@@ -244,10 +250,10 @@ export default function BookingsManagement() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="all">{t("admin.allStatuses")}</SelectItem>
             {STATUSES.map((s) => (
               <SelectItem key={s} value={s}>
-                {STATUS_LABELS[s]}
+                {t(STATUS_KEYS[s])}
               </SelectItem>
             ))}
           </SelectContent>
@@ -264,7 +270,7 @@ export default function BookingsManagement() {
         </Alert>
       ) : bookings.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-16 text-center text-muted-foreground">
-          No bookings found{statusFilter !== "all" ? ` with status "${STATUS_LABELS[statusFilter]}"` : ""}.
+          {t("adminExtra.noBookingsFound")}{statusFilter !== "all" ? ` ${t("adminExtra.withStatus")} "${t(STATUS_KEYS[statusFilter])}"` : ""}.
         </div>
       ) : (
         <div className="space-y-4">

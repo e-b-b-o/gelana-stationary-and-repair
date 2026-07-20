@@ -5,37 +5,40 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Info } from "lucide-react";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 export default function AdminSettings() {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-6 animate-fade-in-up max-w-3xl">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">Settings</h1>
-        <p className="text-muted-foreground">Manage your store preferences.</p>
+        <h1 className="text-2xl font-extrabold text-primary">{t("admin.settings")}</h1>
+        <p className="text-muted-foreground">{t("adminExtra.manageStore")}</p>
       </div>
 
       <Alert variant="info">
         <Info />
         <AlertDescription>
-          Preview — these settings are not persisted yet.
+          {t("adminExtra.settingsPreview")}
         </AlertDescription>
       </Alert>
 
       {/* STORE INFO */}
       <Card>
         <CardHeader className="border-b border-gray-100">
-          <CardTitle className="text-lg">Store Information</CardTitle>
+          <CardTitle className="text-lg">{t("adminExtra.storeInfo")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Store Name" htmlFor="settings-store-name">
+            <Field label={t("adminExtra.storeName")} htmlFor="settings-store-name">
               <Input
                 id="settings-store-name"
                 type="text"
                 defaultValue="Gelana Stationary"
               />
             </Field>
-            <Field label="Contact Email" htmlFor="settings-contact-email">
+            <Field label={t("adminExtra.contactEmail")} htmlFor="settings-contact-email">
               <Input
                 id="settings-contact-email"
                 type="email"
@@ -49,26 +52,26 @@ export default function AdminSettings() {
       {/* NOTIFICATIONS */}
       <Card>
         <CardHeader className="border-b border-gray-100">
-          <CardTitle className="text-lg">Notifications</CardTitle>
+          <CardTitle className="text-lg">{t("adminExtra.notifications")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-3">
           <label className="flex items-center gap-3">
             <Checkbox defaultChecked />
             <span className="text-sm text-gray-700 font-medium">
-              Email me when a new order is placed
+              {t("adminExtra.emailNewOrder")}
             </span>
           </label>
           <label className="flex items-center gap-3">
             <Checkbox defaultChecked />
             <span className="text-sm text-gray-700 font-medium">
-              Email me when a product is out of stock
+              {t("adminExtra.emailOutOfStock")}
             </span>
           </label>
         </CardContent>
       </Card>
 
       <div className="flex justify-end">
-        <Button disabled>Save Changes</Button>
+        <Button disabled>{t("adminExtra.saveChanges")}</Button>
       </div>
     </div>
   );

@@ -1,20 +1,24 @@
+import { useLanguage } from "../../i18n/LanguageContext";
+
 /* ══════════════════════════════════════════
    SHARED UI
 ══════════════════════════════════════════ */
 
-const STEPS = ["Contact", "Delivery", "Payment"];
+const STEP_KEYS = ["checkout.contactStep", "checkout.deliveryStep", "checkout.paymentStep"];
 
 export function Stepper({ current }) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex items-center mb-12 w-full max-w-md mx-auto">
-      {STEPS.map((label, i) => {
+      {STEP_KEYS.map((key, i) => {
         const n = i + 1;
         const active = n === current;
         const done = n < current;
         return (
           <div
-            key={label}
-            className={`flex items-center ${i < STEPS.length - 1 ? "flex-1" : ""}`}
+            key={key}
+            className={`flex items-center ${i < STEP_KEYS.length - 1 ? "flex-1" : ""}`}
           >
             <div className="flex flex-col items-center gap-2 relative z-10">
               <div
@@ -33,10 +37,10 @@ export function Stepper({ current }) {
                   done || active ? "text-primary" : "text-gray-400"
                 }`}
               >
-                {label}
+                {t(key)}
               </span>
             </div>
-            {i < STEPS.length - 1 && (
+            {i < STEP_KEYS.length - 1 && (
               <div
                 className={`flex-1 h-0.5 mx-2 transition-colors duration-300 ${
                   done ? "bg-primary" : "bg-gray-200"

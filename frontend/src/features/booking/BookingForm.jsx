@@ -120,7 +120,7 @@ function BookingForm() {
                   <SelectTrigger
                     className={`h-12 ${errors.deviceType ? "border-destructive" : ""}`}
                   >
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder={t("booking.deviceTypePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     {DEVICE_TYPES.map((t) => (
@@ -139,7 +139,7 @@ function BookingForm() {
                   <SelectTrigger
                     className={`h-12 ${errors.deviceBrand ? "border-destructive" : ""}`}
                   >
-                    <SelectValue placeholder="Select brand" />
+                    <SelectValue placeholder={t("booking.deviceBrandPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     {LAPTOP_BRANDS.map((b) => (
@@ -160,7 +160,7 @@ function BookingForm() {
                     name="deviceModel"
                     value={form.deviceModel}
                     onChange={handleChange}
-                    placeholder="e.g. Dell Inspiron 15"
+                    placeholder={t("booking.deviceModelPlaceholder")}
                     className="h-12"
                   />
                 </Field>
@@ -183,7 +183,7 @@ function BookingForm() {
                   <SelectTrigger
                     className={`h-12 ${errors.serviceType ? "border-destructive" : ""}`}
                   >
-                    <SelectValue placeholder="Select service" />
+                    <SelectValue placeholder={t("booking.serviceTypePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     {SERVICE_TYPES.map((s) => (

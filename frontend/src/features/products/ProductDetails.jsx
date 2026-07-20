@@ -262,10 +262,10 @@ export default function ProductDetails() {
         <section className="border-t border-gray-100 pt-8">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg sm:text-xl font-extrabold text-primary">
-              Related Products
+              {t("products.relatedProducts")}
             </h2>
             <Button to="/products" variant="outline" size="sm">
-              View All
+              {t("products.viewAll")}
             </Button>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import bookingService from "./bookingService";
 import { useAuth } from "../auth/AuthContext";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const BookingContext = createContext();
 
 export function BookingProvider({ children }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -22,7 +24,7 @@ export function BookingProvider({ children }) {
         setBookings(response.data);
       }
     } catch (err) {
-      setError("Failed to load bookings");
+      setError(t("booking.failedToLoad"));
     } finally {
       setIsLoading(false);
     }
