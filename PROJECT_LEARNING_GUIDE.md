@@ -1,203 +1,154 @@
-# Gelana - Project Learning Guide
+# Gelana Stationery & Repair — Technical Documentation
 
-This guide is designed to help you thoroughly understand the architecture, data flow, and implementation details of the Gelana e-commerce application. By following this learning path, you will transition from recognizing the code to deeply understanding how everything works together in a production-style application.
-
-## Phase 1: Understand the Big Picture
-
-Before diving into specific files, it's crucial to understand the high-level architecture of Gelana.
-
-- **Architecture:** The application follows a classic client-server model. A React frontend (Vite) communicates via HTTP REST APIs to a Node.js/Express backend. Data is persisted in a PostgreSQL database.
-- **Request Flow:** 
-  1. A user interacts with the UI in the browser.
-  2. The frontend makes an API call using `axios` (configured in `frontend/src/lib/axios.js`).
-  3. The Express backend receives the request. The request goes through security middleware (`helmet`, `cors`), then route-specific middleware (authentication, validation).
-  4. The request reaches the Controller, which delegates business logic to the Service layer.
-  5. The Service layer queries PostgreSQL via `pg`.
-  6. The response bubbles back up the chain and is displayed to the user.
+This guide serves as the complete technical documentation for the Gelana Stationery & Repair platform. It is designed to help developers onboard quickly, understand the architectural decisions, and maintain or extend the application.
 
 ---
 
-## Phase 2: Backend Learning Path
+## 1. Project Overview
 
-The backend follows a layered architecture pattern. Study the files in this specific order:
+**Gelana** is a modern, full-stack e-commerce and service booking platform. It caters to a dual business model: selling physical products (stationery, tech accessories, laptops) and offering in-store repair services. 
 
-1. **Entry Point (`backend/server.js` & `backend/src/app.js`)**
-   - **Start here:** Look at how the Express app is created, how global middleware (CORS, Helmet, Rate Limiter) are applied, and how routes are mounted.
-   - **Why it matters:** This is the skeleton of the backend. It shows you the security boundaries and request lifecycle.
+### Main Features
+- **Product Catalog & Cart:** Full e-commerce functionality with categories, search, shopping cart, and wishlist.
+- **Secure Checkout:** A streamlined, distraction-free checkout flow for high conversion rates.
+- **Service Booking:** An appointment system for booking device repairs.
+- **Admin Dashboard:** A comprehensive backend interface for managing products, inventory, orders, users, and bookings.
+- **User Authentication:** Secure JWT-based authentication with protected routes for users and role-based access for admins.
+- **Product Reviews:** Users can leave ratings and reviews for purchased items.
 
-2. **Database Connection (`backend/db/connection.js`)**
-   - **Start here:** See how the `pg` Pool is configured using environment variables.
-   - **Why it matters:** Every database query in the application relies on this connection pool.
-
-3. **Routes (`backend/src/routes/`)**
-   - **Start here:** Pick a specific feature, like `productRoutes.js`.
-   - **Why it matters:** Routes map HTTP endpoints (like `GET /api/products`) to specific Controller functions and apply middleware like `protect` or `restrictTo`.
-
-4. **Controllers (`backend/src/controllers/`)**
-   - **Start here:** Look at `productController.js`.
-   - **Why it matters:** Controllers handle the HTTP layer. They extract data from `req` (params, body, query), call the Service layer, and format the HTTP `res` (response). Notice how `catchAsync` wraps them to handle errors automatically.
-
-5. **Services (`backend/src/services/`)**
-   - **Start here:** Look at `productService.js`.
-   - **Why it matters:** This is where the core business logic and raw SQL queries live. Isolating SQL queries here keeps the Controllers clean and makes the logic reusable.
-
-6. **Authentication & Authorization (`backend/src/middleware/authMiddleware.js`)**
-   - **Start here:** Study how JWT tokens are extracted from cookies, verified, and how the `req.user` object is populated.
-   - **Why it matters:** This secures your application. Understand the difference between authentication (who are you?) and authorization (`restrictTo` - what are you allowed to do?).
-
-7. **Validation (`backend/src/validation/`)**
-   - **Start here:** Look at `user.schema.js` and `validationMiddleware.js`.
-   - **Why it matters:** Using Zod ensures that the backend only processes strictly validated data, preventing injection attacks and bad data states.
-
-8. **Error Handling (`backend/src/middleware/errorMiddleware.js` & `AppError.js`)**
-   - **Start here:** See how `AppError` creates operational errors and how the global error middleware formats responses.
-   - **Why it matters:** It prevents the server from crashing on bad requests and ensures consistent error messages for the frontend.
+### Core User Flow
+1. **Discovery:** User browses products or repair services.
+2. **Authentication:** User registers or logs in.
+3. **Action:** User adds items to the cart or selects a repair time slot.
+4. **Checkout:** User proceeds through a secure, focused checkout layout.
+5. **Fulfillment:** Admin views the order/booking in the dashboard and processes it.
 
 ---
 
-## Phase 3: Database Learning Path
+## 2. Architecture
 
-Understanding the data schema is just as important as the code.
+Gelana uses a **Client-Server Architecture** with a clear separation of concerns.
 
-1. **Schema (`backend/db/schema.sql`)**
-   - **What to study:** Look at the tables: `users`, `products`, `categories`, `orders`, `order_items`, `cart_items`. 
-   - **Key Concepts:** Notice the foreign key relationships (e.g., `user_id` in `orders`), constraints (`UNIQUE`, `NOT NULL`), and indexing.
+### Frontend
+- **Framework:** React 18, built with Vite for rapid development.
+- **Routing:** React Router v6 using a multi-layout architecture (e.g., standard layout vs. focused checkout layout).
+- **Styling:** Tailwind CSS combined with `shadcn/ui` for accessible, unstyled component primitives.
+- **State Management:** React Context API + `useReducer` for global state (Auth, Cart, Wishlist). No Redux is used to keep the bundle size small.
+- **API Communication:** Axios interceptors configured in `src/lib/axios.js` to automatically attach credentials (HttpOnly cookies) and handle global error responses.
 
-2. **Seed Data (`backend/db/seed.sql`)**
-   - **What to study:** See how initial testing data is populated.
+**Important Directories:**
+- `src/features/`: Domain-driven component grouping (e.g., auth, products, cart, admin).
+- `src/components/ui/`: Reusable, generic UI components (Buttons, Inputs, Modals).
+- `src/app/`: Core application setup (`App.jsx`, `router.jsx`).
+- `src/utils/`: Helper functions like currency formatting and URL resolution.
 
-3. **Query Execution (`backend/src/services/*.js`)**
-   - **What to study:** Look closely at how parameterized queries (`$1, $2`) are used in the services. Never use string interpolation for SQL queries to avoid SQL Injection.
+### Backend
+- **Framework:** Node.js with Express.js.
+- **Architecture Pattern:** Layered architecture (`Routes` → `Controllers` → `Services`).
+- **Validation:** Zod schemas are used in middleware to strictly validate incoming request payloads before they reach the controller.
+- **Error Handling:** A global error-handling middleware catches all asynchronous errors via a `catchAsync` wrapper, formatting them into consistent JSON responses.
 
----
+**Important Directories:**
+- `src/controllers/`: Handle HTTP requests and responses.
+- `src/services/`: Contain all business logic and direct database SQL queries.
+- `src/routes/`: Map HTTP methods/endpoints to controllers.
+- `src/middleware/`: Auth verification, error catching, and validation.
 
-## Phase 4: Frontend Learning Path
+### Database
+- **Engine:** PostgreSQL 16+.
+- **Connection:** Managed via `pg` (node-postgres) connection pool.
+- **Schema Management:** Raw SQL files located in the `db/` folder (`schema.sql`, `seed.sql`). 
 
-The frontend is a modern React application utilizing Context API for state and `shadcn/ui` for design.
-
-1. **Application Entry (`frontend/src/main.jsx` & `frontend/src/app/App.jsx`)**
-   - **What to study:** How the React tree is rendered, how the `RouterProvider` is set up, and where global Context providers wrap the app (`AppProviders.jsx`).
-
-2. **Routing (`frontend/src/app/router.jsx`)**
-   - **What to study:** Understand the distinction between public routes, protected user routes (`ProtectedRoute.jsx`), and admin routes (`AdminRoute.jsx`). Notice the nested layout structure.
-
-3. **State Management (`frontend/src/features/`)**
-   - **What to study:** Look at `AuthContext.jsx` and `authReducer.js`. 
-   - **Why it matters:** The app uses the `useReducer` pattern combined with Context to manage complex global state without needing Redux.
-
-4. **API Communication (`frontend/src/lib/axios.js` & `*Service.js` files)**
-   - **What to study:** Check how the `axios` instance is configured with `withCredentials: true` to send cookies automatically. Look at `productService.js` to see how endpoints are called.
-
-5. **UI Components & `shadcn/ui` (`frontend/src/components/ui/`)**
-   - **What to study:** These are the base building blocks of your UI (buttons, inputs, dialogs). They use Tailwind CSS and Radix UI under the hood for accessibility. You own this code, which means you can tweak it to your exact needs.
-
-6. **Feature Components (e.g., `frontend/src/features/products/Products.jsx`)**
-   - **What to study:** See how state, context, services, and UI components come together to create a working page. Notice the loading states and error handling in the UI.
-
----
-
-## Phase 5: Production Concepts
-
-This project implements several concepts vital for production-grade applications:
-
-- **Security:** Helmet for HTTP headers, CORS configuration, HttpOnly cookies for JWT storage (mitigating XSS), rate limiting (mitigating brute force), and parameterized SQL queries (mitigating SQLi).
-- **Scalability:** Stateless authentication using JWTs means the backend doesn't need to store session state in memory, allowing you to run multiple instances of the backend easily.
-- **Maintainability:** The modular architecture (Routes -> Controllers -> Services) makes the codebase predictable. Adding a new feature follows a strict, repeatable pattern.
-- **UI/UX Consistency:** Using a unified design system (`shadcn/ui` + Tailwind) ensures the application looks professional and consistent without writing custom CSS for every component.
+**Key Tables & Relationships:**
+- `users`: Core identity table.
+- `products`: Physical goods catalog.
+- `product_images`: 1-to-many relationship with products for gallery views.
+- `orders` & `order_items`: Transaction records linking users to purchased products.
+- `bookings`: Repair appointment records linking users to service types and times.
 
 ---
 
-## Phase 6: UX Architecture Patterns (New Skills)
+## 3. Authentication & Security
 
-These patterns were implemented during the UX Flow Redesign. Each one reflects a production-grade concept worth studying closely.
+Security is deeply integrated into the application's architecture:
 
-### 1. Multi-Layout Routing in React Router v6
-
-**What it is:** Using more than one layout wrapper in the same router tree.
-
-**How it works here (`frontend/src/app/router.jsx`):**
-```jsx
-// Standard pages — full Navbar + Footer
-{ path: "/", element: <Layout />, children: [...] }
-
-// Focused task pages — minimal branding only
-{ element: <FocusedLayout />, children: [...] }
-```
-
-**Why it matters:** This is the pattern used by every professional SaaS (Stripe, Shopify, Notion). The user's full attention belongs to the task, not your site's navigation. Separating layout concerns in the router is cleaner than hacking conditionals into a single layout.
-
-**What to learn:**
-- How React Router's `<Outlet />` enables nested layouts
-- Why pathless routes (`element: <Layout />` with no `path`) still match children
-- When to use layout routes vs. per-page wrappers
+- **Registration/Login:** Passwords are mathematically hashed using `bcrypt` before database insertion.
+- **JWT & Cookies:** Upon successful login, the server signs a JSON Web Token and attaches it to an **HttpOnly, Secure, SameSite=Strict** cookie. This prevents Cross-Site Scripting (XSS) attacks from stealing the token.
+- **Protected Routes:** The `protect` middleware extracts the token from the cookie, verifies the signature, and attaches the `req.user` object for downstream use.
+- **Role-Based Authorization:** The `restrictTo('admin')` middleware ensures only users with the admin role can access sensitive endpoints (like product creation).
+- **Data Sanitization:** Zod prevents NoSQL/SQL injection payloads from passing the validation layer, while `pg` parameterized queries (`$1, $2`) ensure absolute safety at the database level.
 
 ---
 
-### 2. Reusable Empty State Component Design
+## 4. Product & Image System
 
-**What it is:** A single, highly reusable component to handle all "no content" scenarios across the application.
+The platform supports a robust, production-ready image handling workflow:
 
-**How it works here (`frontend/src/ui/EmptyState.jsx`):**
-- Accepts `icon`, `title`, `description`, `actionText`, `actionTo` as props
-- Accepts a `compact` boolean: `true` = inline use (no full-viewport height), `false` (default) = full-screen centered
-- Every "empty" scenario in the app (cart, wishlist, orders, bookings, search results) uses this one component
-
-**Why it matters:** Without this, each empty state is copy-pasted inline with slightly different styling — a maintenance nightmare. One component means you fix or restyle all empty states in one file.
-
-**What to learn:**
-- Prop-driven component variants (the `compact` pattern is identical to how `shadcn/ui` uses `variant` and `size`)
-- How to identify repetitive UI patterns and extract them into shared components
-- The `cn()` utility from `clsx/tailwind-merge` for conditional Tailwind classes
+- **Storage:** Product images are hosted on **Cloudinary**, a dedicated asset delivery network (CDN). This reduces the load on the Node.js server.
+- **Database Tracking:** The `products.thumbnail_url` acts as the primary image reference for list views. The `product_images` table allows for multiple gallery images per product, storing the Cloudinary secure URLs.
+- **Frontend Resolution:** The `getImageUrl()` utility function in the frontend intelligently determines if an image is a local upload path or an external Cloudinary URL, ensuring zero broken links regardless of the deployment environment.
+- **Migration scripts:** The repository contains node scripts to automate batch uploading and mapping local assets to Cloudinary.
 
 ---
 
-### 3. Trust Signals in Checkout UX
+## 5. Deployment Guide
 
-**What it is:** Visual elements specifically designed to reduce checkout drop-off anxiety.
+### Frontend Deployment
+- **Platform:** Vercel, Netlify, or Render static hosting.
+- **Process:** Built via `npm run build` which outputs optimized static files to the `dist/` directory.
+- **Environment Variables:**
+  - `VITE_API_URL`: Must point to the deployed backend URL (e.g., `https://api.gelana.com`).
 
-**How it works here (`frontend/src/ui/FocusedLayout.jsx`):**
-- The top bar shows `"Secure Checkout"` — a subtle but proven trust signal
-- The back button disappears on the confirmation page to reduce the urge to second-guess the completed action
-- No Navbar means no "tempting escape routes" away from the funnel
+### Backend Deployment
+- **Platform:** Render, Heroku, or DigitalOcean App Platform.
+- **Process:** Node server executed via `npm start` (`node server.js`).
+- **Environment Variables:**
+  - `DATABASE_URL`: The production PostgreSQL connection string.
+  - `JWT_SECRET` & `JWT_EXPIRES_IN`: For token signing.
+  - `FRONTEND_URL`: For CORS configuration to allow cross-origin requests.
+  - `CLOUDINARY_*`: API keys for image uploads.
 
-**Why it matters:** This mirrors what Stripe, Apple Pay, and every major e-commerce checkout does. The psychology: remove distractions → increase completion rate.
-
-**What to learn:**
-- `useLocation()` to conditionally render UI based on the current route
-- How to design UX flows, not just individual pages
-- Reading industry resources: [Baymard Institute](https://baymard.com/) for e-commerce UX research
+### Database Deployment
+- **Platform:** Neon Serverless Postgres, Supabase, or AWS RDS.
+- **Process:** Run `schema.sql` via psql or a DB client against the production instance to initialize the tables.
 
 ---
 
-### 4. Component-Level Layout Responsibility
+## 6. Development Workflow
 
-**What it is:** The principle that a page component should NOT own its own background color, min-height, or centering — its *layout wrapper* should.
+### Prerequisites
+- Node.js (v18 or higher)
+- PostgreSQL (running locally or via Docker)
 
-**Before (bad pattern):**
-```jsx
-// Login.jsx — page owned its own full-screen styling
-<section className="min-h-screen flex items-center justify-center bg-gray-50">
-  ...
-</section>
-```
+### Installation & Local Setup
 
-**After (correct pattern):**
-```jsx
-// Login.jsx — just its content, no layout concerns
-<div className="w-full max-w-5xl bg-white shadow-xl rounded-2xl ...">
-  ...
-</div>
+1. **Clone the repository.**
+2. **Install dependencies:**
+   ```bash
+   cd frontend && npm install
+   cd ../backend && npm install
+   ```
+3. **Database Setup:**
+   Create a local PostgreSQL database named `gelana_db`.
+   ```bash
+   psql -U postgres -c "CREATE DATABASE gelana_db;"
+   psql -U postgres -d gelana_db -f backend/db/schema.sql
+   psql -U postgres -d gelana_db -f backend/db/seed.sql
+   ```
+4. **Environment Variables:**
+   Copy `.env.example` to `.env` in the `backend/` directory and update the database credentials and Cloudinary keys.
+   Copy `.env.example` to `.env` in the `frontend/` directory.
 
-// FocusedLayout handles min-h, flex centering, bg
-<main className="flex-1 flex items-center justify-center ...">
-  <Outlet /> {/* Login renders here */}
-</main>
-```
+5. **Run Development Servers:**
+   - Backend: `cd backend && npm run dev` (runs on port 5000)
+   - Frontend: `cd frontend && npm run dev` (runs on port 5173)
 
-**Why it matters:** When a component owns its own layout, changing the layout requires editing the component. When the layout wrapper owns it, you can swap the entire surrounding context without touching the page component at all.
+---
 
-**What to learn:**
-- The Single Responsibility Principle applied to React components
-- How composition (`Outlet`) enables decoupled layout and content layers
-- CSS `flex: 1` on `<main>` to fill available space between a fixed header and no footer
+## 7. Lessons Learned & Architectural Decisions
 
+- **Why Context API over Redux:** For an e-commerce site of this scale, Redux introduces unnecessary boilerplate. Combining React Context with `useReducer` provided the exact same unidirectional data flow and predictability for the Cart and Auth states without the overhead.
+- **Why Tailwind + shadcn/ui:** Relying on component libraries like Material UI often makes applications look generic and adds massive bundle sizes. `shadcn/ui` provided accessible, unstyled primitives (like Dialogs and Dropdowns) that we completely customized using Tailwind to match Gelana's brand identity.
+- **Multi-Layout Routing Strategy:** By splitting the React Router into a standard `<Layout />` and a minimal `<FocusedLayout />`, we significantly improved the UX. Checkout and Auth screens no longer feature distracting navigation bars, mirroring the conversion-optimized funnels of platforms like Shopify and Stripe.
+- **Raw SQL over ORM:** We opted for raw parameterized SQL queries using `pg` in the Service layer rather than an ORM like Prisma or Sequelize. This forced a deeper understanding of relational data and resulted in highly optimized, fine-tuned queries without the abstraction overhead.
+- **Decoupled Asset Management:** Migrating from local file uploads (`/uploads`) to Cloudinary solved a major deployment hurdle. Modern PaaS platforms (like Render or Heroku) have ephemeral file systems, meaning local uploads are deleted on every deployment. Cloudinary guarantees persistent, globally distributed asset delivery.
