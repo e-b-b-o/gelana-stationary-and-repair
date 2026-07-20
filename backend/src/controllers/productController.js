@@ -103,7 +103,8 @@ export const patchProductStatus = catchAsync(async (req, res, next) => {
 // GET /api/products/admin/low-stock — active products running out
 export const adminGetLowStock = catchAsync(async (req, res, next) => {
   const threshold = Math.max(parseInt(req.query.threshold) || 5, 0);
-  const products = await getLowStockProducts(threshold);
+  const locale = req.headers["x-locale"] || "en";
+  const products = await getLowStockProducts(threshold, locale);
 
   res.status(200).json({
     status: "success",

@@ -9,12 +9,14 @@ import catchAsync from "../utils/catchAsync.js";
 import AppError from "../utils/AppError.js";
 
 export const getCategories = catchAsync(async (req, res, next) => {
-  const categories = await getAllCategories();
+  const locale = req.headers["x-locale"] || "en";
+  const categories = await getAllCategories(locale);
   res.status(200).json(categories);
 });
 
 export const getCategory = catchAsync(async (req, res, next) => {
-  const category = await getCategoryById(req.params.id);
+  const locale = req.headers["x-locale"] || "en";
+  const category = await getCategoryById(req.params.id, locale);
   if (!category) {
     return next(new AppError("Category not found", 404));
   }

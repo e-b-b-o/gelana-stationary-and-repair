@@ -223,7 +223,17 @@ For **product names, descriptions, and categories**, translations are stored in 
 | `product_translations` | `(product_id, locale, name, description)` |
 | `category_translations` | `(category_id, locale, name)` |
 
-The `productService.js` performs a `LEFT JOIN` on these tables, using `COALESCE(pt.name, p.name)` — so if no translation row exists, the original English name is returned automatically.
+#### Fallback Strategy
+The `productService.js` and `categoriesService.js` perform a `LEFT JOIN` on these tables, using `COALESCE(pt.name, p.name)` — so if no translation row exists, the original English name is returned automatically without causing 500 errors.
+
+#### Migration Process
+During the migration to multilingual support, existing products and categories automatically received an 'en' translation row (e.g., `INSERT INTO product_translations ... ON CONFLICT DO NOTHING`). This ensures the translation tables are fully hydrated with baseline data without losing historical records.
+
+#### How New Translations Are Handled
+When an admin creates or updates a product/category via the dashboard:
+1. The base `products` or `categories` table is updated.
+2. An `ON CONFLICT DO UPDATE` query automatically syncs the 'en' baseline translation in the `product_translations` and `category_translations` tables within a database transaction.
+3. This guarantees the 'en' translation record is always in sync with the primary English product record.
 
 The active locale is forwarded via an `X-Locale` request header (set automatically by the Axios request interceptor in `src/lib/axios.js`).
 

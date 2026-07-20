@@ -33,3 +33,13 @@ CREATE TABLE IF NOT EXISTS review_translations (
 CREATE INDEX IF NOT EXISTS idx_product_translations_product ON product_translations(product_id);
 CREATE INDEX IF NOT EXISTS idx_category_translations_category ON category_translations(category_id);
 CREATE INDEX IF NOT EXISTS idx_review_translations_review ON review_translations(review_id);
+
+-- Migrate existing data to EN locale
+INSERT INTO product_translations (product_id, locale, name, description)
+SELECT id, 'en', name, description FROM products
+ON CONFLICT (product_id, locale) DO NOTHING;
+
+INSERT INTO category_translations (category_id, locale, name)
+SELECT id, 'en', name FROM categories
+ON CONFLICT (category_id, locale) DO NOTHING;
+
