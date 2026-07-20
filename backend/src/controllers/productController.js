@@ -15,6 +15,8 @@ export const getProducts = catchAsync(async (req, res, next) => {
   const page = Math.max(parseInt(req.query.page) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 12, 1), 50);
 
+  const locale = req.headers["x-locale"] || "en";
+
   const result = await getAllProducts({
     page,
     limit,
@@ -22,6 +24,7 @@ export const getProducts = catchAsync(async (req, res, next) => {
     category,
     sort,
     order,
+    locale,
   });
 
   res.status(200).json(result);
@@ -33,6 +36,8 @@ export const adminGetProducts = catchAsync(async (req, res, next) => {
   const page = Math.max(parseInt(req.query.page) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 12, 1), 50);
 
+  const locale = req.headers["x-locale"] || "en";
+
   const result = await getAllProducts({
     page,
     limit,
@@ -41,13 +46,15 @@ export const adminGetProducts = catchAsync(async (req, res, next) => {
     sort,
     order,
     includeInactive: true,
+    locale,
   });
 
   res.status(200).json(result);
 });
 
 export const getProduct = catchAsync(async (req, res, next) => {
-  const product = await getProductById(req.params.id);
+  const locale = req.headers["x-locale"] || "en";
+  const product = await getProductById(req.params.id, locale);
 
   if (!product) {
     return next(new AppError("Product not found", 404));

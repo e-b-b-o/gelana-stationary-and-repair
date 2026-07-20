@@ -152,3 +152,136 @@ The platform supports a robust, production-ready image handling workflow:
 - **Multi-Layout Routing Strategy:** By splitting the React Router into a standard `<Layout />` and a minimal `<FocusedLayout />`, we significantly improved the UX. Checkout and Auth screens no longer feature distracting navigation bars, mirroring the conversion-optimized funnels of platforms like Shopify and Stripe.
 - **Raw SQL over ORM:** We opted for raw parameterized SQL queries using `pg` in the Service layer rather than an ORM like Prisma or Sequelize. This forced a deeper understanding of relational data and resulted in highly optimized, fine-tuned queries without the abstraction overhead.
 - **Decoupled Asset Management:** Migrating from local file uploads (`/uploads`) to Cloudinary solved a major deployment hurdle. Modern PaaS platforms (like Render or Heroku) have ephemeral file systems, meaning local uploads are deleted on every deployment. Cloudinary guarantees persistent, globally distributed asset delivery.
+
+---
+
+## 8. Internationalization (i18n) Architecture
+
+Gelana supports three languages: **English (EN)**, **Amharic (አማ)**, and **Afaan Oromo (AO)**. English is the default.
+
+### Why a Custom i18n System?
+
+We deliberately avoided third-party i18n libraries (like `i18next`) to keep the bundle lightweight and dependencies minimal. The custom approach is small (~50 lines of context code) and easy to replace later if the project scales to require more languages or server-side rendering.
+
+### How It Works
+
+**1. Locale Files (`src/i18n/locales/`)**
+
+Each language is a plain JavaScript object:
+```js
+// en.js
+const en = {
+  nav: { home: "Home", products: "Products" },
+  auth: { welcomeBack: "Welcome Back" },
+  // ...all UI strings organized by feature
+};
+export default en;
+```
+The `am.js` and `om.js` files mirror the same structure with translated values.
+
+**2. Language Context (`src/i18n/LanguageContext.jsx`)**
+
+A React Context provides the `t()` function application-wide:
+```jsx
+const { t } = useLanguage();
+<h1>{t("nav.home")}</h1>   // resolves "Home" in EN, "መነሻ" in AM
+```
+
+The `t()` function uses **dot-notation resolution**: `t("auth.welcomeBack")` navigates the locale object as `locale["auth"]["welcomeBack"]`. If a key is missing, it falls back to English gracefully.
+
+**3. Persistence**
+
+The selected locale is saved to `localStorage` under the key `gelana_locale`. When the page loads, the app reads this value so the language preference is remembered across sessions.
+
+**4. Language Switcher (`src/ui/LanguageSwitcher.jsx`)**
+
+A dropdown in the Navbar (beside the Cart icon, visible on both desktop and mobile) lets users switch languages. On mobile, the brand name shortens from **GelanaTech** to **GT** to prevent overflow.
+
+### How to Add a New Language
+
+1. Create `src/i18n/locales/xx.js` (copy `en.js` as a template).
+2. Add `{ code: "xx", label: "Language Name", short: "XX" }` to the `LANGUAGES` array in `src/i18n/index.js`.
+3. Import and add the new locale to the `locales` map in `LanguageContext.jsx`.
+
+### How to Translate a New Component
+
+```jsx
+import { useLanguage } from "../../i18n/LanguageContext";
+
+function MyComponent() {
+  const { t } = useLanguage();
+  return <h1>{t("section.myKey")}</h1>;  // add key to all 3 locale files
+}
+```
+
+### Backend DB-Backed Translations
+
+For **product names, descriptions, and categories**, translations are stored in the database:
+
+| Table | Purpose |
+|---|---|
+| `product_translations` | `(product_id, locale, name, description)` |
+| `category_translations` | `(category_id, locale, name)` |
+
+The `productService.js` performs a `LEFT JOIN` on these tables, using `COALESCE(pt.name, p.name)` — so if no translation row exists, the original English name is returned automatically.
+
+The active locale is forwarded via an `X-Locale` request header (set automatically by the Axios request interceptor in `src/lib/axios.js`).
+
+---
+
+## 9. Cloudinary Image Optimization
+
+Gelana uses Cloudinary for image hosting. We apply **automatic URL-based transformations** to dramatically reduce image sizes — no re-uploading required.
+
+### The Core Helper: `getImageUrl(url, width)`
+
+Located at `src/utils/getImageUrl.js`, this is the **single place** where all image URL handling lives.
+
+```js
+getImageUrl(product.image, 400)
+// Input:  https://res.cloudinary.com/lggovb15/image/upload/v123/products/item.png
+// Output: https://res.cloudinary.com/lggovb15/image/upload/f_auto,q_auto,c_limit,w_400/v123/products/item.png
+```
+
+The helper:
+1. **Detects Cloudinary URLs** by checking for `res.cloudinary.com`.
+2. **Skips already-transformed URLs** (idempotent).
+3. **Falls back safely** for local uploads (`/uploads/...`) and external URLs.
+
+### What Each Parameter Does
+
+| Parameter | Meaning | Why It Matters |
+|---|---|---|
+| `f_auto` | **Format Auto** — serves WebP or AVIF to browsers that support it, JPEG/PNG as fallback | WebP is ~30% smaller than JPEG at the same quality |
+| `q_auto` | **Quality Auto** — Cloudinary picks the best compression level per image | Reduces size without noticeable visual loss |
+| `c_limit` | **Crop Limit** — never upscales a small image | Prevents blurry enlargements |
+| `w_{N}` | **Width** — resize to N pixels wide | Serves the exact size needed, not a 3MB original |
+
+### Width Guidelines
+
+| Context | Width Used | Rationale |
+|---|---|---|
+| Product cards | `400` | Grid card ~280–360px wide; 400px is enough for 2x Retina |
+| Product detail hero | `800` | Full-width on mobile, 50% on desktop |
+| Thumbnails (cart, wishlist, admin) | `200` | Small display; 200px is more than sufficient |
+
+### Lazy Loading
+
+All images **below the fold** include `loading="lazy"`, which tells the browser to defer downloading them until the user scrolls near them. The hero image does **not** get lazy loading, as it is immediately visible and lazy-loading it would delay the Largest Contentful Paint (LCP).
+
+### How to Use in New Components
+
+```jsx
+import { getImageUrl } from "../../utils/getImageUrl";
+
+// For a product card
+<img src={getImageUrl(product.image, 400)} alt={product.name} loading="lazy" />
+
+// For a product detail hero image (no lazy loading)
+<img src={getImageUrl(product.image, 800)} alt={product.name} />
+
+// For a small thumbnail
+<img src={getImageUrl(item.image, 200)} alt={item.name} loading="lazy" />
+```
+
+> **Never pass a raw Cloudinary URL directly into `<img src={...} />`** without going through `getImageUrl()`. This ensures every image automatically gets optimization and the helper remains the single source of truth.

@@ -7,10 +7,12 @@ import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { Check } from "lucide-react";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Cart() {
   const { cartItems, totalPrice, removeMultipleItems } = useCart();
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const [selectedIds, setSelectedIds] = useState(new Set());
 
   const allSelected =
@@ -19,7 +21,6 @@ function Cart() {
   function handleToggleSelect(id) {
     setSelectedIds((prev) => {
       const next = new Set(prev);
-
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
@@ -33,7 +34,6 @@ function Cart() {
 
   function handleRemoveSelected() {
     removeMultipleItems([...selectedIds]);
-
     setSelectedIds(new Set());
   }
 
@@ -50,11 +50,10 @@ function Cart() {
             {/* Heading */}
             <div className="space-y-2">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-                My Cart
+                {t("cart.title")}
               </h1>
-
               <p className="text-sm text-gray-500">
-                Review and manage your selected items
+                {t("common.secureCheckout")}
               </p>
             </div>
 
@@ -78,7 +77,7 @@ function Cart() {
                   </div>
 
                   <span className="text-sm font-medium text-gray-700">
-                    {selectedIds.size}/{cartItems.length} items selected
+                    {selectedIds.size}/{cartItems.length} {t("cart.items")} {t("common.all").toLowerCase()}
                   </span>
                 </div>
 
@@ -88,7 +87,7 @@ function Cart() {
                     className="hover:text-black transition-colors"
                     to="/wishlist"
                   >
-                    Wishlist
+                    {t("nav.wishlist")}
                   </NavLink>
 
                   {selectedIds.size > 0 && (
@@ -96,7 +95,7 @@ function Cart() {
                       className="hover:text-red-500 transition-colors"
                       onClick={handleRemoveSelected}
                     >
-                      Remove ({selectedIds.size})
+                      {t("cart.remove")} ({selectedIds.size})
                     </button>
                   )}
                 </div>
@@ -122,22 +121,22 @@ function Cart() {
               <div className="space-y-4 sm:space-y-5">
                 {/* Title */}
                 <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
-                  Order Summary
+                  {t("checkout.orderSummary")}
                 </h3>
 
                 {/* Summary */}
                 <div className="space-y-3 text-gray-600">
                   <div className="flex items-center justify-between">
-                    <span>Subtotal</span>
+                    <span>{t("cart.subtotal")}</span>
                     <span className="font-medium">
                       {formatCurrency(totalPrice)}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span>Delivery</span>
+                    <span>{t("checkout.shipping")}</span>
                     <span className="font-medium">
-                      {deliveryFee === 0 ? "Free" : formatCurrency(deliveryFee)}
+                      {deliveryFee === 0 ? t("checkout.free") : formatCurrency(deliveryFee)}
                     </span>
                   </div>
                 </div>
@@ -146,7 +145,7 @@ function Cart() {
                 <div className="border-t border-gray-200 pt-4">
                   <div className="flex items-center justify-between">
                     <span className="text-lg sm:text-xl font-bold text-gray-900">
-                      Total
+                      {t("cart.total")}
                     </span>
 
                     <span className="text-lg sm:text-xl font-bold text-gray-900">
@@ -154,7 +153,7 @@ function Cart() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-muted-foreground">
-                    Free delivery on orders over {formatCurrency(500)}.
+                    {t("checkout.free")} delivery on orders over {formatCurrency(500)}.
                   </p>
                 </div>
 
@@ -163,7 +162,7 @@ function Cart() {
                   className="w-full justify-center"
                   to={isAuthenticated ? "/checkout" : "/login"}
                 >
-                  Checkout
+                  {t("cart.checkout")}
                 </Button>
               </div>
             </div>

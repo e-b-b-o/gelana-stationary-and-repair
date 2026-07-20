@@ -108,7 +108,7 @@ export default function OrderDetails() {
                 className="flex items-center gap-4 py-2"
               >
                 <img
-                  src={getImageUrl(item.image_url)}
+                  src={getImageUrl(item.image_url, 200)}
                   alt={item.name}
                   className="w-16 h-16 object-cover rounded bg-gray-50"
                 />

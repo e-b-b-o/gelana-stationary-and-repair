@@ -5,6 +5,12 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+api.interceptors.request.use((config) => {
+  const locale = localStorage.getItem("gelana_locale") || "en";
+  config.headers["X-Locale"] = locale;
+  return config;
+});
+
 // Global response handling:
 // 1. Normalize errors so `err.message` always carries the server's message
 //    (components read either `err.message` or `err.response.data.message`).

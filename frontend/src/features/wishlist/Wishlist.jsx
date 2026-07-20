@@ -5,8 +5,10 @@ import { useCart } from "../cart/CartContext";
 import WishlistItem from "./WishlistItem";
 import { SkeletonListItem } from "../../ui/Skeleton";
 import { Check } from "lucide-react";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Wishlist() {
+  const { t } = useLanguage();
   const { wishlistItems, removeMultipleItems, isLoading } = useWishlist();
   const { addItem } = useCart();
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -47,10 +49,10 @@ function Wishlist() {
         {/* Heading */}
         <div className="space-y-1">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
-            My Wishlist
+            {t("wishlist.title")}
           </h1>
           <p className="text-sm text-gray-500">
-            Save products for later and revisit them anytime.
+            {t("wishlist.emptyDesc")}
           </p>
         </div>
 
@@ -74,8 +76,8 @@ function Wishlist() {
               </div>
               <span className="text-sm font-medium text-gray-700">
                 {isLoading
-                  ? "Loading..."
-                  : `${selectedIds.size}/${wishlistItems.length} items selected`}
+                  ? t("common.loading")
+                  : `${selectedIds.size}/${wishlistItems.length} ${t("cart.items")}`}
               </span>
             </div>
 
@@ -87,13 +89,13 @@ function Wishlist() {
                     className="hover:text-primary transition-colors font-medium"
                     onClick={handleMoveToCart}
                   >
-                    Move to Cart ({selectedIds.size})
+                    {t("wishlist.addToCart")} ({selectedIds.size})
                   </button>
                   <button
                     className="hover:text-red-500 transition-colors font-medium"
                     onClick={handleRemoveSelected}
                   >
-                    Remove ({selectedIds.size})
+                    {t("wishlist.remove")} ({selectedIds.size})
                   </button>
                 </>
               )}

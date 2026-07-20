@@ -7,6 +7,7 @@ import { SkeletonProductCard } from "../../ui/Skeleton";
 import { getProducts } from "./productService";
 import EmptyState from "../../ui/EmptyState";
 import { Search } from "lucide-react";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -15,6 +16,7 @@ function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { t } = useLanguage();
 
   const q = searchParams.get("q") || "";
   const category = searchParams.get("category") || "all";
@@ -41,7 +43,7 @@ function Products() {
           setTotal(data.total);
         }
       } catch (err) {
-        if (!cancelled) setError("Failed to load products");
+        if (!cancelled) setError(t("products.failedToLoad"));
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -67,10 +69,10 @@ function Products() {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 md:space-y-8 animate-fade-in-up">
       <div className="text-center space-y-1">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
-          Products
+          {t("products.title")}
         </h1>
         <p className="text-sm sm:text-base text-muted-foreground">
-          Find the best stationery and laptop parts
+          {t("products.subtitle")}
         </p>
       </div>
       <ProductFilters />
@@ -83,19 +85,20 @@ function Products() {
       ) : error ? (
         <div className="text-center py-16 space-y-2">
           <p className="text-red-600 text-lg font-medium">{error}</p>
-          <p className="text-gray-400 text-sm">Please try again later.</p>
+          <p className="text-gray-400 text-sm">{t("common.tryLater")}</p>
         </div>
       ) : products.length === 0 ? (
         <EmptyState
           icon={Search}
-          title="No products found"
-          description="We couldn't find any products matching your search or filters. Try adjusting your criteria or clear the filters to see more results."
+          title={t("products.noProducts")}
+          description={t("products.noProductsDesc")}
           compact
         />
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            Showing {products.length} of {total} product{total !== 1 ? "s" : ""}
+            {t("products.showing")} {products.length} {t("products.of")} {total}{" "}
+            {total !== 1 ? t("products.products") : t("products.product")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {products.map((product) => (

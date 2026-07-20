@@ -2,9 +2,11 @@ import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 import { useAuth } from "../features/auth/AuthContext";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function MobileMenu({ setIsOpen, isOpen }) {
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   return (
     <>
       {/* Mobile backdrop overlay */}
@@ -42,21 +44,21 @@ function MobileMenu({ setIsOpen, isOpen }) {
             onClick={() => setIsOpen(false)}
             className="text-lg font-bold text-gray-800 hover:text-primary transition-colors"
           >
-            Home
+            {t("nav.home")}
           </NavLink>
           <NavLink
             to="/products"
             onClick={() => setIsOpen(false)}
             className="text-lg font-bold text-gray-800 hover:text-primary transition-colors"
           >
-            Products
+            {t("nav.products")}
           </NavLink>
           <NavLink
             to="/booking"
             onClick={() => setIsOpen(false)}
             className="text-lg font-bold text-gray-800 hover:text-primary transition-colors"
           >
-            Booking
+            {t("nav.booking")}
           </NavLink>
         </div>
 
@@ -68,14 +70,14 @@ function MobileMenu({ setIsOpen, isOpen }) {
               className="w-full justify-center"
               onClick={() => setIsOpen(false)}
             >
-              Log in
+              {t("nav.login")}
             </Button>
             <Button
               to="/signup"
               className="w-full justify-center"
               onClick={() => setIsOpen(false)}
             >
-              Sign up
+              {t("nav.signup")}
             </Button>
           </div>
         )}

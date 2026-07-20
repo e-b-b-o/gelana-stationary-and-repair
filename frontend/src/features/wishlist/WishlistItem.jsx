@@ -7,8 +7,10 @@ import { useCart } from "../cart/CartContext";
 import { useState } from "react";
 
 import { getImageUrl } from "../../utils/getImageUrl";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function WishlistItem({ product, isSelected = false, onToggleSelect }) {
+  const { t } = useLanguage();
   const { toggleWishlist } = useWishlist();
   const { addItem } = useCart();
   const [isAdded, setIsAdded] = useState(false);
@@ -44,8 +46,9 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
       {/* Product Image */}
       <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-md border border-gray-100 bg-gray-50">
         <img
-          src={getImageUrl(product.image)}
+          src={getImageUrl(product.image, 200)}
           alt={product.name}
+          loading="lazy"
           className="h-full w-full object-cover"
         />
       </div>
@@ -67,7 +70,7 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
                   <span
                     className={inStock ? "text-green-700" : "text-red-600"}
                   >
-                    {inStock ? "In Stock" : "Out of Stock"}
+                    {inStock ? t("products.inStock") : t("products.outOfStock")}
                   </span>
                 </>
               )}
@@ -98,12 +101,12 @@ function WishlistItem({ product, isSelected = false, onToggleSelect }) {
               onClick={handleAdd}
               disabled={isAdded || !inStock}
             >
-              Add to cart
+              {t("products.addToCart")}
             </Button>
             {isAdded && (
               <div className="flex items-center gap-1 bg-green-500 px-2 py-1 rounded-md">
                 <BadgeCheck className="w-3.5 h-3.5 text-white" />
-                <span className="text-xs text-white font-medium">added</span>
+                <span className="text-xs text-white font-medium">{t("common.success")?.toLowerCase() || "added"}</span>
               </div>
             )}
           </div>

@@ -16,10 +16,11 @@ export async function getAllProducts({
   sort,
   order,
   includeInactive = false,
+  locale = 'en',
 } = {}) {
   const offset = (page - 1) * limit;
   const conditions = [];
-  const params = [];
+  const params = [locale]; // $1 is locale
 
   // Public storefront only sees active products; admin sees everything
   if (!includeInactive) {
@@ -49,17 +50,19 @@ export async function getAllProducts({
   const dataQuery = `
     SELECT
         p.id,
-        p.name,
-        p.description,
+        COALESCE(pt.name, p.name) AS name,
+        COALESCE(pt.description, p.description) AS description,
         p.price,
         p.stock_quantity AS stock,
         p.thumbnail_url AS image,
         p.is_active,
         p.rating,
         p.category_id,
-        c.name AS category
+        COALESCE(ct.name, c.name) AS category
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
+    LEFT JOIN product_translations pt ON p.id = pt.product_id AND pt.locale = $1
+    LEFT JOIN category_translations ct ON c.id = ct.category_id AND ct.locale = $1
     ${where}
     ORDER BY ${sortColumn} ${sortOrder}, p.id
     LIMIT $${params.length - 1} OFFSET $${params.length}
@@ -69,6 +72,8 @@ export async function getAllProducts({
     SELECT COUNT(*)
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
+    LEFT JOIN product_translations pt ON p.id = pt.product_id AND pt.locale = $1
+    LEFT JOIN category_translations ct ON c.id = ct.category_id AND ct.locale = $1
     ${where}
   `;
 
@@ -87,25 +92,27 @@ export async function getAllProducts({
   };
 }
 
-export async function getProductById(id) {
+export async function getProductById(id, locale = 'en') {
   const result = await pool.query(
     `
     SELECT 
         p.id, 
-        p.name, 
-        p.description, 
+        COALESCE(pt.name, p.name) AS name, 
+        COALESCE(pt.description, p.description) AS description, 
         p.price, 
         p.stock_quantity AS stock, 
         p.thumbnail_url AS image, 
         p.is_active, 
         p.rating,
         p.category_id,
-        c.name AS category
+        COALESCE(ct.name, c.name) AS category
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id 
+    LEFT JOIN product_translations pt ON p.id = pt.product_id AND pt.locale = $2
+    LEFT JOIN category_translations ct ON c.id = ct.category_id AND ct.locale = $2
     WHERE p.id = $1
     `,
-    [id]
+    [id, locale]
   );
 
   return result.rows[0];

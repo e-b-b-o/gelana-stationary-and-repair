@@ -1,42 +1,42 @@
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Categories() {
+  const { t } = useLanguage();
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-6 md:space-y-8 text-center animate-fade-in-up">
       <div>
-        <h2 className="font-bold text-2xl md:text-3xl">Explore Our Services</h2>
+        <h2 className="font-bold text-2xl md:text-3xl">{t("categories.title")}</h2>
         <p className="text-md text-muted-foreground">
-          Explore our range of products and services tailored to your needs.
+          {t("categories.subtitle")}
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="group bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-300 space-y-3 hover:-translate-y-1 h-full flex flex-col justify-between rounded-xl border border-gray-100">
-          <h3 className="text-lg md:text-xl font-semibold">Stationery</h3>
+          <h3 className="text-lg md:text-xl font-semibold">{t("categories.stationery")}</h3>
           <p className="text-sm md:text-base text-muted-foreground">
-            A place where you can find all the necessary stationery items and
-            make them yours
+            {t("categories.stationeryDesc")}
           </p>
           <Button variant="outline" size="sm" to="/products">
-            Shop Now
+            {t("categories.shopNow")}
           </Button>
         </div>
         <div className="group bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-300 space-y-3 hover:-translate-y-1 h-full flex flex-col justify-between rounded-xl border border-gray-100">
-          <h3 className="text-lg md:text-xl font-semibold">Laptop Parts</h3>
+          <h3 className="text-lg md:text-xl font-semibold">{t("categories.laptopParts")}</h3>
           <p className="text-sm md:text-base text-muted-foreground">
-            Small to large laptop parts that exactly match your laptop brand
+            {t("categories.laptopPartsDesc")}
           </p>
           <Button variant="outline" size="sm" to="/products">
-            Shop Now
+            {t("categories.shopNow")}
           </Button>
         </div>
         <div className="group bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-300 space-y-3 hover:-translate-y-1 h-full flex flex-col justify-between rounded-xl border border-gray-100">
-          <h3 className="text-lg md:text-xl font-semibold">Repair</h3>
+          <h3 className="text-lg md:text-xl font-semibold">{t("categories.repair")}</h3>
           <p className="text-sm md:text-base text-muted-foreground">
-            Let our engineers take a look at your laptop, find the exact issues,
-            and repair them for you
+            {t("categories.repairDesc")}
           </p>
           <Button variant="outline" size="sm" to="/booking">
-            Book Repair
+            {t("categories.bookRepair")}
           </Button>
         </div>
       </div>

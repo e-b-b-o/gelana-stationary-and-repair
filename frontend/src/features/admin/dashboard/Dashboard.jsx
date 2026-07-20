@@ -23,8 +23,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { useLanguage } from "../../../i18n/LanguageContext";
 
 export default function Dashboard() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState(null);
   const [revenueData, setRevenueData] = useState([]);
   const [lowStock, setLowStock] = useState([]);
@@ -45,7 +47,7 @@ export default function Dashboard() {
         if (revenueRes.status === "success") setRevenueData(revenueRes.data);
         if (lowStockRes.status === "success") setLowStock(lowStockRes.data);
       } catch {
-        setError("Failed to load dashboard data");
+        setError(t("admin.failedToLoad"));
       } finally {
         setIsLoading(false);
       }
@@ -66,7 +68,7 @@ export default function Dashboard() {
     return (
       <Alert variant="destructive">
         <AlertDescription>
-          {error || "Failed to load dashboard data"}
+          {error || t("admin.failedToLoad")}
         </AlertDescription>
       </Alert>
     );
@@ -74,28 +76,28 @@ export default function Dashboard() {
 
   const statCards = [
     {
-      title: "Total Revenue",
+      title: t("admin.totalRevenue"),
       value: formatCurrency(stats.totalRevenue),
       icon: CircleDollarSign,
       color: "text-green-600",
       bg: "bg-green-100",
     },
     {
-      title: "Total Orders",
+      title: t("admin.totalOrders"),
       value: stats.totalOrders,
       icon: ShoppingBag,
       color: "text-blue-600",
       bg: "bg-blue-100",
     },
     {
-      title: "Total Customers",
+      title: t("admin.totalUsers"),
       value: stats.totalCustomers,
       icon: Users,
       color: "text-purple-600",
       bg: "bg-purple-100",
     },
     {
-      title: "Active Products",
+      title: t("admin.totalProducts"),
       value: stats.activeProducts,
       icon: Box,
       color: "text-orange-600",
@@ -106,9 +108,9 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">Dashboard</h1>
+        <h1 className="text-2xl font-extrabold text-primary">{t("admin.dashboard")}</h1>
         <p className="text-muted-foreground">
-          Overview of your store's performance.
+          {t("admin.adminPanel")}
         </p>
       </div>
 
@@ -140,16 +142,16 @@ export default function Dashboard() {
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center gap-2 border-b border-gray-100">
             <TriangleAlert className="w-5 h-5 text-yellow-500" />
-            <CardTitle className="text-lg">Low Stock Alerts</CardTitle>
+            <CardTitle className="text-lg">{t("products.outOfStock").replace("Out of", "Low")} Alerts</CardTitle>
             <Badge variant="warning" className="ml-auto">
-              {lowStock.length} product{lowStock.length > 1 ? "s" : ""}
+              {lowStock.length} {lowStock.length > 1 ? t("products.products") : t("products.product")}
             </Badge>
           </CardHeader>
           <ul className="divide-y divide-gray-100">
             {lowStock.map((product) => (
               <li key={product.id} className="flex items-center gap-3 px-6 py-3">
                 <img
-                  src={getImageUrl(product.image)}
+                  src={getImageUrl(product.image, 200)}
                   alt={product.name}
                   className="w-9 h-9 rounded-md object-cover border border-gray-200"
                 />
@@ -166,8 +168,8 @@ export default function Dashboard() {
                   className="ml-auto"
                 >
                   {product.stock === 0
-                    ? "Out of stock"
-                    : `${product.stock} left`}
+                    ? t("products.outOfStock")
+                    : `${product.stock} ${t("common.available")}`}
                 </Badge>
               </li>
             ))}

@@ -16,9 +16,11 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "./AuthContext";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function UserDropdown() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const fullName =
@@ -28,7 +30,10 @@ function UserDropdown() {
   const initial = (user?.first_name || user?.email || "U")
     .charAt(0)
     .toUpperCase();
-  const roleLabel = user?.role === "ADMIN" ? "Administrator" : "Customer";
+  const roleLabel =
+    user?.role === "ADMIN"
+      ? t("auth.adminDashboard")?.replace(" Dashboard", "") || "Administrator"
+      : "Customer";
 
   return (
     <DropdownMenu>
@@ -59,24 +64,24 @@ function UserDropdown() {
 
         <DropdownMenuItem onSelect={() => navigate("/profile")}>
           <CircleUserRound />
-          Profile
+          {t("auth.myProfile")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate("/wishlist")}>
           <Heart />
-          Wishlist
+          {t("nav.wishlist")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate("/orders")}>
           <ClipboardList />
-          Orders
+          {t("auth.myOrders")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate("/my-bookings")}>
           <Wrench />
-          My Bookings
+          {t("auth.myBookings")}
         </DropdownMenuItem>
         {user?.role === "ADMIN" && (
           <DropdownMenuItem onSelect={() => navigate("/admin")}>
             <LayoutDashboard />
-            Admin
+            {t("auth.adminDashboard")}
           </DropdownMenuItem>
         )}
 
@@ -87,7 +92,7 @@ function UserDropdown() {
           className="text-red-500 focus:bg-red-50 focus:text-red-600"
         >
           <LogOut />
-          Logout
+          {t("auth.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

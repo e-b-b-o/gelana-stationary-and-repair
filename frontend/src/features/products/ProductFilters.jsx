@@ -10,21 +10,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const SORT_OPTIONS = [
-  { value: "newest", label: "Newest" },
-  { value: "price", label: "Price: Low to High" },
-  { value: "name", label: "Name: A to Z" },
-  { value: "rating", label: "Top Rated" },
-];
+import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function ProductFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
+  const { t } = useLanguage();
 
   const currentSearch = searchParams.get("q") || "";
   const currentCategory = searchParams.get("category") || "all";
   const currentSort = searchParams.get("sort") || "newest";
+
+  // Build sort options dynamically so they respond to language changes
+  const SORT_OPTIONS = [
+    { value: "newest", label: t("products.sortNewest") },
+    { value: "price", label: t("products.sortPriceLow") },
+    { value: "name", label: t("products.sortNameAZ") },
+    { value: "rating", label: t("products.sortTopRated") },
+  ];
 
   useEffect(() => {
     async function fetchCategories() {
@@ -57,7 +60,7 @@ export default function ProductFilters() {
         <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <Input
           type="text"
-          placeholder="Search products..."
+          placeholder={t("products.searchPlaceholder")}
           value={currentSearch}
           onChange={(e) => updateParam("q", e.target.value, "")}
           className="h-11 pl-11"
@@ -70,10 +73,10 @@ export default function ProductFilters() {
         onValueChange={(value) => updateParam("category", value, "all")}
       >
         <SelectTrigger className="h-11 sm:w-48">
-          <SelectValue placeholder="All Categories" />
+          <SelectValue placeholder={t("products.allCategories")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All Categories</SelectItem>
+          <SelectItem value="all">{t("products.allCategories")}</SelectItem>
           {categories.map((cat) => (
             <SelectItem key={cat.id} value={cat.name}>
               {cat.name}
@@ -88,7 +91,7 @@ export default function ProductFilters() {
         onValueChange={(value) => updateParam("sort", value, "newest")}
       >
         <SelectTrigger className="h-11 sm:w-48">
-          <SelectValue placeholder="Sort by" />
+          <SelectValue placeholder={t("products.sortBy")} />
         </SelectTrigger>
         <SelectContent>
           {SORT_OPTIONS.map((option) => (

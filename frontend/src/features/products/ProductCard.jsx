@@ -6,8 +6,10 @@ import { useState } from "react";
 import { useWishlist } from "../wishlist/WishlistContext";
 import { Link } from "react-router-dom";
 import { getImageUrl } from "../../utils/getImageUrl";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function ProductCard({ product }) {
+  const { t } = useLanguage();
   const [isAdded, setIsAdded] = useState(false);
   const { addItem } = useCart();
   const { toggleWishlist, wishlistItems } = useWishlist();
@@ -49,8 +51,9 @@ function ProductCard({ product }) {
         />
       </button>
       <img
-        src={getImageUrl(product.image)}
+        src={getImageUrl(product.image, 400)}
         alt={product.name}
+        loading="lazy"
         className="h-60 w-full object-cover rounded-lg"
       />
       <div>
@@ -68,12 +71,12 @@ function ProductCard({ product }) {
       </div>
       <div className="w-full flex gap-4">
         <Button size="sm" onClick={handleAdd} disabled={isAdded}>
-          Add to cart
+          {t("products.addToCart")}
         </Button>
         {isAdded && (
           <div className="flex justify-center items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-md">
             <BadgeCheck className="w-4 h-4 cursor-default" />
-            <span className="text-sm">added</span>
+            <span className="text-sm">{t("common.success")?.toLowerCase() || "added"}</span>
           </div>
         )}
       </div>

@@ -9,9 +9,11 @@ import { useCart } from "../cart/CartContext";
 import { useWishlist } from "../wishlist/WishlistContext";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { getImageUrl } from "../../utils/getImageUrl";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const { t } = useLanguage();
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const { addItem } = useCart();
@@ -76,11 +78,11 @@ export default function ProductDetails() {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4">
         <div className="text-center space-y-4">
-          <h2 className="text-2xl font-bold text-primary">Product not found</h2>
+          <h2 className="text-2xl font-bold text-primary">{t("errors.pageNotFound") || "Product not found"}</h2>
           <p className="text-muted-foreground">
-            This product doesn't exist or may have been removed.
+            {t("errors.pageNotFoundDesc") || "This product doesn't exist or may have been removed."}
           </p>
-          <Button to="/products">Back to Products</Button>
+          <Button to="/products">{t("productDetails.backToProducts") || "Back to Products"}</Button>
         </div>
       </div>
     );
@@ -114,7 +116,7 @@ export default function ProductDetails() {
           size="sm"
           className="text-gray-500 hover:text-primary px-0 flex items-center gap-2"
         >
-          &larr; Back to Products
+          &larr; {t("productDetails.backToProducts")}
         </Button>
       </div>
 
@@ -123,7 +125,7 @@ export default function ProductDetails() {
           {/* LEFT: IMAGE */}
           <div className="bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center p-4 sm:p-6 min-h-[240px] sm:min-h-[300px] lg:min-h-[400px]">
             <img
-              src={getImageUrl(product.image)}
+              src={getImageUrl(product.image, 800)}
               alt={product.name}
               className="max-w-full max-h-[360px] object-contain drop-shadow-lg"
             />
@@ -178,15 +180,15 @@ export default function ProductDetails() {
                 }
               >
                 {product.stock > 0
-                  ? `In Stock (${product.stock} available)`
-                  : "Out of Stock"}
+                  ? `${t("products.inStock")} (${product.stock} ${t("common.available")})`
+                  : t("products.outOfStock")}
               </span>
             </div>
 
             {/* Quantity */}
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-gray-700">
-                Quantity
+                {t("productDetails.quantity")}
               </label>
               <div className="inline-flex items-center border border-gray-200 rounded-md overflow-hidden">
                 <button
@@ -223,12 +225,12 @@ export default function ProductDetails() {
                 {isAdded ? (
                   <>
                     <CheckCircle className="w-4 h-4" />
-                    Added to Cart
+                    {t("productDetails.inCart") || "Added"}
                   </>
                 ) : (
                   <>
                     <ShoppingCart className="w-4 h-4" />
-                    Add to Cart
+                    {t("productDetails.addToCart")}
                   </>
                 )}
               </button>
@@ -244,7 +246,7 @@ export default function ProductDetails() {
                   className={`w-4 h-4 ${isWishlisted ? "fill-red-500 stroke-red-500" : ""}`}
                 />
                 <span className="hidden sm:inline">
-                  {isWishlisted ? "Wishlisted" : "Wishlist"}
+                  {isWishlisted ? (t("productDetails.removeFromWishlist") || "Wishlisted") : (t("productDetails.addToWishlist") || "Wishlist")}
                 </span>
               </button>
             </div>
@@ -275,8 +277,9 @@ export default function ProductDetails() {
               >
                 <div className="bg-gray-50 flex items-center justify-center p-4 h-36 group-hover:bg-gray-100 transition-colors">
                   <img
-                    src={getImageUrl(related.image)}
+                    src={getImageUrl(related.image, 200)}
                     alt={related.name}
+                    loading="lazy"
                     className="max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>

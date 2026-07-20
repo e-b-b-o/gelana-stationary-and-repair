@@ -31,8 +31,9 @@ function CartItem({ product, selectedIds, handleToggleSelect }) {
       {/* Product Image */}
       <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-md border border-gray-100 bg-gray-50">
         <img
-          src={getImageUrl(product.image)}
+          src={getImageUrl(product.image, 200)}
           alt={product.name}
+          loading="lazy"
           className="h-full w-full object-cover"
         />
       </div>

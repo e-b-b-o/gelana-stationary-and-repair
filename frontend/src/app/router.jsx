@@ -4,6 +4,7 @@ import AppProviders from "./AppProviders";
 import Home from "../features/home/Home";
 import Products from "../features/products/Products";
 import Booking from "../features/booking/Booking";
+import BookingConfirmation from "../features/booking/BookingConfirmation";
 import Cart from "../features/cart/Cart";
 import Profile from "../features/user/Profile";
 import PageNotFound from "../ui/PageNotFound";
@@ -99,6 +100,14 @@ export const router = createBrowserRouter([
             element: (
               <ProtectedRoute>
                 <Booking />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "booking/confirmation",
+            element: (
+              <ProtectedRoute>
+                <BookingConfirmation />
               </ProtectedRoute>
             ),
           },

@@ -160,7 +160,7 @@ export default function ProductsManagement() {
                 <TableRow key={product.id} className="hover:bg-gray-50">
                   <TableCell className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <img src={getImageUrl(product.image)} alt={product.name} className="w-10 h-10 rounded-md object-cover border border-gray-200" />
+                      <img src={getImageUrl(product.image, 200)} alt={product.name} loading="lazy" className="w-10 h-10 rounded-md object-cover border border-gray-200" />
                       <div>
                         <p className="font-bold text-primary">{product.name}</p>
                         <p className="text-xs text-muted-foreground">ID: #{product.id}</p>

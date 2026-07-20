@@ -14,22 +14,25 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "@/components/ui/button";
-
-const navigation = [
-  { name: "Dashboard", to: "/admin", end: true, icon: LayoutGrid },
-  { name: "Products", to: "/admin/products", icon: Box },
-  { name: "Categories", to: "/admin/categories", icon: Tag },
-  { name: "Orders", to: "/admin/orders", icon: ShoppingBag },
-  { name: "Bookings", to: "/admin/bookings", icon: Wrench },
-  { name: "Customers", to: "/admin/users", icon: Users },
-  { name: "Settings", to: "/admin/settings", icon: Settings },
-];
+import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Dynamic navigation — labels update when locale changes
+  const navigation = [
+    { name: t("admin.dashboard"), to: "/admin", end: true, icon: LayoutGrid },
+    { name: t("admin.products"), to: "/admin/products", icon: Box },
+    { name: t("admin.categories"), to: "/admin/categories", icon: Tag },
+    { name: t("admin.orders"), to: "/admin/orders", icon: ShoppingBag },
+    { name: t("admin.bookings"), to: "/admin/bookings", icon: Wrench },
+    { name: t("admin.users"), to: "/admin/users", icon: Users },
+    { name: t("admin.settings"), to: "/admin/settings", icon: Settings },
+  ];
 
   const handleLogout = () => {
     logout();
@@ -40,7 +43,7 @@ export default function AdminLayout() {
     <>
       <div className="h-16 flex items-center px-6 border-b border-gray-200 shrink-0">
         <span className="text-xl font-extrabold tracking-tight text-primary">
-          Gelana Admin
+          {t("admin.adminPanel")}
         </span>
       </div>
 
@@ -87,7 +90,7 @@ export default function AdminLayout() {
           className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" />
-          Logout
+          {t("auth.logout")}
         </button>
       </div>
     </>
@@ -134,23 +137,23 @@ export default function AdminLayout() {
               <Menu className="w-6 h-6" />
             </button>
             <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500">
-              <span>Admin</span>
+              <span>{t("admin.adminPanel")}</span>
               <span>/</span>
               <span className="font-semibold text-primary capitalize">
                 {pathname.split("/").filter(Boolean).pop() === "admin"
-                  ? "Dashboard"
+                  ? t("admin.dashboard")
                   : pathname.split("/").filter(Boolean).pop()}
               </span>
             </div>
             {/* Mobile simplified breadcrumb */}
             <span className="sm:hidden font-semibold text-primary capitalize text-lg">
               {pathname.split("/").filter(Boolean).pop() === "admin"
-                ? "Dashboard"
+                ? t("admin.dashboard")
                 : pathname.split("/").filter(Boolean).pop()}
             </span>
           </div>
           <Button size="sm" to="/" className="shrink-0">
-            User Page
+            {t("common.view")}
           </Button>
         </header>
 

@@ -9,6 +9,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
 import Spinner from "../../ui/Spinner";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -17,6 +18,7 @@ function Login() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
+  const { t } = useLanguage();
 
   const navigate = useNavigate();
 
@@ -24,8 +26,8 @@ function Login() {
     e.preventDefault();
     setError("");
 
-    if (!email) return setError("Email is required");
-    if (!password) return setError("Password is required");
+    if (!email) return setError(t("auth.emailRequired"));
+    if (!password) return setError(t("auth.passwordRequired"));
 
     try {
       setIsLoading(true);
@@ -39,7 +41,7 @@ function Login() {
         navigate("/");
       }
     } catch (error) {
-      setError(error.message || "Failed to log in");
+      setError(error.message || t("auth.failedLogin"));
     } finally {
       setIsLoading(false);
     }
@@ -54,11 +56,11 @@ function Login() {
             {/* TOP */}
             <div className="space-y-2">
               <h1 className="text-3xl md:text-4xl font-extrabold text-primary">
-                Welcome Back
+                {t("auth.welcomeBack")}
               </h1>
 
               <p className="text-sm md:text-base text-muted-foreground">
-                Sign in to continue accessing your account and services.
+                {t("auth.loginSubtitle")}
               </p>
             </div>
 
@@ -67,10 +69,10 @@ function Login() {
               {error && <Alert variant="destructive">{error}</Alert>}
 
               {/* EMAIL */}
-              <Field label="Email Address" htmlFor="login-email">
+              <Field label={t("auth.emailAddress")} htmlFor="login-email">
                 <Input
                   id="login-email"
-                  placeholder="gelanatech@gmail.com"
+                  placeholder={t("auth.emailPlaceholder")}
                   type="email"
                   autoComplete="email"
                   className="h-12"
@@ -80,11 +82,11 @@ function Login() {
               </Field>
 
               {/* PASSWORD */}
-              <Field label="Password" htmlFor="login-password">
+              <Field label={t("auth.password")} htmlFor="login-password">
                 <div className="relative">
                   <Input
                     id="login-password"
-                    placeholder="Enter your password"
+                    placeholder={t("auth.passwordPlaceholder")}
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     className="h-12 pr-12"
@@ -97,7 +99,7 @@ function Login() {
                     onClick={() => setShowPassword((show) => !show)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword ? t("auth.hidePassword") : t("auth.showPassword")
                     }
                   >
                     {showPassword ? (
@@ -118,19 +120,19 @@ function Login() {
                   disabled={isLoading}
                 >
                   {isLoading && <Spinner size="sm" />}
-                  {isLoading ? "Signing in..." : "Sign In"}
+                  {isLoading ? t("auth.signingIn") : t("auth.signIn")}
                 </Button>
               </div>
             </form>
 
             {/* SIGNUP */}
             <p className="text-sm text-center text-muted-foreground">
-              Don&apos;t have an account?{" "}
+              {t("auth.noAccount")}{" "}
               <NavLink
                 to="/signup"
                 className="font-semibold text-primary hover:opacity-70 transition"
               >
-                Sign Up
+                {t("auth.signUp")}
               </NavLink>
             </p>
           </div>

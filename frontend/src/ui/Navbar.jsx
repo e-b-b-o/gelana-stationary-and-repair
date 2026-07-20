@@ -6,6 +6,8 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import UserDropdown from "../features/auth/UserDropdown";
 import { useCart } from "../features/cart/CartContext";
+import { useLanguage } from "../i18n/LanguageContext";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
   const location = useLocation();
@@ -14,6 +16,7 @@ function Navbar() {
   const isHome = location.pathname === "/";
   const { isAuthenticated } = useAuth();
   const { totalItems } = useCart();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -53,25 +56,29 @@ function Navbar() {
               to="/"
               className="font-extrabold text-xl whitespace-nowrap"
             >
-              GelanaTech
+              <span className="sm:hidden">GT</span>
+              <span className="hidden sm:inline">{t("nav.brand") || "GelanaTech"}</span>
             </NavLink>
           </div>
 
           {/* DESKTOP LINKS */}
           <div className="hidden sm:flex gap-5 whitespace-nowrap">
             <NavLink to="/" className="hover:opacity-70">
-              Home
+              {t("nav.home")}
             </NavLink>
             <NavLink to="/products" className="hover:opacity-80">
-              Products
+              {t("nav.products")}
             </NavLink>
             <NavLink to="/booking" className="hover:opacity-80">
-              Booking
+              {t("nav.booking")}
             </NavLink>
           </div>
 
           {/* RIGHT */}
           <div className="flex items-center gap-4 min-w-0">
+            {/* Language Switcher */}
+            <LanguageSwitcher />
+
             {/* Cart */}
             <NavLink to="/cart" className="flex items-center gap-0.5">
               <ShoppingCart className="w-6 shrink-0 inline-block" />
@@ -84,7 +91,7 @@ function Navbar() {
             ) : (
               <div className="hidden sm:flex">
                 <Button to="/login" size="sm" onClick={() => setIsOpen(false)}>
-                  Log in
+                  {t("nav.login")}
                 </Button>
               </div>
             )}

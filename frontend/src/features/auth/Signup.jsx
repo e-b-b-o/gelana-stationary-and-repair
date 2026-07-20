@@ -9,6 +9,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
 import Spinner from "../../ui/Spinner";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 function Signup() {
   const [firstName, setFirstName] = useState("");
@@ -20,18 +21,18 @@ function Signup() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { register } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
-    if (!firstName.trim()) return setError("First name is required");
-    if (!lastName.trim()) return setError("Last name is required");
-    if (!email.includes("@")) return setError("Valid email is required");
-    if (password.length < 6)
-      return setError("Password must be at least 6 characters");
-    if (password !== confirmPassword) return setError("Passwords do not match");
+    if (!firstName.trim()) return setError(t("auth.firstNameRequired"));
+    if (!lastName.trim()) return setError(t("auth.lastNameRequired"));
+    if (!email.includes("@")) return setError(t("auth.emailInvalid"));
+    if (password.length < 6) return setError(t("auth.passwordTooShort"));
+    if (password !== confirmPassword) return setError(t("auth.passwordsMismatch"));
 
     try {
       setIsLoading(true);
@@ -50,7 +51,7 @@ function Signup() {
 
       navigate("/products");
     } catch (err) {
-      setError(err.message || "Failed to create an account");
+      setError(err.message || t("auth.failedSignup"));
     } finally {
       setIsLoading(false);
     }
@@ -65,11 +66,11 @@ function Signup() {
             {/* TOP */}
             <div className="space-y-2">
               <h1 className="text-3xl md:text-4xl font-extrabold text-primary">
-                Create Account
+                {t("auth.createAccount")}
               </h1>
 
               <p className="text-sm md:text-base text-muted-foreground">
-                Sign up to start buying and using our services
+                {t("auth.signupSubtitle")}
               </p>
             </div>
 
@@ -79,7 +80,7 @@ function Signup() {
 
               {/* NAME */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="First Name" htmlFor="signup-first-name">
+                <Field label={t("auth.firstName")} htmlFor="signup-first-name">
                   <Input
                     id="signup-first-name"
                     placeholder="Gelana"
@@ -89,7 +90,7 @@ function Signup() {
                     onChange={(e) => setFirstName(e.target.value)}
                   />
                 </Field>
-                <Field label="Last Name" htmlFor="signup-last-name">
+                <Field label={t("auth.lastName")} htmlFor="signup-last-name">
                   <Input
                     id="signup-last-name"
                     placeholder="Techan"
@@ -102,10 +103,10 @@ function Signup() {
               </div>
 
               {/* EMAIL */}
-              <Field label="Email Address" htmlFor="signup-email">
+              <Field label={t("auth.emailAddress")} htmlFor="signup-email">
                 <Input
                   id="signup-email"
-                  placeholder="gelanatech@gmail.com"
+                  placeholder={t("auth.emailPlaceholder")}
                   type="email"
                   autoComplete="email"
                   className="h-12"
@@ -115,11 +116,11 @@ function Signup() {
               </Field>
 
               {/* PASSWORD */}
-              <Field label="Password" htmlFor="signup-password">
+              <Field label={t("auth.password")} htmlFor="signup-password">
                 <div className="relative">
                   <Input
                     id="signup-password"
-                    placeholder="Enter your password"
+                    placeholder={t("auth.passwordPlaceholder")}
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
                     className="h-12 pr-12"
@@ -132,7 +133,7 @@ function Signup() {
                     onClick={() => setShowPassword((show) => !show)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword ? t("auth.hidePassword") : t("auth.showPassword")
                     }
                   >
                     {showPassword ? (
@@ -145,10 +146,10 @@ function Signup() {
               </Field>
 
               {/* CONFIRM PASSWORD */}
-              <Field label="Confirm Password" htmlFor="signup-confirm-password">
+              <Field label={t("auth.confirmPassword")} htmlFor="signup-confirm-password">
                 <Input
                   id="signup-confirm-password"
-                  placeholder="Confirm your password"
+                  placeholder={t("auth.confirmPasswordPlaceholder")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   className="h-12"
@@ -166,19 +167,19 @@ function Signup() {
                   disabled={isLoading}
                 >
                   {isLoading && <Spinner size="sm" />}
-                  {isLoading ? "Signing up..." : "Sign up"}
+                  {isLoading ? t("auth.signingUp") : t("auth.signUp")}
                 </Button>
               </div>
             </form>
 
             {/* LOGIN */}
             <p className="text-sm text-center text-muted-foreground">
-              Already have an account?{" "}
+              {t("auth.alreadyHaveAccount")}{" "}
               <NavLink
                 to="/login"
                 className="font-semibold text-primary hover:opacity-70 transition"
               >
-                Sign in
+                {t("auth.signIn2")}
               </NavLink>
             </p>
           </div>

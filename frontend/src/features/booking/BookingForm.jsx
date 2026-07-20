@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useBooking } from "./BookingContext";
+import { useLanguage } from "../../i18n/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -39,12 +41,13 @@ const INITIAL_FORM = {
 
 function BookingForm() {
   const { createBooking } = useBooking();
+  const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState(null);
-  const [createdBooking, setCreatedBooking] = useState(null);
 
   function setField(name, value) {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -57,12 +60,12 @@ function BookingForm() {
 
   function validate() {
     const e = {};
-    if (!form.deviceType) e.deviceType = "Please select a device type";
-    if (!form.deviceBrand) e.deviceBrand = "Please select a device brand";
-    if (!form.serviceType) e.serviceType = "Please select a service type";
-    if (!form.preferredDate) e.preferredDate = "Please choose a preferred date";
+    if (!form.deviceType) e.deviceType = t("booking.deviceTypeRequired");
+    if (!form.deviceBrand) e.deviceBrand = t("booking.deviceBrandRequired");
+    if (!form.serviceType) e.serviceType = t("booking.serviceTypeRequired");
+    if (!form.preferredDate) e.preferredDate = t("booking.preferredDateRequired");
     if (!form.problemDescription.trim() || form.problemDescription.trim().length < 10)
-      e.problemDescription = "Please describe the issue (at least 10 characters)";
+      e.problemDescription = t("booking.problemDescriptionRequired");
     return e;
   }
 
@@ -86,68 +89,14 @@ function BookingForm() {
         preferredDate: form.preferredDate,
         problemDescription: form.problemDescription,
       });
-      setCreatedBooking(booking);
+      navigate("/booking/confirmation", { state: { booking } });
     } catch (err) {
       setServerError(
-        err?.response?.data?.message || "Something went wrong. Please try again."
+        err?.response?.data?.message || t("booking.serverError")
       );
     } finally {
       setIsLoading(false);
     }
-  }
-
-  // SUCCESS STATE
-  if (createdBooking) {
-    return (
-      <div className="max-w-xl mx-auto text-center py-16 px-4 space-y-6">
-        <CheckCircle className="w-20 h-20 text-green-500 mx-auto" />
-        <div className="space-y-2">
-          <h2 className="text-2xl font-extrabold text-primary">Booking Confirmed!</h2>
-          <p className="text-muted-foreground">
-            Your repair request has been received. Our team will contact you shortly.
-          </p>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-6 text-left space-y-3">
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Device</p>
-              <p className="font-semibold text-primary mt-0.5">
-                {createdBooking.deviceBrand} {createdBooking.deviceModel || ""}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Service</p>
-              <p className="font-semibold text-primary mt-0.5">{createdBooking.serviceType}</p>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Preferred Date</p>
-              <p className="font-semibold text-primary mt-0.5">
-                {new Date(createdBooking.preferredDate).toLocaleDateString()}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Status</p>
-              <Badge variant="warning" className="uppercase tracking-wide mt-0.5">
-                {createdBooking.status}
-              </Badge>
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          <Button to="/my-bookings" variant="outline">
-            View My Bookings
-          </Button>
-          <Button
-            onClick={() => {
-              setCreatedBooking(null);
-              setForm(INITIAL_FORM);
-            }}
-          >
-            Book Another
-          </Button>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -159,11 +108,11 @@ function BookingForm() {
           {/* DEVICE INFO */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-primary">Device Information</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">Tell us about your device</p>
+              <h2 className="text-lg font-bold text-primary">{t("booking.deviceInfo")}</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">{t("booking.deviceInfoDesc")}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Device Type" error={errors.deviceType}>
+              <Field label={t("booking.deviceType")} error={errors.deviceType}>
                 <Select
                   value={form.deviceType}
                   onValueChange={(value) => setField("deviceType", value)}
@@ -182,7 +131,7 @@ function BookingForm() {
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Device Brand" error={errors.deviceBrand}>
+              <Field label={t("booking.deviceBrand")} error={errors.deviceBrand}>
                 <Select
                   value={form.deviceBrand}
                   onValueChange={(value) => setField("deviceBrand", value)}
@@ -203,7 +152,7 @@ function BookingForm() {
               </Field>
               <div className="sm:col-span-2">
                 <Field
-                  label="Device Model (optional)"
+                  label={t("booking.deviceModel")}
                   htmlFor="booking-device-model"
                 >
                   <Input
@@ -222,11 +171,11 @@ function BookingForm() {
           {/* SERVICE & DATE */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-primary">Service Details</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">Choose your service and preferred date</p>
+              <h2 className="text-lg font-bold text-primary">{t("booking.serviceDetails")}</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">{t("booking.serviceDetailsDesc")}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Service Type" error={errors.serviceType}>
+              <Field label={t("booking.serviceType")} error={errors.serviceType}>
                 <Select
                   value={form.serviceType}
                   onValueChange={(value) => setField("serviceType", value)}
@@ -246,7 +195,7 @@ function BookingForm() {
                 </Select>
               </Field>
               <Field
-                label="Preferred Date"
+                label={t("booking.preferredDate")}
                 htmlFor="booking-preferred-date"
                 error={errors.preferredDate}
               >
@@ -267,8 +216,8 @@ function BookingForm() {
           {/* PROBLEM DESCRIPTION */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-primary">Problem Description</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">Describe the issue you're experiencing</p>
+              <h2 className="text-lg font-bold text-primary">{t("booking.problemDescription")}</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">{t("booking.problemDescriptionDesc")}</p>
             </div>
             <Field error={errors.problemDescription}>
               <Textarea
@@ -276,7 +225,7 @@ function BookingForm() {
                 value={form.problemDescription}
                 onChange={handleChange}
                 rows={4}
-                placeholder="My laptop is overheating and shutting down after a few minutes..."
+                placeholder={t("booking.problemDescriptionPlaceholder")}
                 aria-invalid={!!errors.problemDescription}
                 className="resize-none"
               />
@@ -290,7 +239,7 @@ function BookingForm() {
             disabled={isLoading}
           >
             {isLoading && <Spinner size="sm" />}
-            {isLoading ? "Submitting…" : "Book Repair Service"}
+            {isLoading ? t("booking.submitting") : t("booking.submitBooking")}
           </Button>
         </form>
       </div>
@@ -306,11 +255,10 @@ function BookingForm() {
           <div className="p-6 space-y-5">
             <div className="flex items-center gap-3">
               <Wrench className="w-6 h-6 text-primary shrink-0" />
-              <h2 className="text-lg font-bold text-primary">Professional Repair</h2>
+              <h2 className="text-lg font-bold text-primary">{t("booking.professionalRepair")}</h2>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Reliable repair service for hardware and software problems. Fast turnaround,
-              experienced technicians, and affordable pricing.
+              {t("booking.professionalRepairDesc")}
             </p>
             <div className="space-y-2 text-sm">
               {SERVICE_TYPES.slice(0, 4).map((s) => (
@@ -318,8 +266,10 @@ function BookingForm() {
                   key={s}
                   className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
                 >
-                  <span className="text-muted-foreground">{s}</span>
-                  <span className="font-semibold text-green-600 text-xs">Available</span>
+                  <span className="text-muted-foreground">
+                    {t("booking." + s.replace(/ /g, "").replace(/&/g, "").toLowerCase()) || s}
+                  </span>
+                  <span className="font-semibold text-green-600 text-xs">{t("common.available")}</span>
                 </div>
               ))}
             </div>
