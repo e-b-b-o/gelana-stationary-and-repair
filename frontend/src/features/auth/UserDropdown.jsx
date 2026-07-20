@@ -46,7 +46,7 @@ function UserDropdown() {
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className="w-56 sm:w-64 max-w-[calc(100vw-2rem)] z-[100]">
         {/* USER INFO */}
         <div className="flex items-center gap-3 px-3 py-3">
           <div className="h-10 w-10 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg font-bold">

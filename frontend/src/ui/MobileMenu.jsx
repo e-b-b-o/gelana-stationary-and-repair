@@ -27,7 +27,7 @@ function MobileMenu({ setIsOpen, isOpen }) {
             to="/"
             className="font-extrabold text-xl text-primary whitespace-nowrap"
           >
-            GelanaTech
+            {t("nav.brand") || "GelanaTech"}
           </NavLink>
           <button
             onClick={() => setIsOpen(false)}

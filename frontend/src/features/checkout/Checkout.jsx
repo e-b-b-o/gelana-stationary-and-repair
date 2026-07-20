@@ -9,6 +9,7 @@ import { Stepper } from "./Stepper";
 import { ContactStep } from "./Contact";
 import { DeliveryStep } from "./Delivery";
 import { PaymentStep } from "./Payment";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 /* ══════════════════════════════════════════
    ROOT — CheckoutPage
@@ -37,6 +38,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const { cartItems, clear } = useCart();
   const { createOrder } = useOrder();
+  const { t } = useLanguage();
 
   const [step, setStep] = useState(1);
   const [contact, setContact] = useState(INIT_CONTACT);
@@ -53,7 +55,7 @@ export default function Checkout() {
     : null;
 
   const deliverySummary = delivery.addressId
-    ? `Selected Address • ${
+    ? `${t("checkout.selectAddress")?.split(" ")[0] || "Selected"} Address • ${
         DELIVERY_OPTIONS.find((d) => d.id === delivery.deliveryMethod)?.label ??
         ""
       }`
@@ -88,7 +90,7 @@ export default function Checkout() {
       setOrderError(
         err.response?.data?.message ||
           err.message ||
-          "Failed to place order. Please try again.",
+          t("checkout.failedToPlace"),
       );
     } finally {
       setIsProcessing(false);
@@ -104,8 +106,8 @@ export default function Checkout() {
   if (!cartItems || cartItems.length === 0) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
-        <Button to="/products">Browse Products</Button>
+        <h2 className="text-2xl font-bold mb-4">{t("cart.empty")}</h2>
+        <Button to="/products">{t("cart.continueShopping")}</Button>
       </div>
     );
   }
@@ -113,7 +115,7 @@ export default function Checkout() {
   return (
     <div className="w-full bg-white rounded-xl p-5 sm:p-7 md:p-8 shadow-sm border border-gray-100 animate-fade-in-up">
       <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-primary mb-10 text-center">
-        Checkout
+        {t("checkout.title")}
       </h1>
 
       <Stepper current={step} />
@@ -150,10 +152,10 @@ export default function Checkout() {
       <ConfirmDialog
         open={showCancelConfirm}
         onOpenChange={setShowCancelConfirm}
-        title="Cancel checkout?"
-        description="Your cart will be kept, but the details you entered here will be lost."
-        confirmLabel="Yes, return to cart"
-        cancelLabel="Stay"
+        title={t("common.cancel") + " " + t("checkout.title").toLowerCase() + "?"}
+        description={t("cart.emptyDesc")}
+        confirmLabel={t("common.yes")}
+        cancelLabel={t("common.cancel")}
         onConfirm={() => navigate("/cart")}
       />
     </div>
