@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Plus } from "lucide-react";
+import { Plus, MapPin } from "lucide-react";
 import { useAddress } from "./AddressContext";
 import AddressCard from "./AddressCard";
 import AddressForm from "./AddressForm";
@@ -88,7 +88,7 @@ function AddressList() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && <Alert variant="destructive">{error}</Alert>}
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
       {actionError && <Alert variant="destructive">{actionError}</Alert>}
@@ -115,23 +115,25 @@ function AddressList() {
       ) : (
         <>
           {addresses.length === 0 ? (
-            <div className="bg-gray-50 border border-gray-200 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center gap-3">
-              <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm">
-                <span className="text-2xl">🗺️</span>
+            <div className="bg-secondary/50 border border-border-strong border-dashed rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-3">
+              <div className="w-12 h-12 bg-card border border-border rounded-full flex items-center justify-center text-primary">
+                <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-gray-500 font-medium">{t("addressList.noAddressesYet")}</p>
-                <p className="text-sm text-gray-400">
+                <p className="text-primary font-semibold">
+                  {t("addressList.noAddressesYet")}
+                </p>
+                <p className="text-sm text-muted-foreground">
                   {t("addressList.addForCheckout")}
                 </p>
               </div>
               <Button onClick={() => setIsAdding(true)} className="mt-2">
                 <Plus className="w-4 h-4" />
-                {t("addressList.addFirstAddress")}
+                <span>{t("addressList.addFirstAddress")}</span>
               </Button>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-2 gap-4">
               {addresses.map((addr) => (
                 <AddressCard
                   key={addr.id}
@@ -143,11 +145,14 @@ function AddressList() {
               ))}
 
               <button
+                type="button"
                 onClick={() => setIsAdding(true)}
-                className="flex flex-col items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 border-2 border-dashed border-gray-300 hover:border-primary text-gray-500 hover:text-primary rounded-xl p-6 transition-all duration-200 min-h-[160px]"
+                className="flex flex-col items-center justify-center gap-2 bg-secondary/45 hover:bg-secondary border-2 border-dashed border-border-strong hover:border-brand-accent-dark text-muted-foreground hover:text-primary rounded-2xl p-6 transition-all duration-200 min-h-[160px] cursor-pointer"
               >
-                <Plus className="w-8 h-8" />
-                <span className="font-semibold">{t("addressForm.addNewAddress")}</span>
+                <Plus className="w-7 h-7" />
+                <span className="font-semibold text-sm">
+                  {t("addressForm.addNewAddress")}
+                </span>
               </button>
             </div>
           )}
@@ -160,7 +165,9 @@ function AddressList() {
         title={t("addressList.deleteTitle")}
         description={
           deletingAddress
-            ? `"${deletingAddress.title || deletingAddress.address}" ${t("addressList.willBeRemoved")}`
+            ? `"${deletingAddress.title || deletingAddress.address}" ${t(
+                "addressList.willBeRemoved"
+              )}`
             : undefined
         }
         confirmLabel={t("common.delete")}

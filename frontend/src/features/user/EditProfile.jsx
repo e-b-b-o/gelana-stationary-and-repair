@@ -5,26 +5,30 @@ import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle2, ArrowLeft } from "lucide-react";
 import Spinner from "../../ui/Spinner";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { SectionHeading } from "@/components/ui/section-heading";
 
-const Card = ({ children, title, subtitle }) => (
-  <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
-    <div>
-      <h2 className="text-xl font-bold text-primary">{title}</h2>
-      {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+function SectionCard({ children, title, subtitle }) {
+  return (
+    <div className="bg-card border border-border shadow-[var(--shadow-editorial)] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="border-b border-border pb-4">
+        <h2 className="text-xl font-bold tracking-tight text-primary">{title}</h2>
+        {subtitle && (
+          <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+        )}
+      </div>
+      {children}
     </div>
-    {children}
-  </div>
-);
+  );
+}
 
 function EditProfile() {
   const { user, updateUser, changePassword } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  // Profile section state
   const [profileError, setProfileError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
@@ -35,7 +39,6 @@ function EditProfile() {
     phone: user?.phone || "",
   });
 
-  // Password section state
   const [pwError, setPwError] = useState("");
   const [pwSuccess, setPwSuccess] = useState(false);
   const [isPwLoading, setIsPwLoading] = useState(false);
@@ -88,7 +91,6 @@ function EditProfile() {
 
     try {
       setIsPwLoading(true);
-      // Backend expects { currentPassword, newPassword }
       await changePassword({
         currentPassword: pwData.currentPassword,
         newPassword: pwData.newPassword,
@@ -97,7 +99,9 @@ function EditProfile() {
       setPwData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
       setPwError(
-        err.response?.data?.message || err.message || t("profile.failedToChangePassword")
+        err.response?.data?.message ||
+          err.message ||
+          t("profile.failedToChangePassword")
       );
     } finally {
       setIsPwLoading(false);
@@ -105,27 +109,28 @@ function EditProfile() {
   }
 
   return (
-    <section className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-6 animate-fade-in-up">
-      {/* PAGE HEADER */}
-      <div className="space-y-1">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">
-          {t("editProfile.title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {t("editProfile.subtitle")}
-        </p>
+    <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 animate-fade-in-up">
+      <div>
+        <Button to="/profile" variant="minimal" size="sm" className="rounded-full mb-4">
+          <ArrowLeft className="w-4 h-4" />
+          <span>{t("common.back")}</span>
+        </Button>
+        <SectionHeading
+          eyebrow={t("auth.myProfile")}
+          title={t("editProfile.title")}
+          subtitle={t("editProfile.subtitle")}
+        />
       </div>
 
-      {/* PERSONAL INFO CARD */}
-      <Card
+      <SectionCard
         title={t("editProfile.personalInfo")}
         subtitle={t("editProfile.personalInfoDesc")}
       >
         <form className="space-y-4" onSubmit={handleProfileSubmit}>
           {profileError && <Alert variant="destructive">{profileError}</Alert>}
           {profileSuccess && (
-            <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0" />
+            <div className="bg-emerald-50 text-emerald-800 p-3.5 rounded-xl text-sm border border-emerald-200 flex items-center gap-2 font-medium">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               {t("editProfile.profileUpdated")}
             </div>
           )}
@@ -163,7 +168,11 @@ function EditProfile() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Button type="submit" disabled={isProfileLoading}>
               {isProfileLoading && <Spinner size="sm" />}
-              {isProfileLoading ? t("editProfile.saving") : t("editProfile.saveChanges")}
+              <span>
+                {isProfileLoading
+                  ? t("editProfile.saving")
+                  : t("editProfile.saveChanges")}
+              </span>
             </Button>
             <Button
               variant="outline"
@@ -174,23 +183,25 @@ function EditProfile() {
             </Button>
           </div>
         </form>
-      </Card>
+      </SectionCard>
 
-      {/* CHANGE PASSWORD CARD */}
-      <Card
+      <SectionCard
         title={t("editProfile.changePassword")}
         subtitle={t("editProfile.changePasswordDesc")}
       >
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
           {pwError && <Alert variant="destructive">{pwError}</Alert>}
           {pwSuccess && (
-            <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-100 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0" />
+            <div className="bg-emerald-50 text-emerald-800 p-3.5 rounded-xl text-sm border border-emerald-200 flex items-center gap-2 font-medium">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               {t("editProfile.passwordChanged")}
             </div>
           )}
 
-          <Field label={t("editProfile.currentPassword")} htmlFor="edit-current-password">
+          <Field
+            label={t("editProfile.currentPassword")}
+            htmlFor="edit-current-password"
+          >
             <Input
               id="edit-current-password"
               name="currentPassword"
@@ -201,7 +212,10 @@ function EditProfile() {
               placeholder={t("editProfile.currentPasswordPlaceholder")}
             />
           </Field>
-          <Field label={t("editProfile.newPassword")} htmlFor="edit-new-password">
+          <Field
+            label={t("editProfile.newPassword")}
+            htmlFor="edit-new-password"
+          >
             <Input
               id="edit-new-password"
               name="newPassword"
@@ -212,7 +226,10 @@ function EditProfile() {
               placeholder={t("editProfile.newPasswordPlaceholder")}
             />
           </Field>
-          <Field label={t("editProfile.confirmNewPassword")} htmlFor="edit-confirm-password">
+          <Field
+            label={t("editProfile.confirmNewPassword")}
+            htmlFor="edit-confirm-password"
+          >
             <Input
               id="edit-confirm-password"
               name="confirmPassword"
@@ -224,12 +241,16 @@ function EditProfile() {
             />
           </Field>
 
-          <Button type="submit" disabled={isPwLoading}>
+          <Button type="submit" variant="accent" disabled={isPwLoading}>
             {isPwLoading && <Spinner size="sm" />}
-            {isPwLoading ? t("editProfile.updating") : t("editProfile.updatePassword")}
+            <span>
+              {isPwLoading
+                ? t("editProfile.updating")
+                : t("editProfile.updatePassword")}
+            </span>
           </Button>
         </form>
-      </Card>
+      </SectionCard>
     </section>
   );
 }
