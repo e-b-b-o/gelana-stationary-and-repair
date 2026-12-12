@@ -93,7 +93,6 @@ export default function MyBookings() {
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-[75vh] space-y-8 animate-fade-in-up">
       <SectionHeading
-        eyebrow={t("editorial.repairEyebrow")}
         title={t("myBookings.title")}
         subtitle={t("myBookings.subtitle")}
         action={
@@ -110,7 +109,7 @@ export default function MyBookings() {
         {bookings.map((booking) => (
           <div
             key={booking.id}
-            className="bg-card rounded-2xl border border-border p-5 sm:p-7 shadow-[var(--shadow-editorial)] hover:border-border-strong transition-all duration-200"
+            className="bg-card rounded-2xl border border-border p-5 sm:p-7 transition-colors hover:border-border-strong"
           >
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
               <div className="space-y-4 flex-1">
@@ -121,9 +120,9 @@ export default function MyBookings() {
                   <StatusBadge status={booking.status} />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-3 text-sm rounded-xl bg-secondary/50 border border-border p-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-3 text-sm rounded-xl bg-secondary/45 border border-border p-4">
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("myBookings.device")}
                     </p>
                     <p className="font-semibold text-primary mt-0.5">
@@ -132,7 +131,7 @@ export default function MyBookings() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("myBookings.type")}
                     </p>
                     <p className="font-semibold text-primary mt-0.5">
@@ -140,7 +139,7 @@ export default function MyBookings() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("myBookings.service")}
                     </p>
                     <p className="font-semibold text-primary mt-0.5">
@@ -148,7 +147,7 @@ export default function MyBookings() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("myBookings.preferredDate")}
                     </p>
                     <p className="font-semibold text-primary mt-0.5">
@@ -156,7 +155,7 @@ export default function MyBookings() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {t("myBookings.submitted")}
                     </p>
                     <p className="font-semibold text-primary mt-0.5">

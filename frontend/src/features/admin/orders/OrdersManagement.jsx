@@ -85,7 +85,7 @@ function OrderRow({ order, onStatusChange }) {
           onValueChange={handleChange}
           disabled={isSaving}
         >
-          <SelectTrigger className="h-9 w-36 ml-auto rounded-full">
+          <SelectTrigger className="h-9 w-36 ml-auto">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -165,7 +165,7 @@ export default function OrdersManagement() {
         </div>
 
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48 rounded-full">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
