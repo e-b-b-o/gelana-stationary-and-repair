@@ -758,6 +758,28 @@ const om = {
     streetPh: "Karaa Guddaa 123",
     address: "Teessoo",
   },
+  editorial: {
+    heroEyebrow: "Finfinnee · Meeshaalee Barnootaa fi Suphaa",
+    heroAnnotation: "sekondii 60 keessatti suphaa qabsiisaa",
+    heroCaptionTitle: "Dukkaana fi Kutaa Suphaa",
+    heroCaptionDesc: "Meeshaalee qulqullina qaban fi qorannoo laaptooppii.",
+    categoriesEyebrow: "Tajaajiloota Keenya",
+    featuredEyebrow: "Oomishaalee Filatamoo",
+    repairEyebrow: "Kutaa Suphaa",
+    repairTitle: "Qorannoo fi Suphaa Sirrii",
+    repairSubtitle: "Tajaajila armaan gadii filadhaa, guyyaa isiniif mijatu qabsiisaa.",
+    repairAnnotation: "oogeessota muuxannoo qabaniin",
+    processTitle: "Beellamni Akkamitti Hojjeta",
+    whyUsEyebrow: "Maaliif GelanaTech",
+    ctaEyebrow: "Jalqabuuf Qophiidhaa",
+    authPanelEyebrow: "Herrega GelanaTech",
+    authPanelTitle: "Meeshaalee Barnootaa, Kutaa fi Suphaa Bakka Tokkotti",
+    authPanelDesc: "Ajaja keessan hordofaa, teessoo ergaa bulchaa, fi haala suphaa ilaalaa.",
+    bookingSummaryEyebrow: "Ibsa Tajaajilaa",
+    quickSpecs: "Odeeffannoo Saffisaa",
+    secureAccount: "Seensa Herregaa",
+    filtersLabel: "Filannoo Sirreessi",
+  },
 };
 
 export default om;
