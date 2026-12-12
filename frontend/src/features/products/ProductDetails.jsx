@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Heart, CheckCircle, Star, ArrowLeft, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { getProduct, getProducts } from "./productService";
 import ProductReviews from "./ProductReviews";
 import { useCart } from "../cart/CartContext";
@@ -53,21 +52,21 @@ export default function ProductDetails() {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-fade-in-up">
-        <div className="w-36 h-8 bg-secondary rounded-full animate-pulse mb-6" />
-        <div className="rounded-3xl bg-card border border-border p-6 sm:p-10 grid lg:grid-cols-2 gap-8 lg:gap-12">
-          <div className="bg-secondary rounded-2xl h-[280px] sm:h-[360px] lg:h-[440px] animate-pulse" />
+        <div className="w-36 h-8 bg-secondary rounded-lg animate-pulse mb-6" />
+        <div className="rounded-2xl bg-card border border-border p-6 sm:p-10 grid lg:grid-cols-2 gap-8 lg:gap-12">
+          <div className="bg-secondary rounded-xl h-[280px] sm:h-[360px] lg:h-[440px] animate-pulse" />
           <div className="space-y-4 py-2">
-            <div className="w-24 h-6 bg-secondary rounded-full animate-pulse" />
-            <div className="w-3/4 h-9 bg-secondary rounded-xl animate-pulse" />
-            <div className="w-32 h-8 bg-secondary rounded-xl animate-pulse" />
+            <div className="w-24 h-5 bg-secondary rounded animate-pulse" />
+            <div className="w-3/4 h-9 bg-secondary rounded-lg animate-pulse" />
+            <div className="w-32 h-8 bg-secondary rounded-lg animate-pulse" />
             <div className="space-y-2 pt-4">
               <div className="w-full h-4 bg-secondary rounded animate-pulse" />
               <div className="w-full h-4 bg-secondary rounded animate-pulse" />
               <div className="w-2/3 h-4 bg-secondary rounded animate-pulse" />
             </div>
             <div className="flex gap-3 pt-6">
-              <div className="flex-1 h-12 bg-secondary rounded-full animate-pulse" />
-              <div className="w-36 h-12 bg-secondary rounded-full animate-pulse" />
+              <div className="flex-1 h-12 bg-secondary rounded-lg animate-pulse" />
+              <div className="w-36 h-12 bg-secondary rounded-lg animate-pulse" />
             </div>
           </div>
         </div>
@@ -78,7 +77,7 @@ export default function ProductDetails() {
   if (!product) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="max-w-md bg-card border border-border rounded-3xl p-8 text-center space-y-4 shadow-[var(--shadow-editorial)]">
+        <div className="max-w-md bg-card border border-border rounded-2xl p-8 text-center space-y-4">
           <h2 className="text-2xl font-bold text-primary">
             {t("errors.pageNotFound") || "Product not found"}
           </h2>
@@ -114,39 +113,35 @@ export default function ProductDetails() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 animate-fade-in">
-      {/* BACK LINK */}
       <div className="mb-6">
-        <Button to="/products" variant="minimal" size="sm" className="rounded-full">
+        <Button to="/products" variant="ghost" size="sm" className="-ml-2">
           <ArrowLeft className="w-4 h-4" />
           <span>{t("productDetails.backToProducts")}</span>
         </Button>
       </div>
 
-      {/* MAIN PRODUCT SURFACE */}
-      <div className="bg-card rounded-3xl shadow-[var(--shadow-editorial)] border border-border p-5 sm:p-8 lg:p-10 mb-14">
+      <div className="bg-card rounded-2xl border border-border p-5 sm:p-8 lg:p-10 mb-14">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* LEFT: GALLERY TRAY (6 cols) */}
-          <div className="lg:col-span-6 rounded-2xl bg-secondary/75 border border-border flex items-center justify-center p-6 sm:p-10 min-h-[280px] sm:min-h-[380px] lg:min-h-[460px] overflow-hidden">
+          {/* LEFT: GALLERY */}
+          <div className="lg:col-span-6 rounded-xl bg-secondary/60 flex items-center justify-center p-6 sm:p-10 min-h-[280px] sm:min-h-[380px] lg:min-h-[440px] overflow-hidden">
             <img
               src={getImageUrl(product.image, 900)}
               alt={product.name}
-              className="max-w-full max-h-[380px] object-contain rounded-xl transition-transform duration-500 hover:scale-[1.03]"
+              className="max-w-full max-h-[380px] object-contain rounded-lg transition-transform duration-500 hover:scale-[1.03]"
             />
           </div>
 
-          {/* RIGHT: EDITORIAL DETAILS (6 cols) */}
+          {/* RIGHT: DETAILS */}
           <div className="lg:col-span-6 space-y-5 lg:pt-2">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <Badge variant="accent" className="uppercase tracking-wider">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {product.category}
-              </Badge>
+              </span>
 
               {product.rating !== undefined && product.rating !== null && (
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1">
+                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
                   <Star className="w-4 h-4 fill-brand-accent text-brand-accent" />
-                  <span className="font-bold text-sm text-primary">
-                    {Number(product.rating).toFixed(1)}
-                  </span>
+                  <span>{Number(product.rating).toFixed(1)}</span>
                 </div>
               )}
             </div>
@@ -155,7 +150,7 @@ export default function ProductDetails() {
               {product.name}
             </h1>
 
-            <div className="text-3xl font-bold tracking-tight text-primary tabular-nums">
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-primary tabular-nums">
               {formatCurrency(Number(product.price))}
             </div>
 
@@ -163,18 +158,18 @@ export default function ProductDetails() {
               {product.description}
             </p>
 
-            {/* Stock Pill */}
-            <div className="flex items-center gap-2.5 text-sm">
+            {/* Stock Status (functional information) */}
+            <div className="flex items-center gap-2 text-sm">
               <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   !outOfStock ? "bg-emerald-600" : "bg-red-600"
                 }`}
               />
               <span
                 className={
                   !outOfStock
-                    ? "text-emerald-800 font-semibold"
-                    : "text-red-700 font-semibold"
+                    ? "text-emerald-800 font-medium"
+                    : "text-red-700 font-medium"
                 }
               >
                 {!outOfStock
@@ -189,11 +184,11 @@ export default function ProductDetails() {
                 <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
                   {t("productDetails.quantity")}
                 </label>
-                <div className="inline-flex items-center rounded-full border border-border bg-secondary/50 p-1">
+                <div className="inline-flex items-center rounded-lg border border-border bg-secondary/40 p-0.5">
                   <button
                     type="button"
                     aria-label={t("cart.decreaseQty")}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-card transition-colors disabled:opacity-40 cursor-pointer"
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-primary hover:bg-card transition-colors disabled:opacity-40 cursor-pointer"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1}
                   >
@@ -205,7 +200,7 @@ export default function ProductDetails() {
                   <button
                     type="button"
                     aria-label={t("cart.increaseQty")}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-card transition-colors disabled:opacity-40 cursor-pointer"
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-primary hover:bg-card transition-colors disabled:opacity-40 cursor-pointer"
                     onClick={() => setQuantity(quantity + 1)}
                     disabled={quantity >= product.stock}
                   >
@@ -285,9 +280,9 @@ export default function ProductDetails() {
               <Link
                 key={related.id}
                 to={`/products/${related.id}`}
-                className="group rounded-2xl bg-card border border-border p-3 hover:shadow-[var(--shadow-editorial)] hover:-translate-y-0.5 transition-all duration-300"
+                className="group rounded-2xl bg-card border border-border p-3 hover:border-border-strong transition-colors"
               >
-                <div className="rounded-xl bg-secondary/70 flex items-center justify-center p-3 h-36 sm:h-44 overflow-hidden">
+                <div className="rounded-xl bg-secondary/60 flex items-center justify-center p-3 h-36 sm:h-44 overflow-hidden">
                   <img
                     src={getImageUrl(related.image, 300)}
                     alt={related.name}

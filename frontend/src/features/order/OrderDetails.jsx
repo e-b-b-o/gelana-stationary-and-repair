@@ -46,7 +46,7 @@ export default function OrderDetails() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-[75vh] space-y-6 animate-fade-in-up">
-      <Button to="/orders" variant="minimal" size="sm" className="rounded-full">
+      <Button to="/orders" variant="ghost" size="sm" className="-ml-2">
         <ArrowLeft className="w-4 h-4" />
         <span>{t("common.back")}</span>
       </Button>

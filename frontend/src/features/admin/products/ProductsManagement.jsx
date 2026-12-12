@@ -115,7 +115,7 @@ export default function ProductsManagement() {
           <Input
             type="text"
             placeholder={t("adminExtra.searchProducts")}
-            className="pl-10 rounded-full"
+            className="pl-10"
             value={searchTerm}
             onChange={handleSearch}
           />

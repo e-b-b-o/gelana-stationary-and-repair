@@ -111,12 +111,11 @@ function EditProfile() {
   return (
     <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 animate-fade-in-up">
       <div>
-        <Button to="/profile" variant="minimal" size="sm" className="rounded-full mb-4">
+        <Button to="/profile" variant="ghost" size="sm" className="-ml-2 mb-3">
           <ArrowLeft className="w-4 h-4" />
           <span>{t("common.back")}</span>
         </Button>
         <SectionHeading
-          eyebrow={t("auth.myProfile")}
           title={t("editProfile.title")}
           subtitle={t("editProfile.subtitle")}
         />

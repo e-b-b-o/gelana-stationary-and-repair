@@ -73,7 +73,6 @@ function Profile() {
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 animate-fade-in-up">
       <SectionHeading
-        eyebrow={t("auth.myProfile")}
         title={t("profilePage.myAccount")}
         subtitle={t("profilePage.manageAccount")}
       />
