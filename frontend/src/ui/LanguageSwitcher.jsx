@@ -16,7 +16,7 @@ function LanguageSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Language"
-        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card hover:bg-secondary hover:border-border-strong transition-colors font-semibold text-xs sm:text-sm text-foreground outline-none cursor-pointer"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] border border-border bg-card hover:bg-secondary transition-colors font-medium text-xs sm:text-sm text-foreground outline-none cursor-pointer"
       >
         <Globe className="w-3.5 h-3.5 text-muted-foreground" />
         <span>{currentLang.short}</span>
