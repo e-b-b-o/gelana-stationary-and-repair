@@ -54,6 +54,7 @@ export default function Dashboard() {
     }
 
     fetchDashboard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (isLoading) {
@@ -77,59 +78,69 @@ export default function Dashboard() {
       title: t("admin.totalRevenue"),
       value: formatCurrency(stats.totalRevenue),
       icon: CircleDollarSign,
-      color: "text-green-600",
-      bg: "bg-green-100",
+      highlight: true,
     },
     {
       title: t("admin.totalOrders"),
       value: stats.totalOrders,
       icon: ShoppingBag,
-      color: "text-blue-600",
-      bg: "bg-blue-100",
+      highlight: false,
     },
     {
       title: t("admin.totalUsers"),
       value: stats.totalCustomers,
       icon: Users,
-      color: "text-purple-600",
-      bg: "bg-purple-100",
+      highlight: false,
     },
     {
       title: t("admin.totalProducts"),
       value: stats.activeProducts,
       icon: Box,
-      color: "text-orange-600",
-      bg: "bg-orange-100",
+      highlight: false,
     },
   ];
 
   return (
     <div className="space-y-6 animate-fade-in-up">
-      <div>
-        <h1 className="text-2xl font-extrabold text-primary">
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
           {t("admin.dashboard")}
         </h1>
-        <p className="text-muted-foreground">{t("admin.adminPanel")}</p>
+        <p className="text-sm text-muted-foreground">{t("admin.adminPanel")}</p>
       </div>
 
       {/* STATS GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {statCards.map((card, index) => (
           <Card
             key={index}
-            className="hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+            className={`hover:-translate-y-0.5 hover:shadow-[var(--shadow-editorial-lg)] transition-all duration-300 ${
+              card.highlight ? "bg-primary text-primary-foreground border-primary" : ""
+            }`}
           >
             <CardContent className="pt-6 flex items-center gap-4">
               <div
-                className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${card.bg}`}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                  card.highlight
+                    ? "bg-brand-accent-dark text-white"
+                    : "bg-secondary text-primary"
+                }`}
               >
-                <card.icon className={`w-6 h-6 ${card.color}`} />
+                <card.icon className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-sm font-semibold text-muted-foreground">
+              <div className="min-w-0">
+                <p
+                  className={`text-xs font-semibold uppercase tracking-wider truncate ${
+                    card.highlight ? "text-white/70" : "text-muted-foreground"
+                  }`}
+                >
                   {card.title}
                 </p>
-                <p className="text-2xl font-extrabold text-primary">
+                <p
+                  className={`text-2xl font-bold tabular-nums mt-0.5 truncate ${
+                    card.highlight ? "text-white" : "text-primary"
+                  }`}
+                >
                   {card.value}
                 </p>
               </div>
@@ -141,31 +152,31 @@ export default function Dashboard() {
       {/* LOW STOCK ALERTS */}
       {lowStock.length > 0 && (
         <Card className="overflow-hidden">
-          <CardHeader className="flex flex-row items-center gap-2 border-b border-gray-100">
-            <TriangleAlert className="w-5 h-5 text-yellow-500" />
-            <CardTitle className="text-lg">
+          <CardHeader className="flex flex-row items-center gap-2.5 border-b border-border bg-secondary/40">
+            <TriangleAlert className="w-5 h-5 text-brand-accent-dark" />
+            <CardTitle className="text-base sm:text-lg">
               {t("adminExtra.lowStockAlerts")}
             </CardTitle>
-            <Badge variant="warning" className="ml-auto">
+            <Badge variant="accent" className="ml-auto">
               {lowStock.length}{" "}
               {lowStock.length > 1
                 ? t("products.products")
                 : t("products.product")}
             </Badge>
           </CardHeader>
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-border">
             {lowStock.map((product) => (
               <li
                 key={product.id}
-                className="flex items-center gap-3 px-6 py-3"
+                className="flex items-center gap-3.5 px-6 py-3.5 hover:bg-secondary/35 transition-colors"
               >
                 <img
                   src={getImageUrl(product.image, 200)}
                   alt={product.name}
-                  className="w-9 h-9 rounded-md object-cover border border-gray-200"
+                  className="w-10 h-10 rounded-xl object-cover border border-border bg-secondary"
                 />
                 <div className="min-w-0">
-                  <p className="font-semibold text-primary text-sm truncate">
+                  <p className="font-bold text-primary text-sm truncate">
                     {product.name}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -186,14 +197,14 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* CHARTS SECTION */}
+      {/* REVENUE CHART */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
+        <CardHeader className="border-b border-border bg-secondary/35">
+          <CardTitle className="text-base sm:text-lg">
             {t("adminExtra.revenueOverTime")}
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <div className="h-64 sm:h-80 lg:h-96 w-full -ml-2 sm:ml-0">
             {revenueData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
@@ -205,7 +216,7 @@ export default function Dashboard() {
                   data={revenueData}
                   margin={{
                     top: 10,
-                    right: 30,
+                    right: 24,
                     left: 0,
                     bottom: 0,
                   }}
@@ -218,26 +229,26 @@ export default function Dashboard() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="5%" stopColor="#222222" stopOpacity={0.1} />
-                      <stop offset="95%" stopColor="#222222" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#ff5a36" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#ff5a36" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="#f0f0f0"
+                    stroke="#e4e3de"
                   />
                   <XAxis
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: "#666" }}
+                    tick={{ fontSize: 12, fill: "#5c5c58" }}
                     dy={10}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: "#666" }}
+                    tick={{ fontSize: 12, fill: "#5c5c58" }}
                     tickFormatter={(value) => `ETB ${value}`}
                   />
                   <Tooltip
@@ -246,16 +257,17 @@ export default function Dashboard() {
                       t("adminExtra.revenue"),
                     ]}
                     contentStyle={{
-                      borderRadius: "8px",
-                      border: "none",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                      borderRadius: "12px",
+                      border: "1px solid #e4e3de",
+                      boxShadow: "0 12px 24px -10px rgba(34,34,34,0.14)",
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="revenue"
                     stroke="#222222"
-                    strokeWidth={3}
+                    strokeWidth={2.5}
+                    activeDot={{ r: 5, fill: "#ff5a36", stroke: "#ffffff", strokeWidth: 2 }}
                     fillOpacity={1}
                     fill="url(#colorRevenue)"
                   />

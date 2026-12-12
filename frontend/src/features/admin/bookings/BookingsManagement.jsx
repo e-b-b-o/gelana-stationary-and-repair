@@ -26,19 +26,19 @@ import { useLanguage } from "../../../i18n/LanguageContext";
 const STATUSES = ["pending", "reviewed", "in_progress", "completed", "cancelled"];
 
 const STATUS_VARIANTS = {
-  pending:     "warning",
-  reviewed:    "info",
-  in_progress: "info",
-  completed:   "success",
-  cancelled:   "destructive",
+  pending: "warning",
+  reviewed: "info",
+  in_progress: "accent",
+  completed: "success",
+  cancelled: "destructive",
 };
 
 const STATUS_KEYS = {
-  pending:     "booking.pending",
-  reviewed:    "booking.reviewed",
+  pending: "booking.pending",
+  reviewed: "booking.reviewed",
   in_progress: "booking.inProgress",
-  completed:   "booking.completed",
-  cancelled:   "booking.cancelledStatus",
+  completed: "booking.completed",
+  cancelled: "booking.cancelledStatus",
 };
 
 function StatusBadge({ status }) {
@@ -67,7 +67,9 @@ function BookingEditDialog({ booking, onSave, onClose }) {
       await onSave(booking.id, { status: editStatus, adminNotes: editNotes });
       onClose();
     } catch (err) {
-      setError(err?.response?.data?.message || t("adminExtra.failedToSaveBooking"));
+      setError(
+        err?.response?.data?.message || t("adminExtra.failedToSaveBooking")
+      );
     } finally {
       setIsSaving(false);
     }
@@ -78,7 +80,8 @@ function BookingEditDialog({ booking, onSave, onClose }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {t("adminExtra.editBookingTitle")} BKG-{String(booking.id).padStart(4, "0")}
+            {t("adminExtra.editBookingTitle")} BKG-
+            {String(booking.id).padStart(4, "0")}
           </DialogTitle>
           <DialogDescription>
             {t("adminExtra.updateStatusNote")}
@@ -106,7 +109,10 @@ function BookingEditDialog({ booking, onSave, onClose }) {
           </Select>
         </Field>
 
-        <Field label={t("adminExtra.adminNotes")} htmlFor={`booking-notes-${booking.id}`}>
+        <Field
+          label={t("adminExtra.adminNotes")}
+          htmlFor={`booking-notes-${booking.id}`}
+        >
           <Textarea
             id={`booking-notes-${booking.id}`}
             value={editNotes}
@@ -123,7 +129,7 @@ function BookingEditDialog({ booking, onSave, onClose }) {
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving && <Spinner size="sm" />}
-            {t("adminExtra.saveChanges")}
+            <span>{t("adminExtra.saveChanges")}</span>
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -134,11 +140,10 @@ function BookingEditDialog({ booking, onSave, onClose }) {
 function BookingRow({ booking, onEdit }) {
   const { t } = useLanguage();
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4">
-      {/* Header */}
+    <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-editorial)] p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-3 flex-wrap">
-          <span className="font-extrabold text-primary">
+          <span className="font-bold font-mono text-primary">
             BKG-{String(booking.id).padStart(4, "0")}
           </span>
           <StatusBadge status={booking.status} />
@@ -146,51 +151,64 @@ function BookingRow({ booking, onEdit }) {
             {new Date(booking.createdAt).toLocaleDateString()}
           </span>
         </div>
-        <Button variant="minimal" size="sm" onClick={() => onEdit(booking)}>
+        <Button variant="outline" size="sm" onClick={() => onEdit(booking)}>
           {t("common.edit")}
         </Button>
       </div>
 
-      {/* Customer & Device Info */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm rounded-xl bg-secondary/50 border border-border p-4">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("adminExtra.customer")}</p>
-          <p className="font-medium text-primary mt-0.5">
+          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            {t("adminExtra.customer")}
+          </p>
+          <p className="font-semibold text-primary mt-0.5">
             {booking.firstName} {booking.lastName}
           </p>
-          <p className="text-xs text-muted-foreground">{booking.email}</p>
+          <p className="text-xs text-muted-foreground truncate">{booking.email}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.device")}</p>
-          <p className="font-medium text-primary mt-0.5">
+          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            {t("myBookings.device")}
+          </p>
+          <p className="font-semibold text-primary mt-0.5">
             {booking.deviceBrand}
             {booking.deviceModel ? ` — ${booking.deviceModel}` : ""}
           </p>
           <p className="text-xs text-muted-foreground">{booking.deviceType}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.service")}</p>
-          <p className="font-medium text-primary mt-0.5">{booking.serviceType}</p>
+          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            {t("myBookings.service")}
+          </p>
+          <p className="font-semibold text-primary mt-0.5">
+            {booking.serviceType}
+          </p>
         </div>
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.preferredDate")}</p>
-          <p className="font-medium text-primary mt-0.5">
+          <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            {t("myBookings.preferredDate")}
+          </p>
+          <p className="font-semibold text-primary mt-0.5">
             {new Date(booking.preferredDate).toLocaleDateString()}
           </p>
         </div>
       </div>
 
-      {/* Problem Description */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{t("adminExtra.issue")}</p>
-        <p className="text-sm text-gray-700 leading-relaxed">{booking.problemDescription}</p>
+        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
+          {t("adminExtra.issue")}
+        </p>
+        <p className="text-sm text-foreground/85 leading-relaxed">
+          {booking.problemDescription}
+        </p>
       </div>
 
-      {/* Admin Notes */}
       {booking.adminNotes && (
-        <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
-          <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">{t("adminExtra.adminNotes")}</p>
-          <p className="text-sm text-blue-800">{booking.adminNotes}</p>
+        <div className="bg-brand-accent-soft/65 border border-brand-accent/25 rounded-xl px-4 py-3">
+          <p className="text-xs font-bold text-brand-accent-ink uppercase tracking-wider mb-1">
+            {t("adminExtra.adminNotes")}
+          </p>
+          <p className="text-sm text-primary">{booking.adminNotes}</p>
         </div>
       )}
     </div>
@@ -240,13 +258,16 @@ export default function BookingsManagement() {
     <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-primary">{t("admin.bookings")}</h1>
-          <p className="text-muted-foreground">{t("adminExtra.manageBookings")}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+            {t("admin.bookings")}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t("adminExtra.manageBookings")}
+          </p>
         </div>
 
-        {/* Status filter */}
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48 rounded-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -269,8 +290,12 @@ export default function BookingsManagement() {
           <AlertDescription>{loadError}</AlertDescription>
         </Alert>
       ) : bookings.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-16 text-center text-muted-foreground">
-          {t("adminExtra.noBookingsFound")}{statusFilter !== "all" ? ` ${t("adminExtra.withStatus")} "${t(STATUS_KEYS[statusFilter])}"` : ""}.
+        <div className="bg-card rounded-2xl border border-border shadow-2xs px-6 py-16 text-center text-muted-foreground">
+          {t("adminExtra.noBookingsFound")}
+          {statusFilter !== "all"
+            ? ` ${t("adminExtra.withStatus")} "${t(STATUS_KEYS[statusFilter])}"`
+            : ""}
+          .
         </div>
       ) : (
         <div className="space-y-4">
@@ -284,7 +309,6 @@ export default function BookingsManagement() {
         </div>
       )}
 
-      {/* EDIT DIALOG */}
       {editingBooking && (
         <BookingEditDialog
           booking={editingBooking}

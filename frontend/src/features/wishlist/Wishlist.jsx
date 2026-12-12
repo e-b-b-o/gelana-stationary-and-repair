@@ -6,6 +6,7 @@ import WishlistItem from "./WishlistItem";
 import { SkeletonListItem } from "../../ui/Skeleton";
 import { Check } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { SectionHeading } from "@/components/ui/section-heading";
 
 function Wishlist() {
   const { t } = useLanguage();
@@ -44,80 +45,73 @@ function Wishlist() {
   if (!isLoading && wishlistItems?.length === 0) return <EmptyWishlist />;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-fade-in-up">
-      <div className="space-y-5 sm:space-y-6 min-w-0">
-        {/* Heading */}
-        <div className="space-y-1">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
-            {t("wishlist.title")}
-          </h1>
-          <p className="text-sm text-gray-500">
-            {t("wishlist.emptyDesc")}
-          </p>
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 animate-fade-in-up">
+      <SectionHeading
+        eyebrow={t("nav.wishlist")}
+        title={t("wishlist.title")}
+        subtitle={t("wishlist.emptyDesc")}
+      />
+
+      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-editorial)]">
+        {/* Toolbar */}
+        <div className="flex flex-col gap-3 border-b border-border bg-secondary/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <button
+            type="button"
+            className="flex items-center gap-2.5 cursor-pointer select-none text-left"
+            onClick={handleSelectAll}
+          >
+            {!isLoading &&
+            selectedIds.size === wishlistItems.length &&
+            wishlistItems.length > 0 ? (
+              <div className="flex h-5 w-5 items-center justify-center rounded-md border border-brand-accent-dark bg-brand-accent-dark text-white">
+                <Check className="h-3.5 w-3.5" />
+              </div>
+            ) : (
+              <div className="h-5 w-5 rounded-md border border-border-strong bg-card" />
+            )}
+            <span className="text-sm font-semibold text-primary">
+              {isLoading
+                ? t("common.loading")
+                : `${selectedIds.size}/${wishlistItems.length} ${t("cart.items")}`}
+            </span>
+          </button>
+
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            {selectedIds.size > 0 && (
+              <>
+                <button
+                  type="button"
+                  className="font-semibold text-primary hover:text-brand-accent-dark transition-colors cursor-pointer"
+                  onClick={handleMoveToCart}
+                >
+                  {t("wishlist.addToCart")} ({selectedIds.size})
+                </button>
+                <button
+                  type="button"
+                  className="font-semibold text-red-600 hover:text-red-700 transition-colors cursor-pointer"
+                  onClick={handleRemoveSelected}
+                >
+                  {t("wishlist.remove")} ({selectedIds.size})
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Wishlist Container */}
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          {/* Toolbar */}
-          <div className="flex flex-col gap-3 border-b border-gray-200 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            {/* Left — Select All */}
-            <div
-              className="flex items-center gap-2 cursor-pointer select-none"
-              onClick={handleSelectAll}
-            >
-              <div className="shrink-0">
-                {!isLoading && selectedIds.size === wishlistItems.length && wishlistItems.length > 0 ? (
-                  <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white">
-                    <Check className="h-3 w-3" />
-                  </div>
-                ) : (
-                  <div className="h-5 w-5 rounded border border-gray-300 bg-white" />
-                )}
-              </div>
-              <span className="text-sm font-medium text-gray-700">
-                {isLoading
-                  ? t("common.loading")
-                  : `${selectedIds.size}/${wishlistItems.length} ${t("cart.items")}`}
-              </span>
-            </div>
-
-            {/* Right — Bulk Actions */}
-            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-              {selectedIds.size > 0 && (
-                <>
-                  <button
-                    className="hover:text-primary transition-colors font-medium"
-                    onClick={handleMoveToCart}
-                  >
-                    {t("wishlist.addToCart")} ({selectedIds.size})
-                  </button>
-                  <button
-                    className="hover:text-red-500 transition-colors font-medium"
-                    onClick={handleRemoveSelected}
-                  >
-                    {t("wishlist.remove")} ({selectedIds.size})
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Items */}
-          <div className="divide-y divide-gray-200">
-            {isLoading
-              ? [...Array(3)].map((_, i) => <SkeletonListItem key={i} />)
-              : wishlistItems.map((product) => (
-                  <WishlistItem
-                    product={product}
-                    key={product.id}
-                    isSelected={selectedIds.has(product.id)}
-                    onToggleSelect={handleToggleSelect}
-                  />
-                ))}
-          </div>
+        <div className="divide-y divide-border">
+          {isLoading
+            ? [...Array(3)].map((_, i) => <SkeletonListItem key={i} />)
+            : wishlistItems.map((product) => (
+                <WishlistItem
+                  product={product}
+                  key={product.id}
+                  isSelected={selectedIds.has(product.id)}
+                  onToggleSelect={handleToggleSelect}
+                />
+              ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

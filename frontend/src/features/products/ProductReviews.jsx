@@ -5,6 +5,7 @@ import reviewService from "./reviewService";
 import Spinner from "../../ui/Spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 function Stars({ rating }) {
@@ -15,8 +16,8 @@ function Stars({ rating }) {
           key={star}
           className={
             star <= rating
-              ? "w-4 h-4 fill-amber-400 text-amber-400"
-              : "w-4 h-4 text-gray-300"
+              ? "w-4 h-4 fill-brand-accent text-brand-accent"
+              : "w-4 h-4 text-border-strong"
           }
         />
       ))}
@@ -60,31 +61,34 @@ function ReviewForm({ productId, onCreated }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5 space-y-3"
+      className="bg-secondary/60 border border-border rounded-2xl p-5 sm:p-6 space-y-4"
     >
-      <p className="text-sm font-bold text-gray-700">{t("reviews.writeAReview")}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p className="text-sm font-bold text-primary">
+          {t("reviews.writeAReview")}
+        </p>
 
-      {/* Star picker */}
-      <div className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            type="button"
-            onClick={() => setRating(star)}
-            onMouseEnter={() => setHovered(star)}
-            onMouseLeave={() => setHovered(0)}
-            aria-label={t("reviews.rateStars").replace("{count}", star)}
-            className="p-0.5"
-          >
-            <Star
-              className={
-                star <= (hovered || rating)
-                  ? "w-6 h-6 fill-amber-400 text-amber-400"
-                  : "w-6 h-6 text-gray-300"
-              }
-            />
-          </button>
-        ))}
+        <div className="flex items-center gap-1">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              onClick={() => setRating(star)}
+              onMouseEnter={() => setHovered(star)}
+              onMouseLeave={() => setHovered(0)}
+              aria-label={t("reviews.rateStars").replace("{count}", star)}
+              className="p-0.5 cursor-pointer transition-transform hover:scale-110"
+            >
+              <Star
+                className={
+                  star <= (hovered || rating)
+                    ? "w-5 h-5 fill-brand-accent text-brand-accent"
+                    : "w-5 h-5 text-border-strong"
+                }
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
       <Textarea
@@ -93,14 +97,14 @@ function ReviewForm({ productId, onCreated }) {
         rows={3}
         maxLength={1000}
         placeholder={t("reviews.ratePlaceholder")}
-        className="resize-none"
+        className="resize-none bg-card"
       />
 
-      {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
+      {error && <Alert variant="destructive">{error}</Alert>}
 
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting && <Spinner size="sm" />}
-        {t("reviews.submitReview")}
+        <span>{t("reviews.submitReview")}</span>
       </Button>
     </form>
   );
@@ -116,7 +120,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
     try {
       const response = await reviewService.getReviews(productId);
       if (response.status === "success") setReviews(response.data);
-    } catch (err) {
+    } catch {
       setReviews([]);
     } finally {
       setIsLoading(false);
@@ -133,7 +137,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
         if (!cancelled && response.status === "success") {
           setReviews(response.data);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) setReviews([]);
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -151,7 +155,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
       await reviewService.deleteReview(productId, reviewId);
       await fetchReviews();
       onRatingChange?.();
-    } catch (err) {
+    } catch {
       // Row stays; nothing to clean up
     }
   }
@@ -159,12 +163,19 @@ export default function ProductReviews({ productId, onRatingChange }) {
   const alreadyReviewed = reviews.some((r) => r.userId === user?.id);
 
   return (
-    <section className="border-t border-gray-100 pt-8 mb-12">
-      <h2 className="text-lg sm:text-xl font-extrabold text-primary mb-5">
-        {t("reviews.title")}{reviews.length > 0 ? ` (${reviews.length})` : ""}
-      </h2>
+    <section className="border-t border-border pt-10 mb-14 space-y-6">
+      <div className="flex items-center gap-3">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+          {t("reviews.title")}
+        </h2>
+        {reviews.length > 0 && (
+          <span className="rounded-full bg-secondary border border-border px-3 py-0.5 text-xs font-bold text-primary">
+            {reviews.length}
+          </span>
+        )}
+      </div>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {isAuthenticated && !alreadyReviewed && (
           <ReviewForm
             productId={productId}
@@ -180,18 +191,19 @@ export default function ProductReviews({ productId, onRatingChange }) {
             <Spinner size="md" />
           </div>
         ) : reviews.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-4">
-            {t("reviews.noReviewsYet")}{isAuthenticated ? "" : ` — ${t("reviews.loginToReview")}`}.
-          </p>
+          <div className="rounded-2xl bg-card border border-border p-6 text-sm text-muted-foreground">
+            {t("reviews.noReviewsYet")}
+            {isAuthenticated ? "" : ` — ${t("reviews.loginToReview")}`}.
+          </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {reviews.map((review) => (
               <li
                 key={review.id}
-                className="bg-white border border-gray-100 rounded-xl p-4 sm:p-5 space-y-2"
+                className="bg-card border border-border rounded-2xl p-5 space-y-3 shadow-2xs"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-bold">
+                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">
                     {review.firstName.charAt(0)}
                   </div>
                   <div className="min-w-0">
@@ -202,13 +214,13 @@ export default function ProductReviews({ productId, onRatingChange }) {
                       {new Date(review.createdAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="ml-auto flex items-center gap-3">
+                  <div className="ml-auto flex items-center gap-2.5">
                     <Stars rating={review.rating} />
                     {(user?.id === review.userId || user?.role === "ADMIN") && (
                       <button
                         onClick={() => handleDelete(review.id)}
                         aria-label={t("reviews.deleteReview")}
-                        className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
+                        className="p-1.5 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -216,7 +228,7 @@ export default function ProductReviews({ productId, onRatingChange }) {
                   </div>
                 </div>
                 {review.comment && (
-                  <p className="text-sm text-gray-700 leading-relaxed">
+                  <p className="text-sm text-foreground/85 leading-relaxed">
                     {review.comment}
                   </p>
                 )}

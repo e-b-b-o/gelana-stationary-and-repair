@@ -13,9 +13,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/* ══════════════════════════════════════════
-   STEP 1 — CONTACT
-══════════════════════════════════════════ */
 export function ContactStep({ data, onChange, onContinue, onCancel }) {
   const [errors, setErrors] = useState({});
   const { t } = useLanguage();
@@ -28,13 +25,16 @@ export function ContactStep({ data, onChange, onContinue, onCancel }) {
     if (!Object.keys(e).length) onContinue();
   };
 
-  // Validator returns stable keys; translate them at render time
   const err = (key) => (errors[key] ? t(errors[key]) : undefined);
 
   return (
     <div className="flex flex-col gap-5 mt-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label={t("auth.firstName")} htmlFor="contact-first-name" error={err("firstName")}>
+        <Field
+          label={t("auth.firstName")}
+          htmlFor="contact-first-name"
+          error={err("firstName")}
+        >
           <Input
             id="contact-first-name"
             value={data.firstName}
@@ -43,7 +43,11 @@ export function ContactStep({ data, onChange, onContinue, onCancel }) {
             aria-invalid={!!errors.firstName}
           />
         </Field>
-        <Field label={t("auth.lastName")} htmlFor="contact-last-name" error={err("lastName")}>
+        <Field
+          label={t("auth.lastName")}
+          htmlFor="contact-last-name"
+          error={err("lastName")}
+        >
           <Input
             id="contact-last-name"
             value={data.lastName}
@@ -55,7 +59,11 @@ export function ContactStep({ data, onChange, onContinue, onCancel }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label={t("checkout.phone")} htmlFor="contact-phone" error={err("phone")}>
+        <Field
+          label={t("checkout.phone")}
+          htmlFor="contact-phone"
+          error={err("phone")}
+        >
           <div className="flex w-full min-w-0 gap-2">
             <Select
               value={data.phoneCode}
@@ -83,7 +91,11 @@ export function ContactStep({ data, onChange, onContinue, onCancel }) {
             />
           </div>
         </Field>
-        <Field label={t("auth.emailAddress")} htmlFor="contact-email" error={err("email")}>
+        <Field
+          label={t("auth.emailAddress")}
+          htmlFor="contact-email"
+          error={err("email")}
+        >
           <Input
             id="contact-email"
             type="email"
@@ -95,15 +107,11 @@ export function ContactStep({ data, onChange, onContinue, onCancel }) {
         </Field>
       </div>
 
-      <div className="flex flex-col gap-3 mt-4">
-        <Button onClick={handleContinue} className="w-full" size="lg">
+      <div className="flex flex-col sm:flex-row-reverse gap-3 mt-4">
+        <Button onClick={handleContinue} className="sm:flex-1" size="lg">
           {t("checkout.continueToDelivery")}
         </Button>
-        <Button
-          onClick={onCancel}
-          variant="ghost"
-          className="w-full text-gray-500"
-        >
+        <Button onClick={onCancel} variant="ghost" size="lg">
           {t("checkout.cancelOrder")}
         </Button>
       </div>

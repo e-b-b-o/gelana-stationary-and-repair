@@ -23,7 +23,6 @@ export default function UsersManagement() {
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  // loadError replaces the table; actionError shows above it (dismissible)
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
 
@@ -45,7 +44,7 @@ export default function UsersManagement() {
     }
 
     fetchUsers();
-  }, [page]);
+  }, [page, t]);
 
   async function handleToggleStatus(user) {
     setActionError(null);
@@ -63,7 +62,9 @@ export default function UsersManagement() {
       }
     } catch {
       setActionError(
-        `${t("adminExtra.failedToUpdateStatusOf")} ${user.firstName} ${user.lastName}`
+        `${t("adminExtra.failedToUpdateStatusOf")} ${user.firstName} ${
+          user.lastName
+        }`
       );
     }
   }
@@ -77,18 +78,21 @@ export default function UsersManagement() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">{t("adminExtra.customers")}</h1>
-        <p className="text-muted-foreground">{t("adminExtra.manageUsers")}</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+          {t("adminExtra.customers")}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {t("adminExtra.manageUsers")}
+        </p>
       </div>
 
-      {/* FILTER & SEARCH */}
-      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div className="bg-card p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="relative w-full sm:w-96">
-          <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             placeholder={t("adminExtra.searchCustomers")}
-            className="pl-10"
+            className="pl-10 rounded-full"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -98,14 +102,13 @@ export default function UsersManagement() {
         </p>
       </div>
 
-      {/* ACTION ERROR (dismissible, table stays visible) */}
       {actionError && (
         <Alert variant="destructive">
           <AlertDescription className="flex-1">{actionError}</AlertDescription>
           <button
             onClick={() => setActionError(null)}
             aria-label={t("adminExtra.dismiss")}
-            className="shrink-0 hover:opacity-70"
+            className="shrink-0 hover:opacity-70 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -121,74 +124,86 @@ export default function UsersManagement() {
           <AlertDescription>{loadError}</AlertDescription>
         </Alert>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-editorial)] overflow-hidden">
           <div className="overflow-x-auto">
             <Table className="whitespace-nowrap">
-            <TableHeader className="bg-gray-50 border-b border-gray-200">
-              <TableRow>
-                <TableHead className="px-6 py-4">{t("adminExtra.customer")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.email")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.role")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.totalOrders")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.status")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.joined")}</TableHead>
-                <TableHead className="px-6 py-4 text-right">{t("adminExtra.action")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="divide-gray-100">
-              {filteredUsers.map((user) => (
-                <TableRow key={user.id} className="hover:bg-gray-50">
-                  <TableCell className="px-6 py-4 font-bold text-primary">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs">
-                        {user.firstName.charAt(0)}
-                      </div>
-                      {user.firstName} {user.lastName}
-                    </div>
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-gray-600">{user.email}</TableCell>
-                  <TableCell className="px-6 py-4">
-                    <Badge variant={user.role === "ADMIN" ? "default" : "info"}>
-                      {user.role}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="px-6 py-4 font-semibold text-gray-600">{user.orderCount}</TableCell>
-                  <TableCell className="px-6 py-4">
-                    <Badge variant={user.isActive ? "success" : "destructive"}>
-                      {user.isActive ? t("adminExtra.active") : t("adminExtra.inactive")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-gray-500">
-                    {new Date(user.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-right">
-                    <button
-                      onClick={() => handleToggleStatus(user)}
-                      className={`text-xs font-semibold border rounded-lg px-3 py-1.5 transition-colors ${
-                        user.isActive
-                          ? "text-red-600 border-red-200 hover:border-red-400"
-                          : "text-green-600 border-green-200 hover:border-green-400"
-                      }`}
-                    >
-                      {user.isActive ? t("adminExtra.deactivate") : t("adminExtra.activate")}
-                    </button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filteredUsers.length === 0 && (
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan="7" className="px-6 py-8 text-center text-gray-500">
-                    {t("adminExtra.noCustomersFound")}
-                  </TableCell>
+                  <TableHead>{t("adminExtra.customer")}</TableHead>
+                  <TableHead>{t("adminExtra.email")}</TableHead>
+                  <TableHead>{t("adminExtra.role")}</TableHead>
+                  <TableHead>{t("adminExtra.totalOrders")}</TableHead>
+                  <TableHead>{t("adminExtra.status")}</TableHead>
+                  <TableHead>{t("adminExtra.joined")}</TableHead>
+                  <TableHead className="text-right">{t("adminExtra.action")}</TableHead>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell className="font-bold text-primary">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-secondary border border-border flex items-center justify-center text-primary text-xs font-bold shrink-0">
+                          {user.firstName.charAt(0)}
+                        </div>
+                        <span>
+                          {user.firstName} {user.lastName}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {user.email}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.role === "ADMIN" ? "accent" : "secondary"}>
+                        {user.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-semibold text-muted-foreground tabular-nums">
+                      {user.orderCount}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.isActive ? "success" : "destructive"}>
+                        {user.isActive
+                          ? t("adminExtra.active")
+                          : t("adminExtra.inactive")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <button
+                        onClick={() => handleToggleStatus(user)}
+                        className={`text-xs font-semibold border rounded-full px-3 py-1 transition-colors cursor-pointer ${
+                          user.isActive
+                            ? "text-red-600 border-red-200 hover:bg-red-50"
+                            : "text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                        }`}
+                      >
+                        {user.isActive
+                          ? t("adminExtra.deactivate")
+                          : t("adminExtra.activate")}
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {filteredUsers.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan="7"
+                      className="px-6 py-10 text-center text-muted-foreground"
+                    >
+                      {t("adminExtra.noCustomersFound")}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
           </div>
 
-          {/* PAGINATION */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-border">
               <Button
                 variant="minimal"
                 size="sm"

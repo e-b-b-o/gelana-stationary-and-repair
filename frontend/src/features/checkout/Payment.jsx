@@ -10,9 +10,6 @@ import Spinner from "../../ui/Spinner";
 import { Info } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-/* ══════════════════════════════════════════
-   STEP 3 — PAYMENT
-══════════════════════════════════════════ */
 export function PaymentStep({
   data,
   onChange,
@@ -49,19 +46,22 @@ export function PaymentStep({
     if (!Object.keys(e).length) onPlace();
   };
 
-  // Validator returns stable keys; translate them at render time
   const err = (key) => (errors[key] ? t(errors[key]) : undefined);
 
   return (
     <div className="flex flex-col gap-5 mt-8">
       <SummaryBar text={deliverySummary} />
 
-      <Alert variant="muted">
+      <Alert variant="info">
         <Info className="mt-0.5" />
         <span>{t("checkout.demoPaymentNote")}</span>
       </Alert>
 
-      <Field label={t("checkout.nameOnCard")} htmlFor="payment-card-name" error={err("cardName")}>
+      <Field
+        label={t("checkout.nameOnCard")}
+        htmlFor="payment-card-name"
+        error={err("cardName")}
+      >
         <Input
           id="payment-card-name"
           value={data.cardName}
@@ -71,7 +71,11 @@ export function PaymentStep({
         />
       </Field>
 
-      <Field label={t("checkout.cardNumber")} htmlFor="payment-card-number" error={err("cardNumber")}>
+      <Field
+        label={t("checkout.cardNumber")}
+        htmlFor="payment-card-number"
+        error={err("cardNumber")}
+      >
         <div className="relative">
           <Input
             id="payment-card-number"
@@ -82,11 +86,11 @@ export function PaymentStep({
             aria-invalid={!!errors.cardNumber}
             className="pr-24"
           />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-            <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-blue-800 border border-gray-200">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1.5">
+            <div className="px-1.5 h-5 bg-secondary rounded flex items-center justify-center text-[9px] font-bold text-primary border border-border">
               VISA
             </div>
-            <div className="w-8 h-5 bg-gray-100 rounded flex items-center justify-center text-[8px] font-bold text-red-600 border border-gray-200">
+            <div className="px-1.5 h-5 bg-brand-accent-soft rounded flex items-center justify-center text-[9px] font-bold text-brand-accent-ink border border-brand-accent/25">
               MC
             </div>
           </div>
@@ -94,7 +98,11 @@ export function PaymentStep({
       </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label={t("checkout.expiryDate")} htmlFor="payment-expiry" error={err("expiry")}>
+        <Field
+          label={t("checkout.expiryDate")}
+          htmlFor="payment-expiry"
+          error={err("expiry")}
+        >
           <Input
             id="payment-expiry"
             value={data.expiry}
@@ -116,31 +124,39 @@ export function PaymentStep({
         </Field>
       </div>
 
-      <label className="flex items-center gap-3 cursor-pointer select-none mt-2">
+      <label className="flex items-center gap-3 cursor-pointer select-none mt-1">
         <Checkbox
           checked={data.sameAddress}
-          onChange={(e) => onChange({ ...data, sameAddress: e.target.checked })}
+          onChange={(e) =>
+            onChange({ ...data, sameAddress: e.target.checked })
+          }
         />
-        <span className="text-sm text-gray-600 font-medium">
+        <span className="text-sm text-muted-foreground font-medium">
           {t("checkout.billingSameAsDelivery")}
         </span>
       </label>
 
-      <div className="flex flex-col gap-3 mt-4">
-        {orderError && <Alert variant="destructive">{orderError}</Alert>}
+      {orderError && <Alert variant="destructive">{orderError}</Alert>}
+
+      <div className="flex flex-col sm:flex-row-reverse gap-3 mt-3">
         <Button
           onClick={handlePlace}
-          className="w-full"
+          variant="accent"
+          className="sm:flex-1"
           size="lg"
           disabled={isProcessing}
         >
           {isProcessing && <Spinner size="sm" />}
-          {isProcessing ? t("checkout.processing") : t("checkout.placeOrderDemo")}
+          <span>
+            {isProcessing
+              ? t("checkout.processing")
+              : t("checkout.placeOrderDemo")}
+          </span>
         </Button>
         <Button
           onClick={onBack}
           variant="outline"
-          className="w-full"
+          size="lg"
           disabled={isProcessing}
         >
           {t("checkout.backToDelivery")}

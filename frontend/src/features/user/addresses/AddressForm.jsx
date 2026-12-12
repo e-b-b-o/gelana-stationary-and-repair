@@ -33,8 +33,8 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
   };
 
   return (
-    <div className="bg-gray-50 p-5 sm:p-6 rounded-xl border border-gray-200 mt-4 mb-6">
-      <h4 className="text-lg font-bold text-primary mb-4">
+    <div className="bg-secondary/60 p-5 sm:p-6 rounded-2xl border border-border mt-2 mb-4">
+      <h4 className="text-base sm:text-lg font-bold text-primary mb-4">
         {initialData ? t("addressForm.editAddress") : t("addressForm.addNewAddress")}
       </h4>
       {error && (
@@ -53,7 +53,10 @@ function AddressForm({ initialData = null, onSubmit, onCancel, isSubmitting }) {
               placeholder={t("addressForm.titlePh")}
             />
           </Field>
-          <Field label={t("addressForm.postalCode")} htmlFor="address-postal-code">
+          <Field
+            label={t("addressForm.postalCode")}
+            htmlFor="address-postal-code"
+          >
             <Input
               id="address-postal-code"
               name="postalCode"

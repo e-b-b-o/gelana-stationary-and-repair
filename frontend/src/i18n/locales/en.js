@@ -821,6 +821,32 @@ const en = {
     streetPh: "123 Main Street, Apt 4B",
     address: "Address",
   },
+
+  // ─── EDITORIAL & HOME SHOWCASE ───────────────────────────────────────────
+  editorial: {
+    heroEyebrow: "Addis Ababa · Stationery & Repair",
+    heroAnnotation: "book your repair online in 60s",
+    heroCaptionTitle: "Storefront & Repair Bench",
+    heroCaptionDesc: "Quality supplies & certified laptop diagnostics.",
+    categoriesEyebrow: "What We Offer",
+    featuredEyebrow: "Curated Selection",
+    repairEyebrow: "Repair Studio",
+    repairTitle: "Diagnostics & Precision Repair",
+    repairSubtitle:
+      "Select a service below and schedule a drop-off time that works for you.",
+    repairAnnotation: "handled by experienced technicians",
+    processTitle: "How Booking Works",
+    whyUsEyebrow: "Why GelanaTech",
+    ctaEyebrow: "Ready When You Are",
+    authPanelEyebrow: "GelanaTech Account",
+    authPanelTitle: "Stationery, Parts & Repair in One Place",
+    authPanelDesc:
+      "Track your orders, manage delivery addresses, and monitor repair bookings anytime.",
+    bookingSummaryEyebrow: "Service Overview",
+    quickSpecs: "Quick Details",
+    secureAccount: "Account Access",
+    filtersLabel: "Refine Selection",
+  },
 };
 
 export default en;

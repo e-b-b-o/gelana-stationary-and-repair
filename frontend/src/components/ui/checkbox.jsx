@@ -6,7 +6,7 @@ function Checkbox({ className, ...props }) {
     <input
       type="checkbox"
       className={cn(
-        "size-4 shrink-0 cursor-pointer rounded border-input accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50",
+        "size-4 shrink-0 cursor-pointer rounded border-input accent-brand-accent-dark outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/50 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

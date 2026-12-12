@@ -1,8 +1,9 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useOrder } from "./OrderContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ORDER_STATUS_VARIANTS } from "./Orders";
+import { ORDER_STATUS_VARIANTS } from "./orderConstants";
 import { SkeletonOrderCard } from "../../ui/Skeleton";
 import { getImageUrl } from "../../utils/getImageUrl";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -13,12 +14,11 @@ export default function OrderDetails() {
   const { orders, isLoading } = useOrder();
   const { t } = useLanguage();
 
-  // Route params are strings; backend ids are numbers
   const order = orders.find((o) => String(o.id) === id);
 
   if (isLoading && !order) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 min-h-screen space-y-4">
+      <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 min-h-[75vh] space-y-4">
         <SkeletonOrderCard />
         <SkeletonOrderCard />
       </div>
@@ -27,9 +27,13 @@ export default function OrderDetails() {
 
   if (!order) {
     return (
-      <div className="min-h-[calc(100vh-60px)] flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-bold mb-4 text-center">{t("errors.pageNotFound")}</h2>
-        <Button to="/orders">{t("common.back")}</Button>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
+        <div className="rounded-3xl bg-card border border-border p-8 text-center space-y-4 shadow-[var(--shadow-editorial)]">
+          <h2 className="text-2xl font-bold text-primary">
+            {t("errors.pageNotFound")}
+          </h2>
+          <Button to="/orders">{t("common.back")}</Button>
+        </div>
       </div>
     );
   }
@@ -41,100 +45,103 @@ export default function OrderDetails() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 min-h-screen">
-      <Link
-        to="/orders"
-        className="text-sm font-bold text-gray-500 hover:text-black mb-6 inline-block"
-      >
-        &larr; {t("common.back")}
-      </Link>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-[75vh] space-y-6 animate-fade-in-up">
+      <Button to="/orders" variant="minimal" size="sm" className="rounded-full">
+        <ArrowLeft className="w-4 h-4" />
+        <span>{t("common.back")}</span>
+      </Button>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-10">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-gray-100 pb-8">
+      <div className="bg-card rounded-3xl shadow-[var(--shadow-editorial)] border border-border p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-border pb-8">
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold mb-2 text-primary">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-1.5 text-primary font-mono">
               {t("orders.order")} ORD-{order.id}
             </h1>
-            <p className="text-sm text-gray-500">
-              {t("orders.placedOn")} {new Date(order.created_at).toLocaleDateString()} at{" "}
+            <p className="text-sm text-muted-foreground">
+              {t("orders.placedOn")}{" "}
+              {new Date(order.created_at).toLocaleDateString()} ·{" "}
               {new Date(order.created_at).toLocaleTimeString()}
             </p>
           </div>
           <div>
             <Badge
               variant={ORDER_STATUS_VARIANTS[order.status] || "secondary"}
-              className="text-sm px-4 py-1.5 uppercase tracking-wider"
+              className="text-xs px-4 py-1.5 uppercase tracking-wider"
             >
               {order.status}
             </Badge>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-10 mb-10">
+        <div className="grid md:grid-cols-2 gap-6 mb-10 rounded-2xl bg-secondary/60 border border-border p-5 sm:p-6">
           <div>
-            <h3 className="text-sm text-gray-400 font-bold uppercase tracking-wider mb-4">
+            <h3 className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-2.5">
               {t("checkout.deliveryAddress")}
             </h3>
             {order.address ? (
-              <>
-                <p className="text-gray-600">{order.address}</p>
-                <p className="text-gray-600">
+              <div className="space-y-0.5 text-sm text-foreground">
+                <p className="font-semibold">{order.address}</p>
+                <p className="text-muted-foreground">
                   {[order.city, order.postal_code].filter(Boolean).join(" ")}
                 </p>
-                <p className="text-gray-600">{order.country}</p>
-              </>
+                <p className="text-muted-foreground">{order.country}</p>
+              </div>
             ) : (
-              <p className="text-gray-500 text-sm">
+              <p className="text-muted-foreground text-sm">
                 {t("checkout.noAddresses")}
               </p>
             )}
           </div>
           <div>
-            <h3 className="text-sm text-gray-400 font-bold uppercase tracking-wider mb-4">
+            <h3 className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-2.5">
               {t("checkout.payment") || "Payment"}
             </h3>
-            <p className="text-gray-600 text-sm">
-              Demo checkout — no charge recorded.
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("checkout.demoPaymentNote")}
             </p>
           </div>
         </div>
 
         <div>
-          <h3 className="text-sm text-gray-400 font-bold uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">
+          <h3 className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-4 border-b border-border pb-2.5">
             {t("checkout.orderSummary")}
           </h3>
-          <div className="space-y-4 mb-8">
+          <div className="divide-y divide-border mb-8">
             {items.map((item) => (
               <div
                 key={item.product_id}
-                className="flex items-center gap-4 py-2"
+                className="flex items-center gap-4 py-3.5"
               >
                 <img
                   src={getImageUrl(item.image_url, 200)}
                   alt={item.name}
-                  className="w-16 h-16 object-cover rounded bg-gray-50"
+                  className="w-16 h-16 object-cover rounded-xl border border-border bg-secondary/70"
                 />
-                <div className="flex-1">
-                  <h4 className="font-bold text-sm line-clamp-1">
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-sm text-primary line-clamp-1">
                     {item.name}
                   </h4>
-                  <p className="text-gray-500 text-sm">{t("cart.quantity")}: {item.quantity}</p>
+                  <p className="text-muted-foreground text-xs mt-0.5">
+                    {t("cart.quantity")}: {item.quantity}
+                  </p>
                 </div>
-                <div className="font-bold">
+                <div className="font-bold text-primary tabular-nums">
                   {formatCurrency(Number(item.price) * item.quantity)}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-gray-100 pt-6 space-y-3 max-w-sm ml-auto">
-            <div className="flex justify-between text-gray-500 text-sm font-bold">
+          <div className="border-t border-border pt-6 space-y-3 max-w-sm ml-auto">
+            <div className="flex justify-between text-muted-foreground text-sm font-semibold">
               <span>{t("cart.subtotal")}</span>
-              <span>{formatCurrency(subtotal)}</span>
+              <span className="tabular-nums">{formatCurrency(subtotal)}</span>
             </div>
-            <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-gray-100">
+            <div className="flex justify-between text-lg font-bold text-primary pt-3 border-t border-border">
               <span>{t("cart.total")}</span>
-              <span>{formatCurrency(Number(order.total_amount))}</span>
+              <span className="tabular-nums">
+                {formatCurrency(Number(order.total_amount))}
+              </span>
             </div>
           </div>
         </div>

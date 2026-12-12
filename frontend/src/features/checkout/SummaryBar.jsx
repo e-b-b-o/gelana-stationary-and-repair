@@ -1,8 +1,9 @@
 export function SummaryBar({ text }) {
   if (!text) return null;
   return (
-    <div className="mb-6 rounded-md bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700 font-medium">
-      {text}
+    <div className="mb-2 rounded-2xl bg-secondary/75 border border-border px-4 py-3 text-sm text-primary font-medium flex items-center gap-2.5">
+      <span className="h-2 w-2 rounded-full bg-brand-accent shrink-0" />
+      <span className="truncate">{text}</span>
     </div>
   );
 }

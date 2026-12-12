@@ -6,13 +6,14 @@ import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Spinner from "../../ui/Spinner";
 import EmptyState from "../../ui/EmptyState";
-import { Wrench, MessageSquare } from "lucide-react";
+import { Wrench, MessageSquare, Plus } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { SectionHeading } from "@/components/ui/section-heading";
 
 const STATUS_VARIANTS = {
   pending: "warning",
   reviewed: "info",
-  in_progress: "info",
+  in_progress: "accent",
   completed: "success",
   cancelled: "destructive",
 };
@@ -46,7 +47,7 @@ export default function MyBookings() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-20">
+      <div className="flex justify-center py-24">
         <Spinner size="lg" />
       </div>
     );
@@ -54,8 +55,8 @@ export default function MyBookings() {
 
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <p className="text-red-600 font-medium">{error}</p>
+      <div className="max-w-5xl mx-auto px-4 py-20 text-center">
+        <Alert variant="destructive">{error}</Alert>
       </div>
     );
   }
@@ -90,90 +91,103 @@ export default function MyBookings() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-screen animate-fade-in-up">
-      <div className="space-y-1 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-primary">{t("myBookings.title")}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t("myBookings.subtitle")}</p>
-        </div>
-        <Button to="/booking">{t("myBookings.newBooking")}</Button>
-      </div>
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-[75vh] space-y-8 animate-fade-in-up">
+      <SectionHeading
+        eyebrow={t("editorial.repairEyebrow")}
+        title={t("myBookings.title")}
+        subtitle={t("myBookings.subtitle")}
+        action={
+          <Button variant="accent" to="/booking">
+            <Plus className="w-4 h-4" />
+            <span>{t("myBookings.newBooking").replace("+ ", "")}</span>
+          </Button>
+        }
+      />
 
-      {actionError && (
-        <Alert variant="destructive" className="mb-6">
-          {actionError}
-        </Alert>
-      )}
+      {actionError && <Alert variant="destructive">{actionError}</Alert>}
 
       <div className="space-y-4">
         {bookings.map((booking) => (
           <div
             key={booking.id}
-            className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6 hover:shadow-md transition-shadow duration-200"
+            className="bg-card rounded-2xl border border-border p-5 sm:p-7 shadow-[var(--shadow-editorial)] hover:border-border-strong transition-all duration-200"
           >
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-              {/* LEFT: main info */}
-              <div className="space-y-3 flex-1">
+              <div className="space-y-4 flex-1">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="font-extrabold text-base sm:text-lg">
+                  <span className="font-bold font-mono text-base sm:text-lg text-primary">
                     BKG-{String(booking.id).padStart(4, "0")}
                   </span>
                   <StatusBadge status={booking.status} />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-3 text-sm rounded-xl bg-secondary/50 border border-border p-4">
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.device")}</p>
-                    <p className="font-medium text-primary mt-0.5">
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t("myBookings.device")}
+                    </p>
+                    <p className="font-semibold text-primary mt-0.5">
                       {booking.deviceBrand}
                       {booking.deviceModel ? ` — ${booking.deviceModel}` : ""}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.type")}</p>
-                    <p className="font-medium text-primary mt-0.5">{booking.deviceType}</p>
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t("myBookings.type")}
+                    </p>
+                    <p className="font-semibold text-primary mt-0.5">
+                      {booking.deviceType}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.service")}</p>
-                    <p className="font-medium text-primary mt-0.5">{booking.serviceType}</p>
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t("myBookings.service")}
+                    </p>
+                    <p className="font-semibold text-primary mt-0.5">
+                      {booking.serviceType}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.preferredDate")}</p>
-                    <p className="font-medium text-primary mt-0.5">
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t("myBookings.preferredDate")}
+                    </p>
+                    <p className="font-semibold text-primary mt-0.5">
                       {new Date(booking.preferredDate).toLocaleDateString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("myBookings.submitted")}</p>
-                    <p className="font-medium text-primary mt-0.5">
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t("myBookings.submitted")}
+                    </p>
+                    <p className="font-semibold text-primary mt-0.5">
                       {new Date(booking.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
 
-                {/* Admin Notes */}
                 {booking.adminNotes && (
-                  <div className="flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 mt-1">
-                    <MessageSquare className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                  <div className="flex items-start gap-2.5 bg-brand-accent-soft/65 border border-brand-accent/25 rounded-xl px-4 py-3">
+                    <MessageSquare className="w-4 h-4 text-brand-accent-ink mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-0.5">
+                      <p className="text-xs font-bold text-brand-accent-ink uppercase tracking-wider mb-0.5">
                         {t("myBookings.noteFromTeam")}
                       </p>
-                      <p className="text-sm text-blue-800">{booking.adminNotes}</p>
+                      <p className="text-sm text-primary">{booking.adminNotes}</p>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* RIGHT: actions */}
               {booking.status === "pending" && (
                 <div className="shrink-0">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => setCancellingId(booking.id)}
-                    className="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors border border-red-200 hover:border-red-400 rounded-lg px-3 py-1.5"
+                    className="border-red-200 text-red-600 hover:bg-red-600 hover:border-red-600 hover:text-white"
                   >
                     {t("myBookings.cancel")}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -192,6 +206,6 @@ export default function MyBookings() {
         loading={isCancelling}
         onConfirm={handleConfirmCancel}
       />
-    </div>
+    </section>
   );
 }

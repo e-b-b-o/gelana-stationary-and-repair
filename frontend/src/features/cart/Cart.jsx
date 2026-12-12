@@ -6,7 +6,7 @@ import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
-import { Check } from "lucide-react";
+import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 function Cart() {
@@ -42,49 +42,44 @@ function Cart() {
   const deliveryFee = totalPrice > 500 ? 0 : 50;
 
   return (
-    <section className="py-10 sm:py-16 md:py-20 animate-fade-in-up">
+    <section className="py-10 sm:py-14 animate-fade-in-up">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1.6fr_0.7fr]">
-          {/* LEFT */}
-          <div className="space-y-5 sm:space-y-6 min-w-0">
-            {/* Heading */}
+        <div className="grid gap-8 lg:grid-cols-12 items-start">
+          {/* LEFT: Cart Items (8 cols) */}
+          <div className="lg:col-span-8 space-y-6 min-w-0">
             <div className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-semibold text-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
+                <span>{t("common.secureCheckout")}</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-primary">
                 {t("cart.title")}
               </h1>
-              <p className="text-sm text-gray-500">
-                {t("common.secureCheckout")}
-              </p>
             </div>
 
-            {/* Cart Container */}
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-editorial)]">
               {/* Toolbar */}
-              <div className="flex flex-col gap-3 border-b border-gray-200 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                {/* Left */}
-                <div
-                  className="flex items-center gap-2 cursor-pointer"
+              <div className="flex flex-col gap-3 border-b border-border bg-secondary/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <button
+                  type="button"
+                  className="flex items-center gap-2.5 cursor-pointer text-left"
                   onClick={handleSelectAll}
                 >
-                  <div className="pt-1 shrink-0">
-                    {allSelected ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded border border-black bg-black text-white">
-                        <Check className="h-3 w-3" />
-                      </div>
-                    ) : (
-                      <div className="h-5 w-5 rounded border border-gray-300 bg-white" />
-                    )}
-                  </div>
-
-                  <span className="text-sm font-medium text-gray-700">
-                    {selectedIds.size}/{cartItems.length} {t("cart.items")} {t("common.all").toLowerCase()}
+                  {allSelected ? (
+                    <div className="flex h-5 w-5 items-center justify-center rounded-md border border-brand-accent-dark bg-brand-accent-dark text-white">
+                      <Check className="h-3.5 w-3.5" />
+                    </div>
+                  ) : (
+                    <div className="h-5 w-5 rounded-md border border-border-strong bg-card" />
+                  )}
+                  <span className="text-sm font-semibold text-primary">
+                    {selectedIds.size}/{cartItems.length} {t("cart.items")}
                   </span>
-                </div>
+                </button>
 
-                {/* Right */}
-                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                <div className="flex flex-wrap items-center gap-4 text-sm">
                   <NavLink
-                    className="hover:text-black transition-colors"
+                    className="font-medium text-muted-foreground hover:text-primary transition-colors"
                     to="/wishlist"
                   >
                     {t("nav.wishlist")}
@@ -92,7 +87,8 @@ function Cart() {
 
                   {selectedIds.size > 0 && (
                     <button
-                      className="hover:text-red-500 transition-colors"
+                      type="button"
+                      className="font-semibold text-red-600 hover:text-red-700 transition-colors cursor-pointer"
                       onClick={handleRemoveSelected}
                     >
                       {t("cart.remove")} ({selectedIds.size})
@@ -102,7 +98,7 @@ function Cart() {
               </div>
 
               {/* Items */}
-              <div className="divide-y divide-gray-200">
+              <div className="divide-y divide-border">
                 {cartItems.map((product) => (
                   <CartItem
                     product={product}
@@ -115,59 +111,63 @@ function Cart() {
             </div>
           </div>
 
-          {/* RIGHT */}
-          <div className="min-w-0">
-            <div className="rounded-xl shadow-sm border border-gray-200 bg-white p-4 sm:p-5 lg:sticky lg:top-24">
-              <div className="space-y-4 sm:space-y-5">
-                {/* Title */}
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
+          {/* RIGHT: Sticky Summary (4 cols) */}
+          <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
+            <div className="rounded-3xl bg-secondary/70 border border-border p-3">
+              <div className="rounded-2xl bg-card border border-border p-6 space-y-5 shadow-2xs">
+                <h3 className="text-xl font-bold tracking-tight text-primary">
                   {t("checkout.orderSummary")}
                 </h3>
 
-                {/* Summary */}
-                <div className="space-y-3 text-gray-600">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between text-muted-foreground">
                     <span>{t("cart.subtotal")}</span>
-                    <span className="font-medium">
+                    <span className="font-semibold text-primary tabular-nums">
                       {formatCurrency(totalPrice)}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between text-muted-foreground">
                     <span>{t("checkout.shipping")}</span>
-                    <span className="font-medium">
-                      {deliveryFee === 0 ? t("checkout.free") : formatCurrency(deliveryFee)}
+                    <span className="font-semibold text-primary tabular-nums">
+                      {deliveryFee === 0
+                        ? t("checkout.free")
+                        : formatCurrency(deliveryFee)}
                     </span>
                   </div>
                 </div>
 
-                {/* Divider */}
-                <div className="border-t border-gray-200 pt-4">
+                <div className="border-t border-border pt-4 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-lg sm:text-xl font-bold text-gray-900">
+                    <span className="text-lg font-bold text-primary">
                       {t("cart.total")}
                     </span>
-
-                    <span className="text-lg sm:text-xl font-bold text-gray-900">
+                    <span className="text-xl font-bold text-primary tabular-nums">
                       {formatCurrency(totalPrice + deliveryFee)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    {t("checkout.free")} delivery on orders over {formatCurrency(500)}.
+                  <p className="text-xs text-muted-foreground">
+                    {t("checkout.free")} · {formatCurrency(500)}+
                   </p>
                 </div>
 
-                {/* Checkout */}
                 <Button
-                  className="w-full justify-center"
+                  size="lg"
+                  variant="accent"
+                  className="w-full"
                   to={isAuthenticated ? "/checkout" : "/login"}
                 >
-                  {t("cart.checkout")}
+                  <span>{t("cart.checkout")}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Button>
+
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground pt-1">
+                  <ShieldCheck className="w-4 h-4 text-brand-accent-dark shrink-0" />
+                  <span>{t("common.secureCheckout")}</span>
+                </div>
               </div>
             </div>
           </div>
-          {/* END RIGHT */}
         </div>
       </div>
     </section>

@@ -25,19 +25,19 @@ import { useLanguage } from "../../../i18n/LanguageContext";
 const STATUSES = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
 const STATUS_VARIANTS = {
-  pending:    "warning",
-  processing: "info",
-  shipped:    "info",
-  delivered:  "success",
-  cancelled:  "destructive",
+  pending: "warning",
+  processing: "accent",
+  shipped: "info",
+  delivered: "success",
+  cancelled: "destructive",
 };
 
 const STATUS_KEYS = {
-  pending:    "orders.pending",
+  pending: "orders.pending",
   processing: "orders.processing",
-  shipped:    "orders.shipped",
-  delivered:  "orders.delivered",
-  cancelled:  "orders.cancelled",
+  shipped: "orders.shipped",
+  delivered: "orders.delivered",
+  cancelled: "orders.cancelled",
 };
 
 function OrderRow({ order, onStatusChange }) {
@@ -55,35 +55,37 @@ function OrderRow({ order, onStatusChange }) {
   }
 
   return (
-    <TableRow className="hover:bg-gray-50">
-      <TableCell className="px-6 py-4 font-bold text-primary">
+    <TableRow>
+      <TableCell className="font-bold font-mono text-primary">
         ORD-{String(order.id).padStart(4, "0")}
       </TableCell>
-      <TableCell className="px-6 py-4">
-        <p className="font-medium">
+      <TableCell>
+        <p className="font-semibold text-primary">
           {order.firstName} {order.lastName}
         </p>
         <p className="text-xs text-muted-foreground">{order.email}</p>
       </TableCell>
-      <TableCell className="px-6 py-4 text-gray-500">
+      <TableCell className="text-muted-foreground">
         {new Date(order.createdAt).toLocaleDateString()}
       </TableCell>
-      <TableCell className="px-6 py-4">{order.itemCount}</TableCell>
-      <TableCell className="px-6 py-4 font-extrabold">
+      <TableCell className="tabular-nums">{order.itemCount}</TableCell>
+      <TableCell className="font-bold tabular-nums">
         {formatCurrency(Number(order.totalAmount))}
       </TableCell>
-      <TableCell className="px-6 py-4">
+      <TableCell>
         <Badge variant={STATUS_VARIANTS[order.status] || "secondary"}>
-          {STATUS_KEYS[order.status] ? t(STATUS_KEYS[order.status]) : order.status}
+          {STATUS_KEYS[order.status]
+            ? t(STATUS_KEYS[order.status])
+            : order.status}
         </Badge>
       </TableCell>
-      <TableCell className="px-6 py-4 text-right">
+      <TableCell className="text-right">
         <Select
           value={order.status}
           onValueChange={handleChange}
           disabled={isSaving}
         >
-          <SelectTrigger className="h-9 w-36 ml-auto">
+          <SelectTrigger className="h-9 w-36 ml-auto rounded-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -103,7 +105,6 @@ export default function OrdersManagement() {
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("all");
-  // loadError replaces the table; actionError shows above it (dismissible)
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const { t } = useLanguage();
@@ -136,12 +137,17 @@ export default function OrdersManagement() {
       const response = await orderService.adminUpdateOrderStatus(id, status);
       if (response.status === "success") {
         setOrders((prev) =>
-          prev.map((o) => (o.id === id ? { ...o, status: response.data.status } : o))
+          prev.map((o) =>
+            o.id === id ? { ...o, status: response.data.status } : o
+          )
         );
       }
     } catch {
       setActionError(
-        `${t("adminExtra.failedToUpdateOrder")} ORD-${String(id).padStart(4, "0")}`
+        `${t("adminExtra.failedToUpdateOrder")} ORD-${String(id).padStart(
+          4,
+          "0"
+        )}`
       );
     }
   }
@@ -150,13 +156,16 @@ export default function OrdersManagement() {
     <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-primary">{t("admin.orders")}</h1>
-          <p className="text-muted-foreground">{t("adminExtra.manageOrders")}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+            {t("admin.orders")}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t("adminExtra.manageOrders")}
+          </p>
         </div>
 
-        {/* Status filter */}
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48 rounded-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -170,14 +179,13 @@ export default function OrdersManagement() {
         </Select>
       </div>
 
-      {/* ACTION ERROR (dismissible, table stays visible) */}
       {actionError && (
         <Alert variant="destructive">
           <AlertDescription className="flex-1">{actionError}</AlertDescription>
           <button
             onClick={() => setActionError(null)}
             aria-label={t("adminExtra.dismiss")}
-            className="shrink-0 hover:opacity-70"
+            className="shrink-0 hover:opacity-70 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -193,34 +201,40 @@ export default function OrdersManagement() {
           <AlertDescription>{loadError}</AlertDescription>
         </Alert>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-6 py-16 text-center text-muted-foreground">
-          {t("adminExtra.noOrdersFound")}{statusFilter !== "all" ? ` ${t("adminExtra.withStatus")} "${t(STATUS_KEYS[statusFilter])}"` : ""}.
+        <div className="bg-card rounded-2xl border border-border shadow-2xs px-6 py-16 text-center text-muted-foreground">
+          {t("adminExtra.noOrdersFound")}
+          {statusFilter !== "all"
+            ? ` ${t("adminExtra.withStatus")} "${t(STATUS_KEYS[statusFilter])}"`
+            : ""}
+          .
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-editorial)] overflow-hidden">
           <div className="overflow-x-auto">
             <Table className="whitespace-nowrap">
-            <TableHeader className="bg-gray-50 border-b border-gray-200">
-              <TableRow>
-                <TableHead className="px-6 py-4">{t("adminExtra.orderId")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.customer")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.date")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.items")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.total")}</TableHead>
-                <TableHead className="px-6 py-4">{t("adminExtra.status")}</TableHead>
-                <TableHead className="px-6 py-4 text-right">{t("adminExtra.updateStatusCol")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="divide-gray-100">
-              {orders.map((order) => (
-                <OrderRow
-                  key={order.id}
-                  order={order}
-                  onStatusChange={handleStatusChange}
-                />
-              ))}
-            </TableBody>
-          </Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("adminExtra.orderId")}</TableHead>
+                  <TableHead>{t("adminExtra.customer")}</TableHead>
+                  <TableHead>{t("adminExtra.date")}</TableHead>
+                  <TableHead>{t("adminExtra.items")}</TableHead>
+                  <TableHead>{t("adminExtra.total")}</TableHead>
+                  <TableHead>{t("adminExtra.status")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("adminExtra.updateStatusCol")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((order) => (
+                  <OrderRow
+                    key={order.id}
+                    order={order}
+                    onStatusChange={handleStatusChange}
+                  />
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

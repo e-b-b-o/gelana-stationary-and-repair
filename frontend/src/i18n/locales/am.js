@@ -734,6 +734,28 @@ const am = {
     streetPh: "123 ዋና መንገድ",
     address: "አድራሻ",
   },
+  editorial: {
+    heroEyebrow: "አዲስ አበባ · የጽሕፈት መሣሪያዎች እና ጥገና",
+    heroAnnotation: "በ60 ሰከንድ ውስጥ ጥገና ያስይዙ",
+    heroCaptionTitle: "መደብር እና የጥገና ማዕከል",
+    heroCaptionDesc: "ጥራት ያላቸው ዕቃዎች እና የላፕቶፕ ምርመራ።",
+    categoriesEyebrow: "አገልግሎቶቻችን",
+    featuredEyebrow: "የተመረጡ ምርቶች",
+    repairEyebrow: "የጥገና ክፍል",
+    repairTitle: "ምርመራ እና ትክክለኛ ጥገና",
+    repairSubtitle: "ከታች ያለውን አገልግሎት ይምረጡ እና የሚመችዎትን ቀን ያስይዙ።",
+    repairAnnotation: "በልምድ ባላቸው ባለሙያዎች የሚሰጥ",
+    processTitle: "ቦታ ማስያዝ እንዴት ይሰራል",
+    whyUsEyebrow: "ለምን ገላናቴክ",
+    ctaEyebrow: "ለመጀመር ዝግጁ ነን",
+    authPanelEyebrow: "የገላናቴክ መለያ",
+    authPanelTitle: "የጽሕፈት መሣሪያ፣ ክፍሎች እና ጥገና በአንድ ቦታ",
+    authPanelDesc: "ትዕዛዞችዎን ይከታተሉ፣ የመላኪያ አድራሻዎችን ያስተዳድሩ እና የጥገና ቀጠሮዎችን ይመልከቱ።",
+    bookingSummaryEyebrow: "የአገልግሎት መግለጫ",
+    quickSpecs: "ፈጣን ዝርዝሮች",
+    secureAccount: "የመለያ መግቢያ",
+    filtersLabel: "ምርጫን አጣራ",
+  },
 };
 
 export default am;

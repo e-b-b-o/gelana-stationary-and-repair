@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand identity — monochrome, systematized to shadcn semantic names */
+  /* ── THREE-COLOR BRAND SYSTEM ──────────────────────────────────────────────
+     1. Primary Ink (preserved):       #222222
+     2. Canvas & Surface (preserved):  #f8f8f8 / #ffffff / #efeeea
+     3. Complementary Accent (new):    #ff5a36 (Signal Coral-Orange)
+  ────────────────────────────────────────────────────────────────────────── */
   --color-background: #f8f8f8;
   --color-foreground: #222222;
   --color-card: #ffffff;
@@ -10,32 +14,58 @@
   --color-popover-foreground: #222222;
   --color-primary: #222222;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #f4f4f5;
+  --color-secondary: #efeeea;
   --color-secondary-foreground: #222222;
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #666666;
-  --color-accent: #f4f4f5;
+  --color-muted: #f1f0ec;
+  --color-muted-foreground: #5c5c58;
+  --color-accent: #f1f0ec;
   --color-accent-foreground: #222222;
+
+  /* Brand Accent Tokens (Strategic Accent #3) */
+  --color-brand-accent: #ff5a36;
+  --color-brand-accent-dark: #d94422;
+  --color-brand-accent-soft: #fff0ec;
+  --color-brand-accent-ink: #a82d10;
+
+  /* Semantic Status & Borders */
   --color-destructive: #dc2626;
   --color-destructive-foreground: #ffffff;
-  --color-border: #e5e7eb;
-  --color-input: #e5e7eb;
+  --color-success: #177a42;
+  --color-success-soft: #e6f4ec;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-border: #e4e3de;
+  --color-border-strong: #cfcec7;
+  --color-input: #dfded8;
   --color-ring: #222222;
-  --color-surface: #ffffff; /* legacy alias */
+  --color-surface: #ffffff;
+  --color-tray: #efeeea;
 
-  --radius: 0.75rem;
-  --font-sans: "Inter", sans-serif;
+  /* Radii & Shadows */
+  --radius: 1rem;
+  --radius-sm: 0.625rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --shadow-editorial: 0 1px 2px rgba(34, 34, 34, 0.04), 0 8px 24px -12px rgba(34, 34, 34, 0.08);
+  --shadow-editorial-lg: 0 4px 12px rgba(34, 34, 34, 0.05), 0 20px 44px -16px rgba(34, 34, 34, 0.14);
 
-  --animate-fade-in-up: fade-in-up 0.45s ease-out both;
-  --animate-fade-in: fade-in 0.3s ease-out both;
-  --animate-slide-up: slide-up 0.35s ease-out both;
-  --animate-zoom-in: zoom-in 0.15s ease-out both;
-  --animate-slide-down: slide-down 0.15s ease-out both;
+  /* Typography */
+  --font-sans: "General Sans", "Noto Sans Ethiopic", "Inter", system-ui, -apple-system, sans-serif;
+  --font-hand: "Nothing You Could Do", "General Sans", "Noto Sans Ethiopic", cursive;
+
+  /* Motion Tokens */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in-up: fade-in-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-zoom-in: zoom-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-down: slide-down 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-marquee: marquee 32s linear infinite;
 
   @keyframes fade-in-up {
     0% {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px);
     }
     100% {
       opacity: 1;
@@ -51,7 +81,7 @@
   @keyframes slide-up {
     0% {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
     100% {
       opacity: 1;
@@ -73,21 +103,121 @@
   @keyframes slide-down {
     0% {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-6px);
     }
     100% {
       opacity: 1;
       transform: translateY(0);
     }
   }
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
 }
 
-/* Global smooth scrolling */
+/* Global Typography & Base Rules */
 html {
   scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Prevent horizontal overflow on all pages */
 body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   overflow-x: hidden;
+  line-height: 1.55;
+}
+
+/* Multilingual Ethiopic tuning: Amharic script benefits from slightly looser line height */
+html[lang="am"] body {
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+/* Editorial typography utilities */
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+html[lang="am"] .font-hand {
+  font-family: var(--font-sans);
+  font-style: italic;
+}
+
+.heading-display {
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+.heading-section {
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+html[lang="am"] .heading-display,
+html[lang="am"] .heading-section {
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* Scroll-triggered reveal & line-draw primitives */
+.reveal-base {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.65s var(--ease-editorial),
+    transform 0.65s var(--ease-editorial);
+}
+
+.reveal-base.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-rule {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.85s var(--ease-editorial);
+}
+
+.scroll-rule.is-visible {
+  transform: scaleX(1);
+}
+
+/* Marquee pause on hover */
+.marquee-container:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+  }
+
+  .scroll-rule {
+    transform: scaleX(1);
+  }
 }
