@@ -95,7 +95,7 @@ export default function Checkout() {
   if (!cartItems || cartItems.length === 0) {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center p-4">
-        <div className="rounded-3xl bg-card border border-border p-8 text-center space-y-4 shadow-[var(--shadow-editorial)]">
+        <div className="rounded-2xl bg-card border border-border p-8 text-center space-y-4">
           <h2 className="text-2xl font-bold text-primary">{t("cart.empty")}</h2>
           <Button to="/products">{t("cart.continueShopping")}</Button>
         </div>
@@ -104,49 +104,41 @@ export default function Checkout() {
   }
 
   return (
-    <div className="w-full max-w-4xl rounded-3xl bg-secondary/75 border border-border p-3 sm:p-4 shadow-[var(--shadow-editorial)] animate-fade-in-up">
-      <div className="bg-card rounded-2xl border border-border p-5 sm:p-8 md:p-10">
-        <div className="text-center space-y-2 mb-8">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-3.5 py-1 text-xs font-semibold text-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
-            {t("common.secureCheckout")}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
-            {t("checkout.title")}
-          </h1>
-        </div>
+    <div className="w-full max-w-4xl bg-card rounded-2xl border border-border p-6 sm:p-8 md:p-10 animate-fade-in-up">
+      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-primary text-center mb-8">
+        {t("checkout.title")}
+      </h1>
 
-        <Stepper current={step} />
+      <Stepper current={step} />
 
-        {step === 1 && (
-          <ContactStep
-            data={contact}
-            onChange={setContact}
-            onContinue={() => setStep(2)}
-            onCancel={handleCancel}
-          />
-        )}
-        {step === 2 && (
-          <DeliveryStep
-            data={delivery}
-            onChange={setDelivery}
-            onContinue={() => setStep(3)}
-            onBack={() => setStep(1)}
-            contactSummary={contactSummary}
-          />
-        )}
-        {step === 3 && (
-          <PaymentStep
-            data={payment}
-            onChange={setPayment}
-            onPlace={handlePlace}
-            onBack={() => setStep(2)}
-            deliverySummary={deliverySummary}
-            isProcessing={isProcessing}
-            orderError={orderError}
-          />
-        )}
-      </div>
+      {step === 1 && (
+        <ContactStep
+          data={contact}
+          onChange={setContact}
+          onContinue={() => setStep(2)}
+          onCancel={handleCancel}
+        />
+      )}
+      {step === 2 && (
+        <DeliveryStep
+          data={delivery}
+          onChange={setDelivery}
+          onContinue={() => setStep(3)}
+          onBack={() => setStep(1)}
+          contactSummary={contactSummary}
+        />
+      )}
+      {step === 3 && (
+        <PaymentStep
+          data={payment}
+          onChange={setPayment}
+          onPlace={handlePlace}
+          onBack={() => setStep(2)}
+          deliverySummary={deliverySummary}
+          isProcessing={isProcessing}
+          orderError={orderError}
+        />
+      )}
 
       <ConfirmDialog
         open={showCancelConfirm}
