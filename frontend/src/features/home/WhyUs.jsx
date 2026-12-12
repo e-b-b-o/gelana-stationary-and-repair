@@ -9,36 +9,35 @@ function WhyUs() {
 
   const features = [
     {
-      index: "01",
-      icon: <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />,
+      key: "quality",
+      icon: <ShieldCheck className="w-6 h-6 text-brand-accent-dark" strokeWidth={1.75} />,
       title: t("whyUs.qualityProducts"),
       description: t("whyUs.qualityDesc"),
     },
     {
-      index: "02",
-      icon: <Wrench className="w-6 h-6" strokeWidth={1.75} />,
+      key: "expert",
+      icon: <Wrench className="w-6 h-6 text-primary" strokeWidth={1.75} />,
       title: t("whyUs.expertRepair"),
       description: t("whyUs.expertDesc"),
     },
     {
-      index: "03",
-      icon: <Clock className="w-6 h-6" strokeWidth={1.75} />,
+      key: "fast",
+      icon: <Clock className="w-6 h-6 text-primary" strokeWidth={1.75} />,
       title: t("whyUs.fastService"),
       description: t("whyUs.fastDesc"),
     },
     {
-      index: "04",
-      icon: <BadgeDollarSign className="w-6 h-6" strokeWidth={1.75} />,
+      key: "price",
+      icon: <BadgeDollarSign className="w-6 h-6 text-primary" strokeWidth={1.75} />,
       title: t("whyUs.affordablePrices"),
       description: t("whyUs.affordableDesc"),
     },
   ];
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-10">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-10">
       <Reveal>
         <SectionHeading
-          eyebrow={t("editorial.whyUsEyebrow")}
           title={t("whyUs.title")}
           subtitle={t("whyUs.subtitle")}
           align="center"
@@ -47,9 +46,8 @@ function WhyUs() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         {features.map((item, i) => (
-          <Reveal key={item.index} delay={i * 70}>
+          <Reveal key={item.key} delay={i * 50}>
             <FeatureCard
-              index={item.index}
               icon={item.icon}
               title={item.title}
               description={item.description}
