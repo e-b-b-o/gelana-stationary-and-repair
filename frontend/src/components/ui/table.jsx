@@ -14,7 +14,7 @@ function Table({ className, ...props }) {
 function TableHeader({ className, ...props }) {
   return (
     <thead
-      className={cn("bg-background text-xs uppercase text-muted-foreground", className)}
+      className={cn("bg-secondary/70 text-xs uppercase tracking-wider text-muted-foreground border-b border-border", className)}
       {...props}
     />
   );
@@ -32,7 +32,7 @@ function TableBody({ className, ...props }) {
 function TableRow({ className, ...props }) {
   return (
     <tr
-      className={cn("transition-colors hover:bg-background/60", className)}
+      className={cn("transition-colors hover:bg-secondary/45", className)}
       {...props}
     />
   );
@@ -41,7 +41,7 @@ function TableRow({ className, ...props }) {
 function TableHead({ className, ...props }) {
   return (
     <th
-      className={cn("px-4 py-3 font-semibold whitespace-nowrap", className)}
+      className={cn("px-5 py-3.5 font-semibold whitespace-nowrap", className)}
       {...props}
     />
   );
@@ -49,7 +49,7 @@ function TableHead({ className, ...props }) {
 
 function TableCell({ className, ...props }) {
   return (
-    <td className={cn("px-4 py-3 align-middle", className)} {...props} />
+    <td className={cn("px-5 py-3.5 align-middle", className)} {...props} />
   );
 }
 
