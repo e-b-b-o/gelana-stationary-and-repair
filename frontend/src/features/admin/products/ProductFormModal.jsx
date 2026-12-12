@@ -33,7 +33,6 @@ const EMPTY_FORM = {
   is_active: true,
 };
 
-// Create/edit form for a product. Pass `product` to edit, omit to create.
 export default function ProductFormModal({ product, onClose, onSaved }) {
   const isEditing = Boolean(product);
   const { t } = useLanguage();
@@ -49,7 +48,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
           thumbnail_url: product.image || "",
           is_active: product.is_active,
         }
-      : EMPTY_FORM,
+      : EMPTY_FORM
   );
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
@@ -61,6 +60,7 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
       .get("/categories")
       .then((res) => setCategories(res.data))
       .catch(() => setServerError(t("adminExtra.failedToLoadCategories")));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const set = (field) => (e) =>
@@ -71,7 +71,11 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
     if (form.name.trim().length < 3) e.name = t("adminExtra.nameMin3");
     if (!form.category_id) e.category_id = t("adminExtra.categoryRequired");
     if (!form.price || Number(form.price) <= 0) e.price = t("adminExtra.priceGt0");
-    if (form.stock_quantity === "" || Number(form.stock_quantity) < 0 || !Number.isInteger(Number(form.stock_quantity)))
+    if (
+      form.stock_quantity === "" ||
+      Number(form.stock_quantity) < 0 ||
+      !Number.isInteger(Number(form.stock_quantity))
+    )
       e.stock_quantity = t("adminExtra.stockNonNegative");
     return e;
   }
@@ -112,7 +116,9 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? t("adminExtra.editProduct") : t("adminExtra.addProduct")}</DialogTitle>
+          <DialogTitle>
+            {isEditing ? t("adminExtra.editProduct") : t("adminExtra.addProduct")}
+          </DialogTitle>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           {serverError && (
@@ -130,7 +136,10 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             />
           </Field>
 
-          <Field label={t("admin.productDescription")} htmlFor="product-description">
+          <Field
+            label={t("admin.productDescription")}
+            htmlFor="product-description"
+          >
             <Textarea
               id="product-description"
               value={form.description}
@@ -141,7 +150,11 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             />
           </Field>
 
-          <Field label={t("admin.productCategory")} htmlFor="product-category" error={errors.category_id}>
+          <Field
+            label={t("admin.productCategory")}
+            htmlFor="product-category"
+            error={errors.category_id}
+          >
             <Select
               value={form.category_id}
               onValueChange={(value) =>
@@ -165,7 +178,11 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label={t("adminExtra.priceEtb")} htmlFor="product-price" error={errors.price}>
+            <Field
+              label={t("adminExtra.priceEtb")}
+              htmlFor="product-price"
+              error={errors.price}
+            >
               <Input
                 id="product-price"
                 type="number"
@@ -198,14 +215,14 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             />
           </Field>
 
-          <label className="flex items-center gap-3 cursor-pointer select-none">
+          <label className="flex items-center gap-3 cursor-pointer select-none pt-1">
             <Checkbox
               checked={form.is_active}
               onChange={(e) =>
                 setForm((f) => ({ ...f, is_active: e.target.checked }))
               }
             />
-            <span className="text-sm text-gray-700 font-medium">
+            <span className="text-sm text-foreground font-medium">
               {t("adminExtra.activeVisible")}
             </span>
           </label>
@@ -216,11 +233,13 @@ export default function ProductFormModal({ product, onClose, onSaved }) {
             </Button>
             <Button type="submit" disabled={isSaving}>
               {isSaving && <Spinner size="sm" />}
-              {isSaving
-                ? t("adminExtra.saving")
-                : isEditing
+              <span>
+                {isSaving
+                  ? t("adminExtra.saving")
+                  : isEditing
                   ? t("adminExtra.saveChanges")
                   : t("adminExtra.createProduct")}
+              </span>
             </Button>
           </div>
         </form>

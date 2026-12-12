@@ -13,20 +13,21 @@ export default function AdminSettings() {
   return (
     <div className="space-y-6 animate-fade-in-up max-w-3xl">
       <div>
-        <h1 className="text-2xl font-extrabold text-primary">{t("admin.settings")}</h1>
-        <p className="text-muted-foreground">{t("adminExtra.manageStore")}</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+          {t("admin.settings")}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {t("adminExtra.manageStore")}
+        </p>
       </div>
 
       <Alert variant="info">
         <Info />
-        <AlertDescription>
-          {t("adminExtra.settingsPreview")}
-        </AlertDescription>
+        <AlertDescription>{t("adminExtra.settingsPreview")}</AlertDescription>
       </Alert>
 
-      {/* STORE INFO */}
       <Card>
-        <CardHeader className="border-b border-gray-100">
+        <CardHeader className="border-b border-border">
           <CardTitle className="text-lg">{t("adminExtra.storeInfo")}</CardTitle>
         </CardHeader>
         <CardContent className="pt-6">
@@ -38,7 +39,10 @@ export default function AdminSettings() {
                 defaultValue="Gelana Stationary"
               />
             </Field>
-            <Field label={t("adminExtra.contactEmail")} htmlFor="settings-contact-email">
+            <Field
+              label={t("adminExtra.contactEmail")}
+              htmlFor="settings-contact-email"
+            >
               <Input
                 id="settings-contact-email"
                 type="email"
@@ -49,21 +53,22 @@ export default function AdminSettings() {
         </CardContent>
       </Card>
 
-      {/* NOTIFICATIONS */}
       <Card>
-        <CardHeader className="border-b border-gray-100">
-          <CardTitle className="text-lg">{t("adminExtra.notifications")}</CardTitle>
+        <CardHeader className="border-b border-border">
+          <CardTitle className="text-lg">
+            {t("adminExtra.notifications")}
+          </CardTitle>
         </CardHeader>
-        <CardContent className="pt-6 space-y-3">
-          <label className="flex items-center gap-3">
+        <CardContent className="pt-6 space-y-3.5">
+          <label className="flex items-center gap-3 cursor-pointer">
             <Checkbox defaultChecked />
-            <span className="text-sm text-gray-700 font-medium">
+            <span className="text-sm text-foreground font-medium">
               {t("adminExtra.emailNewOrder")}
             </span>
           </label>
-          <label className="flex items-center gap-3">
+          <label className="flex items-center gap-3 cursor-pointer">
             <Checkbox defaultChecked />
-            <span className="text-sm text-gray-700 font-medium">
+            <span className="text-sm text-foreground font-medium">
               {t("adminExtra.emailOutOfStock")}
             </span>
           </label>
